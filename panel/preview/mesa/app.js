@@ -1642,14 +1642,6 @@
       dragMoved = false;
     });
   })();
-  $('hero-kicker').addEventListener('click', () => {
-    const first = visibleSections()[0];
-    if (!first) return;
-    catsUser = false;
-    catsDrifted = false;
-    goTo(first.dataset.mesaCat);
-  });
-
   function onDishClick(event) {
     const add = event.target.closest('[data-add]');
     const dec = event.target.closest('[data-dec]');
