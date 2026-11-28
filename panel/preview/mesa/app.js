@@ -936,8 +936,13 @@
     const bar = $('mesa-bar');
     const sections = visibleSections();
     const first = sections[0];
-    const show = !!first && first.getBoundingClientRect().top <= bar.offsetHeight;
+    const menu = $('menu');
+    const barH = bar.offsetHeight || 0;
+    const inDishes = !!first && first.getBoundingClientRect().top <= barH;
+    const pastMenu = !menu || menu.getBoundingClientRect().bottom <= Math.max(24, barH * 0.45);
+    const show = inDishes && !pastMenu;
     bar.classList.toggle('is-on', show);
+    if (!show) setAllergenPanel(false);
     if (spyLock || !sections.length) return;
     const edge = bar.getBoundingClientRect().bottom;
     let current = sections[0];

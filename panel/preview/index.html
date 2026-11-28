@@ -43,7 +43,7 @@
 
   <link rel="preload" href="./assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css?v=legal14">
+  <link rel="stylesheet" href="./style.css?v=sticky15">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"></noscript>
   <style>
@@ -1027,6 +1027,9 @@
       .site-split { border-top-color: #e7e5e4; }
     }
     .site-nav { z-index: 50; background-color: #fff; }
+    #menu-sticky-scope {
+      position: relative;
+    }
     #menu-tabs-bar {
       top: calc(var(--site-nav-h, 0px) - 2px);
       margin-top: 0;
@@ -1035,6 +1038,36 @@
       background-clip: border-box;
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
+      transition: opacity .22s ease, transform .22s ease;
+    }
+    #menu-tabs-bar.is-away {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-8px);
+    }
+    #menu-allergen-row {
+      overflow: hidden;
+      max-height: 48px;
+      transition: opacity .2s ease, max-height .25s ease, transform .2s ease;
+    }
+    #menu-tabs-bar.is-past-dishes #menu-allergen-row {
+      opacity: 0;
+      max-height: 0;
+      pointer-events: none;
+      transform: translateY(-4px);
+    }
+    #menu-dishes-end {
+      height: 1px;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #menu-tabs-bar,
+      #menu-allergen-row {
+        transition: none;
+      }
     }
     #menu-chip-band {
       background-color: #fff;
@@ -2479,6 +2512,7 @@
 
       </div>
 
+      <div id="menu-sticky-scope">
       <div id="menu-tabs-bar" class="sticky top-0 z-40 mb-3">
         <div id="menu-chip-band">
         <div class="mx-auto w-full max-w-3xl">
@@ -2487,7 +2521,7 @@
         </div>
         </div>
         </div>
-        <div class="relative mx-auto flex h-[48px] w-full max-w-3xl items-stretch">
+        <div id="menu-allergen-row" class="relative mx-auto flex h-[48px] w-full max-w-3xl items-stretch">
           <div id="allergen-below" class="relative flex h-[48px] flex-none items-center pl-4 pr-0 pt-[4px] pb-[6px]">
             <div class="allergen-below-bg pointer-events-none absolute inset-y-0 left-0 right-[19px] z-0 bg-white dark:bg-stone-900"></div>
             <svg class="menu-edge pointer-events-none absolute bottom-0 left-0 block h-[1px]" style="width: calc(100% - 19px)" aria-hidden="true"><line class="menu-notch-line" x1="0" y1="0.5" x2="100%" y2="0.5" stroke="#e5e7eb" stroke-width="1" /></svg>
@@ -2519,6 +2553,7 @@
       <div class="mx-auto max-w-3xl px-5">
         <div id="panels" class="scroll-mt-14 opacity-100 transition-opacity duration-100"></div>
         <p id="filter-empty" class="mt-10 hidden text-center text-sm text-slate-600 dark:text-slate-400" data-i18n="allergenFilterEmpty">Ningún plato coincide con el filtro.</p>
+        <div id="menu-dishes-end" aria-hidden="true"></div>
 
         <section class="mt-14 pt-8" aria-labelledby="allergen-key-title">
           <h2 id="allergen-key-title" class="border-b border-slate-200 pb-3 font-serif text-2xl font-semibold tracking-tight dark:border-slate-800" data-i18n="allergenKey">Leyenda de alérgenos</h2>
@@ -2531,7 +2566,10 @@
           <p class="mt-6 text-sm leading-relaxed text-slate-600 dark:text-slate-400" data-i18n="staffNotice">Consulta a nuestro personal la información completa.</p>
           <p class="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400" data-i18n="vatNotice">Precios con IVA incluido. Pan y aceite: 1,20 € por persona (excepto en Menú del Día, donde está incluido).</p>
         </section>
+      </div>
+      </div>
 
+      <div class="mx-auto max-w-3xl px-5">
         <section class="mt-14 border-t border-slate-200 pt-12 dark:border-slate-800" aria-labelledby="reviews-title">
           <h2 id="reviews-title" class="font-serif text-3xl font-semibold tracking-tight" data-i18n="reviewsTitle">Opiniones</h2>
           <p id="reviews-score" class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1"></p>
@@ -3073,12 +3111,12 @@
   <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
   <script src="/design.js?v=6"></script>
   <script src="/restaurant-loader.js?v=7"></script>
-  <script src="./data.js?v=legal14"></script>
+  <script src="./data.js?v=sticky15"></script>
   <script>
     if (window.VisiwebRestaurant && window.VisiwebRestaurant.dynamic === 'web') {
       window.VisiwebRestaurant.start('web');
     } else {
-      document.write('<script src="./app.js?v=legal14"><\/script>');
+      document.write('<script src="./app.js?v=sticky15"><\/script>');
     }
   </script>
   <script>

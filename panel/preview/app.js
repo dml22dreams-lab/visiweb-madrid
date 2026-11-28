@@ -942,7 +942,10 @@
     syncEventosHero(id);
     if (id === 'carta') {
       placeAllergenChip();
-      requestAnimationFrame(() => requestAnimationFrame(placeAllergenChip));
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        placeAllergenChip();
+        syncMenuStickyGuard();
+      }));
     }
     if (opts && opts.quiet) return;
     if (opts && opts.smooth) {
@@ -3959,6 +3962,78 @@
     document.documentElement.style.setProperty('--site-nav-h', nav.getBoundingClientRect().height + 'px');
   }
 
+  let syncMenuStickyGuard = function () {};
+
+  function initMenuStickyGuard() {
+    const bar = $('#menu-tabs-bar');
+    const dishesEnd = $('#menu-dishes-end');
+    const reviews = $('#reviews-title');
+    const leyenda = $('#allergen-key-title');
+    if (!bar || !dishesEnd) return;
+
+    let pastDishes = false;
+    let pastCats = false;
+    let frame = 0;
+
+    function apply() {
+      const hideCats = pastCats || (pastDishes && PLAN === 'basico');
+      bar.classList.toggle('is-past-dishes', pastDishes);
+      bar.classList.toggle('is-away', hideCats);
+      if (pastDishes) setAllergenPanel(false);
+    }
+
+    function isLaidOut(node) {
+      if (!node) return false;
+      const style = window.getComputedStyle(node);
+      if (style.display === 'none' || style.visibility === 'hidden') return false;
+      return node.getClientRects().length > 0;
+    }
+
+    function measure() {
+      const page = document.querySelector('[data-page="carta"]');
+      if (!page || !isLaidOut(page)) {
+        pastDishes = false;
+        pastCats = false;
+        apply();
+        return;
+      }
+      const edge = bar.getBoundingClientRect().bottom || (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--site-nav-h')) || 0) + 48;
+      pastDishes = dishesEnd.getBoundingClientRect().top <= edge + 1;
+      if (isLaidOut(reviews)) {
+        pastCats = reviews.getBoundingClientRect().top <= edge + 8;
+      } else if (isLaidOut(leyenda)) {
+        pastCats = leyenda.getBoundingClientRect().bottom <= edge + 8;
+      } else {
+        pastCats = pastDishes;
+      }
+      apply();
+    }
+
+    function queueMeasure() {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        measure();
+      });
+    }
+
+    syncMenuStickyGuard = measure;
+    window.addEventListener('scroll', queueMeasure, { passive: true });
+    window.addEventListener('resize', queueMeasure);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', queueMeasure);
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(queueMeasure, { root: null, threshold: [0, 0.01, 1] });
+      io.observe(dishesEnd);
+      if (leyenda) io.observe(leyenda);
+      if (reviews) io.observe(reviews);
+      const scope = $('#menu-sticky-scope');
+      if (scope) io.observe(scope);
+    }
+
+    measure();
+  }
+
   function blocksPageSwipe(target) {
     const node = target && target.nodeType === 1 ? target : target && target.parentElement;
     if (!node || !node.closest) return false;
@@ -4038,6 +4113,7 @@
   renderAll();
   initTabs();
   initCategoryBarReveal();
+  initMenuStickyGuard();
   initGbpTabs();
   window.cambiarPestanaGoogle = cambiarPestanaGoogle;
     initAllergenFilters();

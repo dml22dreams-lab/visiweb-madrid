@@ -380,11 +380,17 @@ body.is-searching { overflow: hidden; }
   transform: translateX(-50%);
   visibility: hidden;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity .22s ease, visibility .22s ease;
 }
 .mesa-bar.is-on {
   visibility: visible;
   pointer-events: auto;
+  opacity: 1;
   box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mesa-bar { transition: none; }
 }
 .mesa-name {
   margin: 0;
