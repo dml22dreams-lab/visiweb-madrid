@@ -145,8 +145,14 @@
 
   function frameSrc() {
     var current = ed();
-    if (current && current.preview === 'mesa') return '/mesa/?editor=1';
-    return '/panel/preview/index.html#inicio';
+    var plan = String((current && current.plan_tier) || '').trim();
+    if (plan === '120') plan = 'basico';
+    else if (plan === '390') plan = 'gastro-premium';
+    else if (plan === '790') plan = 'digitalizacion-total';
+    if (current && current.preview === 'mesa') {
+      return '/mesa/?editor=1' + (plan ? '&plan=' + encodeURIComponent(plan) : '');
+    }
+    return '/panel/preview/index.html' + (plan ? '?plan=' + encodeURIComponent(plan) : '') + '#inicio';
   }
 
   var ICON = {

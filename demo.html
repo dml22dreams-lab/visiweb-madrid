@@ -148,6 +148,10 @@
           window.FORCE_QR_MESA = true;
         }
         params.set('plan', 'digitalizacion-total');
+        var next = window.location.pathname + '?' + params.toString() + (window.location.hash || '');
+        if (window.location.search !== '?' + params.toString()) {
+          history.replaceState(null, '', next);
+        }
       } catch (e) { /* ignore */ }
     })();
   </script>

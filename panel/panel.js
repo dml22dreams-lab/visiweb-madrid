@@ -8,10 +8,10 @@
     {
       id: 'basico',
       legacyIds: ['120'],
-      name: 'Básico',
+      name: 'Plan Básico',
       price: 120,
       tagline: 'Cervecerías y bares de tapas',
-      summary: 'One-Page + Carta + WhatsApp',
+      summary: 'One-Page / Carta QR',
       delivery: 'Entrega lista en 3 días laborables',
       features: [
         'Web One-Page ultrarrápida adaptada a móvil',
@@ -25,10 +25,10 @@
     {
       id: 'gastro-premium',
       legacyIds: ['390'],
-      name: 'Gastro Premium',
+      name: 'Plan Gastro Premium',
       price: 390,
       tagline: 'Restaurantes que quieren destacar',
-      summary: 'Multipágina + Bilingüe ES/EN + Alérgenos + Redes',
+      summary: 'Web completa (4 pestañas, 2 idiomas)',
       delivery: 'Entrega en 7 a 10 días laborables',
       features: [
         'Web multipágina estructurada (Carta, El Local, Reservas)',
@@ -45,10 +45,10 @@
     {
       id: 'digitalizacion-total',
       legacyIds: ['790'],
-      name: 'Digitalización Total',
+      name: 'Plan Digitalización Total',
       price: 790,
       tagline: 'Digitalización completa del local',
-      summary: 'Todo + 3 idiomas + Modo QR Mesa /mesa + Eventos privados',
+      summary: 'Web completa + Eventos + 3 idiomas + QR Mesa',
       delivery: 'Entrega en 15 a 18 días laborables',
       features: [
         'Diseño y arquitectura web a medida',
@@ -170,7 +170,45 @@
 
   function planLabel(id) {
     var found = planById(id);
-    return found ? found.name + ' · ' + found.price + ' €' : 'Sin plan';
+    return found ? found.name + ' (' + found.price + ' €)' : 'Sin plan';
+  }
+
+  function planBadge(id) {
+    var plan = planById(id);
+    if (!plan) {
+      return '<span class="inline-flex shrink-0 rounded-full bg-stone-100 px-2.5 py-1 text-xs font-semibold text-stone-500 ring-1 ring-stone-200">Sin plan</span>';
+    }
+    var tones = {
+      basico: 'bg-stone-100 text-stone-800 ring-stone-200',
+      'gastro-premium': 'bg-amber-50 text-amber-950 ring-amber-200',
+      'digitalizacion-total': 'bg-stone-900 text-white ring-stone-900'
+    };
+    return '<span class="inline-flex shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ' +
+      (tones[plan.id] || tones.basico) +
+      '" data-plan-badge="' + esc(plan.id) + '">' +
+      esc(plan.name + ' (' + plan.price + ' €)') +
+      '</span>';
+  }
+
+  function withPlanQuery(url, planId) {
+    var plan = normalizePlanId(planId);
+    if (!plan || !planById(plan)) return url;
+    try {
+      var next = new URL(url, location.origin);
+      next.searchParams.set('plan', plan);
+      return next.pathname + next.search + next.hash;
+    } catch (error) {
+      var sep = url.indexOf('?') >= 0 ? '&' : '?';
+      var hash = '';
+      var base = url;
+      var hashAt = url.indexOf('#');
+      if (hashAt >= 0) {
+        hash = url.slice(hashAt);
+        base = url.slice(0, hashAt);
+        sep = base.indexOf('?') >= 0 ? '&' : '?';
+      }
+      return base + sep + 'plan=' + encodeURIComponent(plan) + hash;
+    }
   }
 
   function planPrice(id) {
@@ -213,8 +251,8 @@
         var on = current === plan.id;
         return '<label class="block cursor-pointer rounded-3xl px-4 py-3 text-left ring-1 ' + (on ? 'bg-[#FAF9F6] ring-2 ring-[#18181B]' : 'bg-white ring-stone-200') + '">' +
           '<input class="sr-only" type="radio" name="plan-tier" data-plan="' + plan.id + '" value="' + plan.id + '"' + (on ? ' checked' : '') + '>' +
-          '<span class="flex items-baseline justify-between gap-3"><span class="font-semibold text-stone-900">' + plan.name + '</span><span class="font-serif text-lg text-stone-900">' + plan.price + ' €</span></span>' +
-          '<span class="mt-1 block text-sm font-normal leading-snug text-stone-600">' + plan.summary + '</span></label>';
+          '<span class="flex items-baseline justify-between gap-3"><span class="font-semibold text-stone-900">' + esc(plan.name) + ' (' + plan.price + ' €)</span></span>' +
+          '<span class="mt-1 block text-sm font-normal leading-snug text-stone-600">' + esc(plan.summary) + '</span></label>';
       }).join('') +
     '</div></fieldset>';
   }
@@ -721,8 +759,13 @@
     return person.full_name || person.email || 'Colaborador';
   }
 
-  function demoUrl(slug) {
-    return location.origin + '/r/' + slug;
+  function demoUrl(slug, planId) {
+    var plan = normalizePlanId(planId);
+    if (plan && planById(plan)) {
+      return location.origin + '/panel/preview/?plan=' + encodeURIComponent(plan);
+    }
+    if (slug) return location.origin + '/r/' + encodeURIComponent(slug);
+    return location.origin + '/panel/preview/';
   }
 
   function setNotice(text) {
@@ -803,7 +846,11 @@
   }
 
   function collabFrameSrc(editor) {
-    return (editor && editor.preview === 'mesa') ? '/mesa/' : '/panel/preview/index.html#inicio';
+    var plan = normalizePlanId(editor && editor.plan_tier);
+    if (editor && editor.preview === 'mesa') {
+      return withPlanQuery('/mesa/', plan);
+    }
+    return withPlanQuery('/panel/preview/index.html#inicio', plan);
   }
 
   function openFullscreenPreview() {
@@ -811,9 +858,10 @@
     var payload = restaurantPayloadFromEditor(state.editor);
     writePreviewPayload(payload);
     persistActiveLocal();
+    var plan = normalizePlanId(state.editor.plan_tier);
     var url = state.editor.preview === 'mesa'
-      ? '/mesa/?preview=1'
-      : '/panel/preview/index.html?preview=1#inicio';
+      ? withPlanQuery('/mesa/?preview=1', plan)
+      : withPlanQuery('/panel/preview/index.html?preview=1#inicio', plan);
     window.open(url, '_blank', 'noopener');
   }
 
@@ -1197,9 +1245,13 @@
       node.className = 'h-7 rounded px-2 text-xs font-medium ' + (node.dataset.collabPreview === editor.preview ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500');
     });
     var frameSrc = collabFrameSrc(editor);
-    if (frame && frame.dataset.surface !== editor.preview) {
-      frame.dataset.surface = editor.preview;
-      frame.src = frameSrc;
+    if (frame) {
+      var plan = normalizePlanId(editor.plan_tier) || '';
+      if (frame.dataset.surface !== editor.preview || frame.dataset.plan !== plan) {
+        frame.dataset.surface = editor.preview === 'mesa' ? 'mesa' : 'web';
+        frame.dataset.plan = plan;
+        frame.src = frameSrc;
+      }
     }
     var send = document.getElementById('send-proposal');
     if (send) {
@@ -1326,7 +1378,14 @@
   function pushProposalPreview() {
     var frame = document.getElementById('proposal-preview');
     var row = selectedProposal();
-    if (!frame || !frame.contentWindow || !row) return;
+    if (!frame || !row) return;
+    var plan = projectPlanFromRow(row);
+    var nextSrc = withPlanQuery('/panel/preview/#inicio', plan && plan.id);
+    if (frame.getAttribute('src') !== nextSrc) {
+      frame.setAttribute('src', nextSrc);
+      return;
+    }
+    if (!frame.contentWindow) return;
     var payload = row.restaurant_data || {};
     frame.contentWindow.postMessage({
       type: 'RESTAURANT_DATA',
@@ -1645,7 +1704,7 @@
             '</div>' +
             '<div class="relative flex min-h-0 flex-1 justify-center overflow-auto bg-stone-100 p-4">' +
               '<p id="proposal-empty" class="absolute inset-0 grid place-items-center text-sm text-stone-500">Selecciona una propuesta para revisarla.</p>' +
-              '<iframe id="proposal-preview" title="Vista previa propuesta" src="/panel/preview/index.html#inicio" class="h-full border border-stone-200 bg-white shadow-sm" style="width:390px;max-width:390px"></iframe>' +
+              '<iframe id="proposal-preview" title="Vista previa propuesta" src="/panel/preview/?plan=digitalizacion-total#inicio" class="h-full border border-stone-200 bg-white shadow-sm" style="width:390px;max-width:390px"></iframe>' +
             '</div>' +
           '</section>' +
         '</div>' +
@@ -1775,12 +1834,13 @@
             '<h2 class="truncate font-serif text-2xl">' + esc(restaurant.name) + '</h2>' +
             '<p class="mt-1 truncate text-sm text-stone-500">/r/' + esc(restaurant.slug) + '</p>' +
           '</div>' +
-          '<p class="shrink-0 text-sm font-semibold">' + esc(planLabel(restaurant.plan_tier)) + '</p>' +
+          planBadge(restaurant.plan_tier) +
         '</div>' +
         (admin ? '<p class="mt-3 text-sm text-stone-600">Creado por <span class="font-semibold text-stone-900">' + esc(ownerName(restaurant)) + '</span></p>' : '') +
         status +
         '<div class="mt-4 flex flex-wrap gap-2">' +
-          '<button type="button" data-copy="' + esc(restaurant.slug) + '" class="rounded-full bg-stone-900 px-4 py-2 text-sm font-semibold text-white">' + (state.copied === restaurant.slug ? 'Enlace copiado' : 'Copiar enlace de demo') + '</button>' +
+          '<button type="button" data-copy="' + esc(restaurant.slug) + '" data-copy-plan="' + esc(normalizePlanId(restaurant.plan_tier) || '') + '" class="rounded-full bg-stone-900 px-4 py-2 text-sm font-semibold text-white">' + (state.copied === restaurant.slug ? 'Enlace copiado' : 'Copiar enlace de demo') + '</button>' +
+          '<a href="' + esc(demoUrl(restaurant.slug, restaurant.plan_tier)) + '" target="_blank" rel="noopener" class="rounded-full bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-800">Vista previa</a>' +
           '<button type="button" data-edit="' + esc(restaurant.id) + '" class="rounded-full bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-800">Editar</button>' +
           (admin ? '<button type="button" data-delete="' + esc(restaurant.id) + '" class="rounded-full px-4 py-2 text-sm font-semibold text-red-700">Eliminar</button>' : '') +
         '</div>' +
@@ -1814,12 +1874,13 @@
                 '<h2 class="truncate font-serif text-2xl">' + esc(name) + '</h2>' +
                 (slug ? '<p class="mt-1 truncate text-sm text-stone-500">/r/' + esc(slug) + '</p>' : '') +
               '</div>' +
-              (plan ? '<p class="shrink-0 text-sm font-semibold">' + esc(plan.name + ' · ' + plan.price + ' €') + '</p>' : '') +
+              (plan ? planBadge(plan.id) : planBadge('')) +
             '</div>' +
             '<p class="mt-1 text-sm text-stone-500">' + esc(projectStatusLabel(row.estado)) + ' · ' + esc(formatProposalDate(row.updated_at || row.created_at)) + '</p>' +
             (plan ? '<p class="mt-2 text-xs leading-snug text-stone-500">' + esc(plan.summary) + '</p>' : '') +
             '<div class="mt-4 flex flex-wrap gap-2">' +
               '<button type="button" data-open-project="' + esc(row.id) + '" class="rounded-full bg-stone-900 px-4 py-2 text-sm font-semibold text-white">Abrir</button>' +
+              (plan ? '<a href="' + esc(demoUrl(slug, plan.id)) + '" target="_blank" rel="noopener" class="rounded-full bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-800">Vista previa</a>' : '') +
             '</div>' +
           '</div>' +
           '<button type="button" data-delete-project="' + esc(row.id) + '" class="shrink-0 rounded-full p-2 text-stone-400 hover:bg-red-50 hover:text-red-700" title="Eliminar" aria-label="Eliminar proyecto">' + trashIcon() + '</button>' +
@@ -1855,7 +1916,10 @@
                       '<div class="flex items-center gap-2 rounded-2xl bg-stone-50 px-3 py-3">' +
                         '<div class="min-w-0 flex-1">' +
                           '<p class="truncate text-sm font-semibold text-stone-900">' + esc(name) + '</p>' +
-                          '<p class="truncate text-xs text-stone-500">' + esc(projectStatusLabel(row.estado)) + (plan ? ' · ' + esc(plan.name) : '') + '</p>' +
+                          '<p class="mt-1 flex flex-wrap items-center gap-2 text-xs text-stone-500">' +
+                            '<span>' + esc(projectStatusLabel(row.estado)) + '</span>' +
+                            (plan ? planBadge(plan.id) : '') +
+                          '</p>' +
                         '</div>' +
                         '<button type="button" data-open-project="' + esc(row.id) + '" class="rounded-full bg-stone-900 px-3 py-1.5 text-xs font-semibold text-white">Abrir</button>' +
                         '<button type="button" data-delete-project="' + esc(row.id) + '" class="rounded-full p-2 text-stone-400 hover:bg-red-50 hover:text-red-700" title="Eliminar" aria-label="Eliminar">' + trashIcon() + '</button>' +
@@ -1965,8 +2029,9 @@
     return (
       '<article class="flex min-w-0 flex-col rounded-3xl border bg-[#FAF9F6] p-4 ' + (on ? 'border-stone-900 ring-2 ring-stone-900' : 'border-stone-200') + '">' +
         '<button type="button" data-create-plan="' + esc(plan.id) + '" class="w-full text-left">' +
-          '<p class="font-serif text-xl font-semibold text-stone-900">' + esc(plan.name) + '</p>' +
+          '<p class="font-serif text-xl font-semibold text-stone-900">' + esc(plan.name) + ' (' + plan.price + ' €)</p>' +
           '<p class="mt-0.5 text-xs text-stone-500">' + esc(plan.tagline) + '</p>' +
+          '<p class="mt-3 text-sm font-semibold leading-snug text-stone-800">' + esc(plan.summary) + '</p>' +
           '<p class="mt-3 text-2xl font-bold text-stone-900">' + plan.price + ' €</p>' +
           '<p class="mt-0.5 text-xs text-stone-500">IVA no incluido</p>' +
           '<p class="mt-1 text-xs text-stone-500">Web en propiedad · Sin permanencia</p>' +
@@ -1974,7 +2039,6 @@
             '<svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 5.5V8l2 1.2"/></svg>' +
             esc(plan.delivery) +
           '</p>' +
-          '<p class="mt-3 text-sm leading-snug text-stone-600">' + esc(plan.summary) + '</p>' +
         '</button>' +
         '<button type="button" data-create-features="' + esc(plan.id) + '" class="mt-3 flex w-full items-center justify-center gap-1 text-xs font-semibold text-stone-500">' +
           (open ? 'Ocultar características' : 'Ver características') +
@@ -3481,7 +3545,7 @@
       return;
     }
     if (button.dataset.copy) {
-      var url = demoUrl(button.dataset.copy);
+      var url = demoUrl(button.dataset.copy, button.dataset.copyPlan);
       var slug = button.dataset.copy;
       var done = function () {
         state.copied = slug;
@@ -3615,7 +3679,7 @@
         state.busy = false;
         setNotice('Diseño guardado.');
         render();
-        if (openPreview) window.open(demoUrl(state.editor.slug), '_blank', 'noopener');
+        if (openPreview) window.open(demoUrl(state.editor.slug, state.editor.plan_tier), '_blank', 'noopener');
       }).catch(function (error) {
         state.busy = false;
         setError(dbMessage(error));
