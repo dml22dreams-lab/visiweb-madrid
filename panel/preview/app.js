@@ -35,9 +35,9 @@
   } catch (__vwAntiFrameErr) { /* ignore */ }
 
   /* ---- Planes: basico | gastro-premium | digitalizacion-total --------
-     basico              → One-Page carta/QR (sin pestañas ni /mesa)
-     gastro-premium      → Web 5 pestañas (sin /mesa)
-     digitalizacion-total→ Web 5 pestañas + QR Mesa (/mesa)            */
+     basico               → One-Page (Inicio+Carta, sin nav/local/eventos/reservas/mesa)
+     gastro-premium       → 4 pestañas (Inicio, Carta, El local, Reservas), 2 idiomas, sin Eventos ni /mesa
+     digitalizacion-total → 5 pestañas + Eventos + 3 idiomas + QR Mesa (/mesa)            */
   function normalizePlanId(value) {
     var raw = String(value || '').toLowerCase().trim();
     if (raw === '120' || raw === 'basico' || raw === 'básico') return 'basico';
@@ -60,6 +60,17 @@
 
   function planAllowsMesa(planId) {
     return (planId || peekPlan()) === 'digitalizacion-total';
+  }
+
+  function planAllowsEventos(planId) {
+    return (planId || peekPlan()) === 'digitalizacion-total';
+  }
+
+  function planLangCodes(planId) {
+    var plan = planId || peekPlan();
+    if (plan === 'basico') return ['es'];
+    if (plan === 'gastro-premium') return ['es', 'en'];
+    return ['es', 'en', 'fr'];
   }
 
   function applyPlanDataset(planId) {
@@ -179,12 +190,69 @@
   const STORE_LANG = 'visiweb-demo-lang';
   const SCHEMA_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
-  let eventosOn = PLAN !== 'basico' && !!(D.eventos && D.eventos.activo);
-  let PAGES = PLAN === 'basico'
-    ? []
-    : (eventosOn
+  const LANG_GREETING = { es: 'Hola', en: 'Hello', fr: 'Bonjour' };
+
+  function ensurePlanLanguages() {
+    if (!D.i18n) D.i18n = {};
+    if (planLangCodes(PLAN).indexOf('fr') >= 0 && !D.i18n.fr && D.i18n.en) {
+      var fr = {};
+      Object.keys(D.i18n.en).forEach(function (key) { fr[key] = D.i18n.en[key]; });
+      Object.assign(fr, {
+        htmlLang: 'fr',
+        locale: 'fr-FR',
+        days: ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'],
+        statusOpen: 'Ouvert maintenant',
+        statusClosed: 'Fermé maintenant',
+        statusOpensAt: 'Ouvre à {time}',
+        statusOpensDay: 'Ouvre le {day} à {time}',
+        call: 'Appeler',
+        callLong: 'Appeler le restaurant',
+        langLabel: 'Langue',
+        skipToMenu: 'Aller au menu',
+        skipToContent: 'Aller au contenu',
+        navHome: 'Accueil',
+        navMenu: 'Carte',
+        navLocal: 'Le lieu',
+        navHistory: 'Histoire',
+        navBook: 'Réservations',
+        navEvents: 'Événements',
+        eventosTitle: 'Événements',
+        localTitle: 'Le lieu',
+        bookTitle: 'Réserver une table',
+        reserve: 'Réserver une table',
+        reserveReady: 'Confirmer la table',
+        mesaLink: 'Mode QR à table',
+        closed: 'Fermé',
+        privacy: 'Politique de confidentialité',
+        cookies: 'Politique de cookies',
+        legalNotice: 'Mentions légales'
+      });
+      D.i18n.fr = fr;
+    }
+    if (D.whatsappText && !D.whatsappText.fr) {
+      D.whatsappText.fr = D.whatsappText.en || D.whatsappText.es || '';
+    }
+  }
+
+  function rebuildPages() {
+    if (PLAN === 'basico') {
+      if (D.eventos) D.eventos.activo = false;
+      eventosOn = false;
+      PAGES = [];
+      return;
+    }
+    if (!planAllowsEventos(PLAN) && D.eventos) D.eventos.activo = false;
+    eventosOn = planAllowsEventos(PLAN) && !!(D.eventos && D.eventos.activo);
+    PAGES = eventosOn
       ? ['inicio', 'carta', 'local', 'eventos', 'reservas']
-      : ['inicio', 'carta', 'local', 'reservas']);  const allergenFilters = new Set();
+      : ['inicio', 'carta', 'local', 'reservas'];
+  }
+
+  ensurePlanLanguages();
+  let eventosOn = false;
+  let PAGES = [];
+  rebuildPages();
+  const allergenFilters = new Set();
   const FILTER_OFF = ['bg-white', 'text-stone-700', 'border-stone-300', 'dark:bg-slate-950', 'dark:text-slate-300', 'dark:border-slate-600'];
   const FILTER_ON = ['filter-chip-on', 'text-white', 'border-transparent'];
 
@@ -228,9 +296,12 @@
 
   /* --------------------------------- Idioma -------------------------------- */
   function initialLang() {
+    const allowed = planLangCodes(PLAN);
     const fromUrl = new URLSearchParams(window.location.search).get('lang');
-    if (fromUrl && D.i18n[fromUrl]) return fromUrl;
-    return 'es';
+    if (fromUrl && D.i18n[fromUrl] && allowed.indexOf(fromUrl) >= 0) return fromUrl;
+    const stored = readStore(STORE_LANG);
+    if (stored && D.i18n[stored] && allowed.indexOf(stored) >= 0) return stored;
+    return allowed[0] || 'es';
   }
 
   let lang = initialLang();
@@ -3203,11 +3274,13 @@
     if (fromQuery) D.plan = fromQuery;
     PLAN = applyPlanDataset(D.plan);
     D.plan = PLAN;
+    ensurePlanLanguages();
+    rebuildPages();
+
+    const allowed = planLangCodes(PLAN);
+    if (allowed.indexOf(lang) < 0) lang = allowed[0] || 'es';
 
     if (PLAN === 'basico') {
-      if (D.eventos) D.eventos.activo = false;
-      eventosOn = false;
-      PAGES = [];
       closeSocialsSheet({ keepHash: true });
       document.querySelectorAll('[data-page]').forEach((page) => {
         const keep = page.dataset.page === 'inicio' || page.dataset.page === 'carta';
@@ -3219,12 +3292,15 @@
       if (langBtn) langBtn.hidden = true;
       setMesaLinksVisible(false);
     } else {
-      /* gastro-premium y digitalizacion-total: web completa de 5 pestañas */
+      /* gastro-premium: 4 pestañas · digitalizacion-total: 5 pestañas (+ Eventos) */
       const nav = document.querySelector('.site-nav');
       if (nav) nav.removeAttribute('aria-hidden');
       const langBtn = document.getElementById('btn-lang-toggle');
       if (langBtn) langBtn.hidden = false;
       setMesaLinksVisible(planAllowsMesa(PLAN));
+      document.querySelectorAll('[data-page="eventos"]').forEach((page) => {
+        if (!eventosOn) page.hidden = true;
+      });
       const stale = document.getElementById('basico-wa-cta');
       if (stale) stale.remove();
       const headerWa = document.getElementById('header-wa');
@@ -3376,10 +3452,21 @@
   /** hreflang necesita URLs absolutas; se calculan sobre el dominio real. */
   function renderAlternates() {
     const base = window.location.origin + window.location.pathname;
-    const map = { 'alt-es': base, 'alt-en': base + '?lang=en', 'alt-default': base };
+    const allowed = planLangCodes(PLAN);
+    const map = { 'alt-es': base, 'alt-default': base };
+    if (allowed.indexOf('en') >= 0) map['alt-en'] = base + '?lang=en';
+    if (allowed.indexOf('fr') >= 0) map['alt-fr'] = base + '?lang=fr';
     Object.keys(map).forEach((id) => {
       const node = document.getElementById(id);
-      if (node) node.href = map[id];
+      if (node) {
+        node.href = map[id];
+        node.hidden = false;
+      }
+    });
+    ['alt-en', 'alt-fr'].forEach((id) => {
+      if (map[id]) return;
+      const node = document.getElementById(id);
+      if (node) node.hidden = true;
     });
     if (D.images.hero) {
       const abs = new URL(D.images.hero, window.location.href).href;
@@ -3401,7 +3488,7 @@
       ['meta[name="description"]', 'content', strings.metaDescription],
       ['meta[property="og:title"]', 'content', strings.metaTitle],
       ['meta[property="og:description"]', 'content', strings.metaDescription],
-      ['meta[property="og:locale"]', 'content', lang === 'es' ? 'es_ES' : 'en_GB'],
+      ['meta[property="og:locale"]', 'content', lang === 'fr' ? 'fr_FR' : (lang === 'en' ? 'en_GB' : 'es_ES')],
       ['meta[name="twitter:title"]', 'content', strings.metaTitle],
       ['meta[name="twitter:description"]', 'content', strings.metaDescription]
     ];
@@ -3427,15 +3514,13 @@
       link.hidden = false;
       link.removeAttribute('aria-disabled');
       if (link.parentElement) link.parentElement.hidden = false;
+      var langQs = lang === 'es' ? '' : ('?lang=' + lang);
       if (window.VISIWEB_RESTAURANT_SLUG) {
-        link.setAttribute('href', '/r/' + window.VISIWEB_RESTAURANT_SLUG + '/mesa' + (lang === 'en' ? '?lang=en' : ''));
+        link.setAttribute('href', '/r/' + window.VISIWEB_RESTAURANT_SLUG + '/mesa' + langQs);
         return;
       }
-      if (!link.getAttribute('href')) link.setAttribute('href', 'mesa/');
-      if (lang === 'en') {
-        var href = (link.getAttribute('href') || 'mesa/').split('?')[0];
-        link.setAttribute('href', href + '?lang=en');
-      }
+      var mesaHref = (link.getAttribute('href') || 'mesa/').split('?')[0] || 'mesa/';
+      link.setAttribute('href', mesaHref + langQs);
     });
     document.querySelectorAll('[data-i18n-placeholder]').forEach((node) => {
       node.setAttribute('placeholder', t(node.dataset.i18nPlaceholder));
@@ -3445,7 +3530,7 @@
     });
     ['aviso-legal.html', 'politica-privacidad.html', 'politica-cookies.html'].forEach((file) => {
       document.querySelectorAll('a[href="' + file + '"], a[href="/' + file + '"], a[href^="' + file + '?"], a[href^="/' + file + '?"]').forEach((link) => {
-        link.setAttribute('href', '/' + file + (lang === 'en' ? '?lang=en' : ''));
+        link.setAttribute('href', '/' + file + (lang === 'es' ? '' : ('?lang=' + lang)));
       });
     });
     pinChromeLabels();
@@ -3521,10 +3606,13 @@
 
   function toggleIdioma() {
     if (isLangAnimating) return;
+    const allowed = planLangCodes(PLAN).filter((code) => !!D.i18n[code]);
+    if (allowed.length < 2) return;
     const textEl = document.getElementById('lang-text');
-    const nextLang = lang === 'es' ? 'en' : 'es';
+    const idx = Math.max(0, allowed.indexOf(lang));
+    const nextLang = allowed[(idx + 1) % allowed.length];
     const nextCode = nextLang.toUpperCase();
-    const greeting = nextLang === 'en' ? 'Hello' : 'Hola';
+    const greeting = LANG_GREETING[nextLang] || nextCode;
 
     if (!textEl) {
       setLang(nextLang);
@@ -3595,7 +3683,8 @@
   }
 
   function setLang(next) {
-    if (!D.i18n[next] || next === lang) return;
+    const allowed = planLangCodes(PLAN);
+    if (!D.i18n[next] || next === lang || allowed.indexOf(next) < 0) return;
     const y = window.scrollY;
     lang = next;
     writeStore(STORE_LANG, next);
@@ -3824,16 +3913,7 @@
   }
 
   function syncEventosNav() {
-    if (PLAN === 'basico') {
-      eventosOn = false;
-      PAGES = [];
-      if (D.eventos) D.eventos.activo = false;
-    } else {
-      eventosOn = !!(D.eventos && D.eventos.activo);
-      PAGES = eventosOn
-        ? ['inicio', 'carta', 'local', 'eventos', 'reservas']
-        : ['inicio', 'carta', 'local', 'reservas'];
-    }
+    rebuildPages();
     var link = document.getElementById('nav-eventos');
     var row = document.querySelector('.site-nav-links');
     var page = document.querySelector('[data-page="eventos"]');
@@ -3964,13 +4044,12 @@
     if (document.title !== undefined) document.title = name + (tagline ? ' · ' + tagline : '');
     if (D.eventos) {
       var planId = normalizePlanId(row.plan_tier || row.plan || D.plan);
-      var planOk = planId === 'digitalizacion-total' || planId === 'gastro-premium' || row.eventos_activo === true || (row.eventos && row.eventos.activo);
       var labels = (row.design_config && row.design_config.labels) || (row.design && row.design.labels) || {};
       var evCfg = (row.design_config && row.design_config.eventos) || (row.design && row.design.eventos) || row.eventos || {};
-      if (planId === 'basico') D.eventos.activo = false;
+      if (!planAllowsEventos(planId)) D.eventos.activo = false;
       else if (typeof row.eventos_activo === 'boolean') D.eventos.activo = row.eventos_activo;
       else if (evCfg && typeof evCfg.activo === 'boolean') D.eventos.activo = evCfg.activo;
-      else D.eventos.activo = planOk && (labels.vw_events === '1' || !!evCfg.activo);
+      else D.eventos.activo = labels.vw_events === '1' || !!evCfg.activo;
       if (evCfg.tipoVideo === 'salon' || evCfg.tipoVideo === 'terraza' || evCfg.tipoVideo === 'ninguno') {
         D.eventos.tipoVideo = evCfg.tipoVideo;
       }
