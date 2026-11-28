@@ -43,7 +43,7 @@
 
   <link rel="preload" href="./assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css?v=flecha11">
+  <link rel="stylesheet" href="./style.css?v=legal12">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"></noscript>
   <style>
@@ -624,9 +624,27 @@
       overflow: auto;
       border-radius: 1.25rem;
       background: #fff;
-      padding: 1.35rem 1.35rem 1.5rem;
+      padding: 1.35rem 1.65rem 1.5rem 1.35rem;
       box-shadow: 0 20px 50px rgba(28, 25, 23, 0.18);
       color: #1c1917;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(0, 0, 0, 0.18) transparent;
+    }
+    .legal-modal-panel::-webkit-scrollbar {
+      width: 5px;
+    }
+    .legal-modal-panel::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .legal-modal-panel::-webkit-scrollbar-button {
+      display: none;
+    }
+    .legal-modal-panel::-webkit-scrollbar-thumb {
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.18);
+    }
+    .legal-modal-panel::-webkit-scrollbar-thumb:hover {
+      background: rgba(0, 0, 0, 0.32);
     }
     .legal-modal-close {
       position: absolute;
@@ -637,14 +655,26 @@
       width: 2.25rem;
       height: 2.25rem;
       border: 0;
-      border-radius: 9999px;
-      background: transparent;
+      border-radius: 0;
+      background: transparent !important;
+      box-shadow: none !important;
+      outline: none !important;
+      -webkit-tap-highlight-color: transparent;
       color: #78716c;
       font-size: 1.5rem;
       line-height: 1;
       cursor: pointer;
+      transition: color 0.15s ease, opacity 0.15s ease;
     }
-    .legal-modal-close:hover { color: #1c1917; background: #f5f5f4; }
+    .legal-modal-close:hover,
+    .legal-modal-close:active,
+    .legal-modal-close:focus {
+      color: #1c1917;
+      opacity: 0.85;
+      background: transparent !important;
+      box-shadow: none !important;
+      outline: none !important;
+    }
     .legal-modal-title {
       margin: 0 2rem 1rem 0;
       font-family: Georgia, 'Times New Roman', serif;
@@ -667,7 +697,15 @@
       .legal-modal-backdrop { background: rgba(0, 0, 0, 0.55); }
       .legal-modal-panel { background: #0c0a09; color: #f5f5f4; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45); }
       .legal-modal-close { color: #a8a29e; }
-      .legal-modal-close:hover { color: #fafaf9; background: #1c1917; }
+      .legal-modal-close:hover,
+      .legal-modal-close:active,
+      .legal-modal-close:focus {
+        color: #fafaf9;
+        opacity: 0.85;
+        background: transparent !important;
+        box-shadow: none !important;
+        outline: none !important;
+      }
       .legal-modal-body { color: #a8a29e; }
       .legal-modal-body h3 { color: #f5f5f4; }
     }
@@ -2986,12 +3024,12 @@
   <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
   <script src="/design.js?v=6"></script>
   <script src="/restaurant-loader.js?v=7"></script>
-  <script src="./data.js?v=flecha11"></script>
+  <script src="./data.js?v=legal12"></script>
   <script>
     if (window.VisiwebRestaurant && window.VisiwebRestaurant.dynamic === 'web') {
       window.VisiwebRestaurant.start('web');
     } else {
-      document.write('<script src="./app.js?v=flecha11"><\/script>');
+      document.write('<script src="./app.js?v=legal12"><\/script>');
     }
   </script>
   <script>
