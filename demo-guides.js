@@ -49,7 +49,8 @@
     frame: null,
     noteTimer: 0,
     remountTimer: 0,
-    observer: null
+    observer: null,
+    isMutating: false
   };
 
   function t(key) {
@@ -100,19 +101,25 @@
     stopWatch();
     if (!doc || !doc.documentElement) return;
     var root = doc.documentElement;
+    state.isMutating = false;
     state.observer = new MutationObserver(function () {
+      if (state.isMutating) return;
       var needsPlan = root.getAttribute('data-plan') !== FORCE_PLAN;
       var needsClass = FORCE_PLAN !== 'basico' && root.classList.contains('plan-basico');
       if (!needsPlan && !needsClass) return;
+      state.isMutating = true;
       state.observer.disconnect();
       try {
         if (needsPlan) root.setAttribute('data-plan', FORCE_PLAN);
         if (needsClass) root.classList.remove('plan-basico');
       } finally {
-        state.observer.observe(root, {
-          attributes: true,
-          attributeFilter: ['data-plan', 'class']
-        });
+        state.isMutating = false;
+        if (state.observer) {
+          state.observer.observe(root, {
+            attributes: true,
+            attributeFilter: ['data-plan', 'class']
+          });
+        }
       }
     });
     state.observer.observe(root, {
