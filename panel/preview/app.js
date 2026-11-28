@@ -282,9 +282,7 @@
     const allowed = planLangCodes(PLAN);
     const fromUrl = new URLSearchParams(window.location.search).get('lang');
     if (fromUrl && D.i18n[fromUrl] && allowed.indexOf(fromUrl) >= 0) return fromUrl;
-    const stored = readStore(STORE_LANG);
-    if (stored && D.i18n[stored] && allowed.indexOf(stored) >= 0) return stored;
-    return allowed[0] || 'es';
+    return 'es';
   }
 
   let lang = initialLang();

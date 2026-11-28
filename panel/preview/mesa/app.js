@@ -218,11 +218,7 @@
     const allowed = allowedLangs();
     const fromUrl = new URLSearchParams(window.location.search).get('lang');
     if (fromUrl && allowed.indexOf(fromUrl) >= 0) return fromUrl;
-    try {
-      const stored = window.localStorage.getItem(STORE_LANG);
-      if (stored && allowed.indexOf(stored) >= 0) return stored;
-    } catch (e) { /* ignore */ }
-    return allowed[0] || 'es';
+    return 'es';
   }
   lang = initialLang();
 
