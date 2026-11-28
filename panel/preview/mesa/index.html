@@ -7,7 +7,7 @@
   <title>Taberna El Norte · Carta en mesa</title>
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231c1917'/%3E%3Cpath d='M11 7h10c0 5-3 8-5 8s-5-3-5-8z' fill='%23f59e0b'/%3E%3Cpath d='M16 15v8m-4 0h8' stroke='%23f59e0b' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./style.css?v=idiomas9">
+  <link rel="stylesheet" href="./style.css?v=flecha11">
 </head>
 <body>
   <div class="col">
@@ -91,11 +91,20 @@
         <a id="mesa-wa" class="mesa-action mesa-action-wa" href="#" target="_blank" rel="noopener">WhatsApp</a>
       </div>
       <nav class="mesa-legal" aria-label="Legal">
-        <a id="mesa-legal-notice" href="/aviso-legal.html">Aviso legal</a>
-        <a id="mesa-legal-privacy" href="/politica-privacidad.html">Política de privacidad</a>
-        <a id="mesa-legal-cookies" href="/politica-cookies.html">Política de cookies</a>
+        <a id="mesa-legal-notice" href="#" data-legal="notice">Aviso legal</a>
+        <a id="mesa-legal-privacy" href="#" data-legal="privacy">Política de privacidad</a>
+        <a id="mesa-legal-cookies" href="#" data-legal="cookies">Política de cookies</a>
       </nav>
     </footer>
+  </div>
+
+  <div id="legal-modal" hidden role="dialog" aria-modal="true" aria-labelledby="legal-modal-title">
+    <button type="button" id="legal-modal-backdrop" class="legal-modal-backdrop" aria-label="Cerrar"></button>
+    <div class="legal-modal-panel">
+      <button type="button" id="legal-modal-close" class="legal-modal-close" aria-label="Cerrar">×</button>
+      <h2 id="legal-modal-title" class="legal-modal-title"></h2>
+      <div id="legal-modal-body" class="legal-modal-body"></div>
+    </div>
   </div>
 
   <div id="search-root" class="search-screen" hidden>
@@ -160,7 +169,7 @@
     <div class="sheet-full" role="dialog" aria-modal="true" aria-labelledby="rev-title" tabindex="-1"></div>
   </div>
 
-  <script src="../data.js?v=idiomas9"></script>
-  <script src="./app.js?v=idiomas9"></script>
+  <script src="../data.js?v=flecha11"></script>
+  <script src="./app.js?v=flecha11"></script>
 </body>
 </html>

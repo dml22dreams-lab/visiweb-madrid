@@ -2278,6 +2278,72 @@
     window.scrollTo(0, y);
   }
 
+  const LEGAL_TITLE_KEYS = { notice: 'legalNotice', privacy: 'privacy', cookies: 'cookies' };
+  let legalModalKey = '';
+
+  function legalFill(str) {
+    const phone = D.business.phoneDisplay || D.business.phone || '';
+    const developer = (D.developer && D.developer.name) || 'VisiWeb Madrid';
+    return String(str || '')
+      .replace(/\{name\}/g, D.business.name || '')
+      .replace(/\{address\}/g, addressText())
+      .replace(/\{phone\}/g, phone)
+      .replace(/\{developer\}/g, developer)
+      .replace(/\{year\}/g, String(new Date().getFullYear()));
+  }
+
+  function legalSections(key) {
+    const docs = D.legalDocs || {};
+    const pack = docs[key] || {};
+    return pack[lang] || pack.es || [];
+  }
+
+  function closeLegalModal() {
+    const modal = $('#legal-modal');
+    if (!modal) return;
+    modal.hidden = true;
+    document.body.classList.remove('legal-modal-open');
+    legalModalKey = '';
+  }
+
+  function openLegalModal(key) {
+    const modal = $('#legal-modal');
+    const title = $('#legal-modal-title');
+    const body = $('#legal-modal-body');
+    if (!modal || !title || !body) return;
+    const sections = legalSections(key);
+    if (!sections.length) return;
+    legalModalKey = key;
+    title.textContent = t(LEGAL_TITLE_KEYS[key] || key);
+    body.innerHTML = sections.map((section) => {
+      const heading = legalFill(section.h);
+      const para = legalFill(section.p);
+      return '<h3>' + esc(heading) + '</h3><p>' + esc(para) + '</p>';
+    }).join('');
+    modal.hidden = false;
+    document.body.classList.add('legal-modal-open');
+  }
+
+  function initLegalModal() {
+    const modal = $('#legal-modal');
+    if (!modal || modal.dataset.bound) return;
+    modal.dataset.bound = '1';
+    document.querySelectorAll('[data-legal]').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        openLegalModal(link.getAttribute('data-legal'));
+      });
+    });
+    on('#legal-modal-close', 'click', closeLegalModal);
+    on('#legal-modal-backdrop', 'click', closeLegalModal);
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && modal && !modal.hidden) {
+        event.preventDefault();
+        closeLegalModal();
+      }
+    });
+  }
+
   function initAllergenDialog() {
     const dialog = $('#allergen-dialog');
     if (!dialog) return;
@@ -3515,13 +3581,9 @@
     document.querySelectorAll('[data-i18n-aria-label]').forEach((node) => {
       node.setAttribute('aria-label', t(node.dataset.i18nAriaLabel));
     });
-    ['aviso-legal.html', 'politica-privacidad.html', 'politica-cookies.html'].forEach((file) => {
-      document.querySelectorAll('a[href="' + file + '"], a[href="/' + file + '"], a[href^="' + file + '?"], a[href^="/' + file + '?"]').forEach((link) => {
-        link.setAttribute('href', '/' + file + (lang === 'es' ? '' : ('?lang=' + lang)));
-      });
-    });
     pinChromeLabels();
     actualizarBotonIdioma();
+    if (legalModalKey) openLegalModal(legalModalKey);
     document.documentElement.dispatchEvent(new Event('langchange'));
   }
 
@@ -3937,6 +3999,7 @@
   initBooking();
   applyHash({ quiet: true });
   initAllergenDialog();
+  initLegalModal();
 
   const langToggle = document.getElementById('btn-lang-toggle');
   if (langToggle) langToggle.addEventListener('click', toggleIdioma);

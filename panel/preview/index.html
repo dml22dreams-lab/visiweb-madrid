@@ -43,7 +43,7 @@
 
   <link rel="preload" href="./assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css?v=idiomas9">
+  <link rel="stylesheet" href="./style.css?v=flecha11">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"></noscript>
   <style>
@@ -327,11 +327,11 @@
       font-size: 9px;
       line-height: 1;
       color: #78716c;
-      transform: translateY(-0.5px);
+      transform: translateY(-0.5px) rotate(-90deg);
       transition: transform 0.18s ease;
     }
     #btn-lang-toggle[aria-expanded="true"] .lang-caret {
-      transform: translateY(-0.5px) rotate(180deg);
+      transform: translateY(-0.5px) rotate(0deg);
     }
     .lang-menu {
       position: absolute;
@@ -598,6 +598,79 @@
       cursor: pointer;
     }
     body.booking-modal-open { overflow: hidden; }
+    #legal-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    #legal-modal[hidden] { display: none !important; }
+    body.legal-modal-open { overflow: hidden; }
+    .legal-modal-backdrop {
+      position: absolute;
+      inset: 0;
+      border: 0;
+      background: rgba(28, 25, 23, 0.45);
+      cursor: pointer;
+    }
+    .legal-modal-panel {
+      position: relative;
+      z-index: 1;
+      width: min(36rem, calc(100vw - 2rem));
+      max-height: min(80vh, 40rem);
+      overflow: auto;
+      border-radius: 1.25rem;
+      background: #fff;
+      padding: 1.35rem 1.35rem 1.5rem;
+      box-shadow: 0 20px 50px rgba(28, 25, 23, 0.18);
+      color: #1c1917;
+    }
+    .legal-modal-close {
+      position: absolute;
+      top: 0.65rem;
+      right: 0.65rem;
+      display: grid;
+      place-items: center;
+      width: 2.25rem;
+      height: 2.25rem;
+      border: 0;
+      border-radius: 9999px;
+      background: transparent;
+      color: #78716c;
+      font-size: 1.5rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .legal-modal-close:hover { color: #1c1917; background: #f5f5f4; }
+    .legal-modal-title {
+      margin: 0 2rem 1rem 0;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .legal-modal-body { font-size: 0.875rem; line-height: 1.55; color: #44403c; }
+    .legal-modal-body h3 {
+      margin: 1rem 0 0.35rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: #1c1917;
+    }
+    .legal-modal-body h3:first-child { margin-top: 0; }
+    .legal-modal-body p { margin: 0 0 0.35rem; }
+    @media (prefers-color-scheme: dark) {
+      .legal-modal-backdrop { background: rgba(0, 0, 0, 0.55); }
+      .legal-modal-panel { background: #0c0a09; color: #f5f5f4; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45); }
+      .legal-modal-close { color: #a8a29e; }
+      .legal-modal-close:hover { color: #fafaf9; background: #1c1917; }
+      .legal-modal-body { color: #a8a29e; }
+      .legal-modal-body h3 { color: #f5f5f4; }
+    }
     .booking-wa-mark {
       display: grid;
       width: 3rem;
@@ -2781,9 +2854,9 @@
 
       <div class="mt-10 flex flex-col items-center space-y-4 border-t border-neutral-200/80 pt-8 text-center dark:border-stone-800">
         <nav class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-neutral-500 dark:text-stone-400" aria-label="Información legal" data-i18n-aria-label="legalTitle">
-          <a href="/aviso-legal.html" class="transition-colors hover:text-stone-700 dark:hover:text-stone-200" data-i18n="legalNotice">Aviso legal</a>
-          <a href="/politica-privacidad.html" class="transition-colors hover:text-stone-700 dark:hover:text-stone-200" data-i18n="privacy">Política de privacidad</a>
-          <a href="/politica-cookies.html" class="transition-colors hover:text-stone-700 dark:hover:text-stone-200" data-i18n="cookies">Política de cookies</a>
+          <a href="#" data-legal="notice" class="transition-colors hover:text-stone-700 dark:hover:text-stone-200" data-i18n="legalNotice">Aviso legal</a>
+          <a href="#" data-legal="privacy" class="transition-colors hover:text-stone-700 dark:hover:text-stone-200" data-i18n="privacy">Política de privacidad</a>
+          <a href="#" data-legal="cookies" class="transition-colors hover:text-stone-700 dark:hover:text-stone-200" data-i18n="cookies">Política de cookies</a>
         </nav>
 
         <p class="text-[11px] text-neutral-400 dark:text-stone-500">
@@ -2857,6 +2930,15 @@
     </div>
   </dialog>
 
+  <div id="legal-modal" hidden role="dialog" aria-modal="true" aria-labelledby="legal-modal-title">
+    <button type="button" id="legal-modal-backdrop" class="legal-modal-backdrop" data-i18n-aria-label="close" aria-label="Cerrar"></button>
+    <div class="legal-modal-panel">
+      <button type="button" id="legal-modal-close" class="legal-modal-close" data-i18n-aria-label="close" aria-label="Cerrar">×</button>
+      <h2 id="legal-modal-title" class="legal-modal-title"></h2>
+      <div id="legal-modal-body" class="legal-modal-body"></div>
+    </div>
+  </div>
+
   <div id="reserve-options-modal" hidden class="fixed inset-0 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="reserve-options-title">
     <div id="reserve-options-backdrop" class="absolute inset-0 cursor-pointer bg-black/50"></div>
     <div class="relative z-10 w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
@@ -2904,12 +2986,12 @@
   <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
   <script src="/design.js?v=6"></script>
   <script src="/restaurant-loader.js?v=7"></script>
-  <script src="./data.js?v=idiomas9"></script>
+  <script src="./data.js?v=flecha11"></script>
   <script>
     if (window.VisiwebRestaurant && window.VisiwebRestaurant.dynamic === 'web') {
       window.VisiwebRestaurant.start('web');
     } else {
-      document.write('<script src="./app.js?v=idiomas9"><\/script>');
+      document.write('<script src="./app.js?v=flecha11"><\/script>');
     }
   </script>
   <script>

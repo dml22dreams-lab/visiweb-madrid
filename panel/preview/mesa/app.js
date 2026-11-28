@@ -237,16 +237,66 @@
       : 'https://web.whatsapp.com/send?phone=' + phone + '&text=' + encoded;
   }
 
-  function legalHref(key) {
-    const pages = D.legalPages || {};
-    const file = pages[key] || '';
-    if (!file) return '#';
-    if (/^https?:/i.test(file) || file.charAt(0) === '/') return file;
-    try {
-      return new URL('../' + file, window.location.href).pathname;
-    } catch (e) {
-      return '/' + file.replace(/^\.\//, '');
-    }
+  const LEGAL_TITLE_KEYS = { notice: 'legalNotice', privacy: 'privacy', cookies: 'cookies' };
+  let legalModalKey = '';
+
+  function legalFill(str) {
+    const phone = D.business.phoneDisplay || D.business.phone || '';
+    const developer = (D.developer && D.developer.name) || 'VisiWeb Madrid';
+    return String(str || '')
+      .replace(/\{name\}/g, D.business.name || '')
+      .replace(/\{address\}/g, addressLine())
+      .replace(/\{phone\}/g, phone)
+      .replace(/\{developer\}/g, developer)
+      .replace(/\{year\}/g, String(new Date().getFullYear()));
+  }
+
+  function legalSections(key) {
+    const docs = D.legalDocs || {};
+    const pack = docs[key] || {};
+    return pack[lang] || pack.es || [];
+  }
+
+  function closeLegalModal() {
+    const modal = $('legal-modal');
+    if (!modal) return;
+    modal.hidden = true;
+    document.body.classList.remove('legal-modal-open');
+    legalModalKey = '';
+  }
+
+  function openLegalModal(key) {
+    const modal = $('legal-modal');
+    const title = $('legal-modal-title');
+    const body = $('legal-modal-body');
+    if (!modal || !title || !body) return;
+    const sections = legalSections(key);
+    if (!sections.length) return;
+    legalModalKey = key;
+    title.textContent = ui(LEGAL_TITLE_KEYS[key] || key);
+    body.innerHTML = sections.map((section) => {
+      const heading = legalFill(section.h);
+      const para = legalFill(section.p);
+      return '<h3>' + esc(heading) + '</h3><p>' + esc(para) + '</p>';
+    }).join('');
+    modal.hidden = false;
+    document.body.classList.add('legal-modal-open');
+  }
+
+  function initLegalModal() {
+    const modal = $('legal-modal');
+    if (!modal || modal.dataset.bound) return;
+    modal.dataset.bound = '1';
+    document.querySelectorAll('[data-legal]').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        openLegalModal(link.getAttribute('data-legal'));
+      });
+    });
+    const closeBtn = $('legal-modal-close');
+    const backdrop = $('legal-modal-backdrop');
+    if (closeBtn) closeBtn.addEventListener('click', closeLegalModal);
+    if (backdrop) backdrop.addEventListener('click', closeLegalModal);
   }
 
   function writeLang(value) {
@@ -1153,17 +1203,21 @@
       wa.hidden = !cleanPhone(D.business.whatsapp || D.business.phone);
     }
     if (notice) {
-      notice.href = legalHref('notice');
+      notice.href = '#';
+      notice.setAttribute('data-legal', 'notice');
       notice.textContent = ui('legalNotice');
     }
     if (privacy) {
-      privacy.href = legalHref('privacy');
+      privacy.href = '#';
+      privacy.setAttribute('data-legal', 'privacy');
       privacy.textContent = ui('privacy');
     }
     if (cookies) {
-      cookies.href = legalHref('cookies');
+      cookies.href = '#';
+      cookies.setAttribute('data-legal', 'cookies');
       cookies.textContent = ui('cookies');
     }
+    if (legalModalKey) openLegalModal(legalModalKey);
     if (legalNav) legalNav.setAttribute('aria-label', ui('legalNav'));
     if (quickBar) {
       quickBar.hidden = PLAN !== 'basico';
@@ -1773,6 +1827,10 @@
 
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
+    if ($('legal-modal') && !$('legal-modal').hidden) {
+      closeLegalModal();
+      return;
+    }
     if (!$('socials-root').hidden) {
       hide('socials');
       if (socialsFrom === 'info') {
@@ -1786,6 +1844,8 @@
     if (open) hide(open);
     else if (!$('search-root').hidden) toggleSearch(false);
   });
+
+  initLegalModal();
 
   window.addEventListener('resize', () => {
     placeAllergen();

@@ -134,11 +134,11 @@ body.is-searching { overflow: hidden; }
   font-size: 9px;
   line-height: 1;
   color: #78716c;
-  transform: translateY(-0.5px);
+  transform: translateY(-0.5px) rotate(-90deg);
   transition: transform 0.18s ease;
 }
 .tool.lang[aria-expanded="true"] .lang-caret {
-  transform: translateY(-0.5px) rotate(180deg);
+  transform: translateY(-0.5px) rotate(0deg);
 }
 .lang-menu {
   position: absolute;
@@ -1324,6 +1324,72 @@ button.irow { font: inherit; cursor: pointer; }
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+#legal-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+#legal-modal[hidden] { display: none !important; }
+body.legal-modal-open { overflow: hidden; }
+.legal-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(28, 25, 23, 0.45);
+  cursor: pointer;
+}
+.legal-modal-panel {
+  position: relative;
+  z-index: 1;
+  width: min(36rem, calc(100vw - 2rem));
+  max-height: min(80vh, 40rem);
+  overflow: auto;
+  border-radius: 1.25rem;
+  background: #fff;
+  padding: 1.35rem 1.35rem 1.5rem;
+  box-shadow: 0 20px 50px rgba(28, 25, 23, 0.18);
+  color: #1c1917;
+}
+.legal-modal-close {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: #78716c;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.legal-modal-close:hover { color: #1c1917; background: #f5f5f4; }
+.legal-modal-title {
+  margin: 0 2rem 1rem 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.legal-modal-body { font-size: 0.875rem; line-height: 1.55; color: #44403c; }
+.legal-modal-body h3 {
+  margin: 1rem 0 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #1c1917;
+}
+.legal-modal-body h3:first-child { margin-top: 0; }
+.legal-modal-body p { margin: 0 0 0.35rem; }
 
 @media (prefers-reduced-motion: reduce) {
   .sheet { animation: none; }

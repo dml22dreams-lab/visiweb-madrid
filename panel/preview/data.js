@@ -1385,10 +1385,82 @@ window.VISIWEB_DEMO = (function () {
     featured: FEATURED,
     i18n: I18N,
     whatsappText: WHATSAPP_TEXT,
-    legalPages: {
-      notice: 'aviso-legal.html',
-      privacy: 'politica-privacidad.html',
-      cookies: 'politica-cookies.html'
+    legalDocs: {
+      notice: {
+        es: [
+          { h: '1. Titular', p: 'El sitio web pertenece a {name}, con domicilio en {address}. Teléfono de contacto: {phone}.' },
+          { h: '2. Objeto', p: 'Esta web informa sobre el local, su carta, horarios y canales de contacto o reserva. Los datos de la demo son de ejemplo salvo que el restaurante indique lo contrario.' },
+          { h: '3. Propiedad intelectual', p: 'Textos, fotografías, logotipos y diseño pertenecen a {name} o a sus licenciantes. Queda prohibida su reproducción sin autorización, salvo el uso personal de la carta digital.' },
+          { h: '4. Responsabilidad', p: 'La información se ofrece de buena fe. Precios, alérgenos y disponibilidad pueden variar; prevalece lo indicado en el local. {name} no responde de interrupciones ajenas al servicio (red, dispositivo o terceros).' },
+          { h: '5. Enlaces', p: 'Los enlaces a WhatsApp, mapas u otras plataformas se abren en servicios de terceros sujetos a sus propias condiciones.' },
+          { h: '6. Legislación', p: 'Se aplica la legislación española. Para cualquier controversia, las partes se someten a los juzgados del domicilio del titular, salvo norma imperativa en contrario.' }
+        ],
+        en: [
+          { h: '1. Owner', p: 'This website belongs to {name}, based at {address}. Contact phone: {phone}.' },
+          { h: '2. Purpose', p: 'This site provides information about the venue, its menu, opening hours and booking or contact channels. Demo data is sample content unless the restaurant states otherwise.' },
+          { h: '3. Intellectual property', p: 'Texts, photos, logos and design belong to {name} or its licensors. Reproduction without permission is not allowed, except personal use of the digital menu.' },
+          { h: '4. Liability', p: 'Information is provided in good faith. Prices, allergens and availability may change; what is stated in the venue prevails. {name} is not responsible for outages outside its control (network, device or third parties).' },
+          { h: '5. Links', p: 'Links to WhatsApp, maps or other platforms open third-party services under their own terms.' },
+          { h: '6. Governing law', p: 'Spanish law applies. Disputes are submitted to the courts of the owner’s domicile, unless mandatory rules say otherwise.' }
+        ],
+        fr: [
+          { h: '1. Éditeur', p: 'Ce site appartient à {name}, dont le siège est situé au {address}. Téléphone : {phone}.' },
+          { h: '2. Objet', p: 'Ce site présente l’établissement, sa carte, ses horaires et les moyens de contact ou de réservation. Les données de démo sont fictives sauf indication contraire du restaurant.' },
+          { h: '3. Propriété intellectuelle', p: 'Textes, photos, logos et design appartiennent à {name} ou à ses concédants. Toute reproduction non autorisée est interdite, sauf usage personnel de la carte numérique.' },
+          { h: '4. Responsabilité', p: 'Les informations sont fournies de bonne foi. Prix, allergènes et disponibilité peuvent varier ; prévaut ce qui est indiqué sur place. {name} n’est pas responsable des interruptions hors de son contrôle (réseau, appareil ou tiers).' },
+          { h: '5. Liens', p: 'Les liens vers WhatsApp, cartes ou autres plateformes ouvrent des services tiers soumis à leurs propres conditions.' },
+          { h: '6. Droit applicable', p: 'Le droit espagnol s’applique. Les litiges sont soumis aux tribunaux du domicile de l’éditeur, sauf disposition impérative contraire.' }
+        ]
+      },
+      privacy: {
+        es: [
+          { h: '1. Responsable', p: 'El responsable del tratamiento es {name}, con domicilio en {address}. Contacto: {phone}.' },
+          { h: '2. Datos que tratamos', p: 'Según el uso de la web podemos tratar: idioma y preferencias de cookies; datos que indiques al reservar o escribir (nombre, teléfono, fecha, comensales, mensaje); y datos técnicos básicos del navegador necesarios para mostrar la página.' },
+          { h: '3. Finalidad y base legal', p: 'Atender reservas y consultas (ejecución de medidas precontractuales o interés legítimo); recordar idioma y consentimiento de cookies (interés legítimo / consentimiento); y, si aceptas, cargar el mapa de Google Maps (consentimiento).' },
+          { h: '4. Destinatarios', p: 'No vendemos tus datos. Pueden intervenir encargados tecnológicos (alojamiento) y, solo si das consentimiento, Google para el mapa incrustado. Si usas WhatsApp, Meta trata el contenido de esa conversación según sus condiciones.' },
+          { h: '5. Conservación', p: 'Las preferencias de cookies se guardan en tu dispositivo. Los mensajes de reserva o consulta se conservan el tiempo necesario para gestionarlos y, en su caso, obligaciones legales.' },
+          { h: '6. Derechos', p: 'Puedes solicitar acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo o llamando a {name} ({phone}). También puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).' }
+        ],
+        en: [
+          { h: '1. Controller', p: 'The data controller is {name}, based at {address}. Contact: {phone}.' },
+          { h: '2. Data we process', p: 'Depending on how you use the site we may process: language and cookie preferences; details you provide when booking or messaging (name, phone, date, party size, message); and basic browser data needed to display the page.' },
+          { h: '3. Purpose and legal basis', p: 'Handling bookings and enquiries (pre-contractual steps or legitimate interest); remembering language and cookie choices (legitimate interest / consent); and, if you accept, loading the Google Maps embed (consent).' },
+          { h: '4. Recipients', p: 'We do not sell your data. Technology providers (hosting) may process data, and Google only if you consent to the map embed. If you use WhatsApp, Meta processes that chat under its own terms.' },
+          { h: '5. Retention', p: 'Cookie preferences stay on your device. Booking or enquiry messages are kept as long as needed to handle them and meet any legal duties.' },
+          { h: '6. Rights', p: 'You may request access, rectification, erasure, objection, restriction and portability by contacting {name} ({phone}). You may also complain to the Spanish Data Protection Agency (aepd.es).' }
+        ],
+        fr: [
+          { h: '1. Responsable', p: 'Le responsable du traitement est {name}, situé au {address}. Contact : {phone}.' },
+          { h: '2. Données traitées', p: 'Selon l’usage du site, nous pouvons traiter : langue et préférences de cookies ; données que vous indiquez pour réserver ou écrire (nom, téléphone, date, convives, message) ; et données techniques de base du navigateur nécessaires à l’affichage.' },
+          { h: '3. Finalités et bases légales', p: 'Gérer réservations et demandes (mesures précontractuelles ou intérêt légitime) ; mémoriser la langue et le consentement cookies (intérêt légitime / consentement) ; et, si vous acceptez, charger Google Maps (consentement).' },
+          { h: '4. Destinataires', p: 'Nous ne vendons pas vos données. Des prestataires techniques (hébergement) peuvent intervenir et, seulement avec votre consentement, Google pour la carte. Si vous utilisez WhatsApp, Meta traite cette conversation selon ses conditions.' },
+          { h: '5. Conservation', p: 'Les préférences de cookies restent sur votre appareil. Les messages de réservation ou de contact sont conservés le temps nécessaire à leur traitement et, le cas échéant, aux obligations légales.' },
+          { h: '6. Droits', p: 'Vous pouvez demander l’accès, la rectification, l’effacement, l’opposition, la limitation et la portabilité en contactant {name} ({phone}). Vous pouvez aussi saisir l’Agence espagnole de protection des données (aepd.es).' }
+        ]
+      },
+      cookies: {
+        es: [
+          { h: '1. Qué son', p: 'Las cookies son pequeños archivos que el navegador guarda en tu dispositivo. Esta web de {name} usa cookies propias necesarias y, solo si lo aceptas, servicios de terceros.' },
+          { h: '2. Cookies necesarias', p: 'Imprescindibles para recordar el idioma y tu decisión sobre cookies. No requieren consentimiento y no se usan con fines publicitarios.' },
+          { h: '3. Cookies o servicios opcionales', p: 'Si das tu consentimiento, puede cargarse el mapa de Google Maps, que puede instalar cookies de Google. Sin ese consentimiento el mapa no se muestra.' },
+          { h: '4. Gestión', p: 'Puedes aceptar, rechazar o configurar el consentimiento desde el aviso de cookies de esta web, y borrar o bloquear cookies desde la configuración de tu navegador.' },
+          { h: '5. Más información', p: 'Para dudas sobre cookies o privacidad, contacta con {name} en {phone}. El responsable es el mismo indicado en la política de privacidad.' }
+        ],
+        en: [
+          { h: '1. What they are', p: 'Cookies are small files stored by your browser. This {name} website uses necessary first-party cookies and, only if you accept, third-party services.' },
+          { h: '2. Necessary cookies', p: 'Required to remember your language and cookie choice. They do not need consent and are not used for advertising.' },
+          { h: '3. Optional cookies or services', p: 'With your consent, the Google Maps embed may load and Google may set cookies. Without that consent the map is not shown.' },
+          { h: '4. How to manage them', p: 'You can accept, reject or configure consent in this site’s cookie notice, and delete or block cookies in your browser settings.' },
+          { h: '5. More information', p: 'For questions about cookies or privacy, contact {name} at {phone}. The controller is the same as in the privacy policy.' }
+        ],
+        fr: [
+          { h: '1. Définition', p: 'Les cookies sont de petits fichiers enregistrés par le navigateur. Ce site de {name} utilise des cookies propres nécessaires et, seulement si vous acceptez, des services tiers.' },
+          { h: '2. Cookies nécessaires', p: 'Indispensables pour mémoriser la langue et votre choix de cookies. Ils ne nécessitent pas de consentement et ne servent pas à la publicité.' },
+          { h: '3. Cookies ou services optionnels', p: 'Avec votre consentement, la carte Google Maps peut se charger et Google peut déposer des cookies. Sans ce consentement, la carte n’est pas affichée.' },
+          { h: '4. Gestion', p: 'Vous pouvez accepter, refuser ou configurer le consentement via l’avis cookies de ce site, et supprimer ou bloquer les cookies dans les réglages du navigateur.' },
+          { h: '5. Plus d’informations', p: 'Pour toute question sur les cookies ou la confidentialité, contactez {name} au {phone}. Le responsable est le même que dans la politique de confidentialité.' }
+        ]
+      }
     }
   };
 })();
