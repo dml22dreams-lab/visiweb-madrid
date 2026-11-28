@@ -1224,6 +1224,54 @@ button.irow { font: inherit; cursor: pointer; }
   from { transform: translateY(100%); }
 }
 
+.mesa-foot {
+  position: relative;
+  z-index: 1;
+  margin-top: 1.75rem;
+  padding: 1.25rem 1rem calc(1.5rem + env(safe-area-inset-bottom));
+  border-top: 1px solid #e7e5e4;
+  background: #fff;
+}
+.mesa-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.mesa-action {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  pointer-events: auto;
+}
+.mesa-action-call {
+  border: 1px solid #e7e5e4;
+  background: #fff;
+  color: #1c1917;
+}
+.mesa-action-wa {
+  background: #25d366;
+  color: #fff;
+}
+.mesa-legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 14px;
+  margin-top: 1rem;
+}
+.mesa-legal a {
+  font-size: 12px;
+  color: #78716c;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sheet { animation: none; }
 }

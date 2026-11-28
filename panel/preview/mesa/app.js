@@ -1,4 +1,4 @@
-/* VisiWeb Madrid · Modo QR en mesa (solo plan digitalizacion-total). Datos: data.js */
+/* VisiWeb Madrid · Modo QR en mesa (basico + digitalizacion-total). Datos: data.js */
 (function () {
   'use strict';
 
@@ -18,13 +18,15 @@
     return normalizePlanId(window.VISIWEB_DEMO && window.VISIWEB_DEMO.plan);
   }
 
-  /* Solo Digitalización Total incluye /mesa; el resto vuelve a la web. */
-  if (currentPlan() !== 'digitalizacion-total') {
+  const PLAN = currentPlan();
+
+  /* Gastro Premium (y otros sin mesa): /mesa → web principal. */
+  if (PLAN !== 'basico' && PLAN !== 'digitalizacion-total') {
     try {
       var params = new URLSearchParams(window.location.search || '');
       params.delete('qr');
       params.delete('modo');
-      params.set('plan', currentPlan());
+      params.set('plan', PLAN);
       var home = new URL('../', window.location.href);
       var qs = params.toString();
       document.documentElement.style.visibility = 'hidden';
@@ -36,8 +38,15 @@
     return;
   }
 
+  try {
+    document.documentElement.dataset.plan = PLAN;
+    document.documentElement.classList.add('plan-' + PLAN);
+    if (document.body) document.body.classList.add('plan-' + PLAN);
+  } catch (e) { /* ignore */ }
+
   const D = window.VISIWEB_DEMO;
   if (!D) return;
+  D.plan = PLAN;
 
   const STORE_LANG = 'visiweb-demo-lang';
   const cart = new Map();
@@ -80,7 +89,10 @@
       socialTiktok: 'En la web del local, esta flecha abre su TikTok, con vídeos del restaurante. Esta demo no abre la red ni envía datos.',
       spain: 'España', addOne: 'Añadir', remove: 'Quitar uno', see: 'Ver',
       lang: 'Idioma: español', cats: 'Categorías', close: 'Cerrar',
-      mapAlt: 'Mapa de Alcobendas', title: 'Taberna El Norte · Carta en mesa'
+      mapAlt: 'Mapa de Alcobendas', title: 'Taberna El Norte · Carta en mesa',
+      call: 'Llamar', whatsapp: 'WhatsApp',
+      legalNotice: 'Aviso legal', privacy: 'Política de privacidad', cookies: 'Política de cookies',
+      legalNav: 'Información legal'
     },
     en: {
       excellent: 'Excellent', reviews: 'reviews', reviewsTitle: 'Reviews',
@@ -111,7 +123,10 @@
       socialTiktok: 'On the venue site, this arrow opens its TikTok, with videos of the restaurant. This demo does not open the network or send any data.',
       spain: 'Spain', addOne: 'Add', remove: 'Remove one', see: 'View',
       lang: 'Language: English', cats: 'Categories', close: 'Close',
-      mapAlt: 'Map of Alcobendas', title: 'Taberna El Norte · Table menu'
+      mapAlt: 'Map of Alcobendas', title: 'Taberna El Norte · Table menu',
+      call: 'Call', whatsapp: 'WhatsApp',
+      legalNotice: 'Legal notice', privacy: 'Privacy policy', cookies: 'Cookie policy',
+      legalNav: 'Legal information'
     }
   };
 
@@ -184,9 +199,37 @@
   const L = (obj) => (obj && (obj[lang] || obj.es)) || '';
 
   function initialLang() {
+    if (PLAN === 'basico') return 'es';
     const fromUrl = new URLSearchParams(window.location.search).get('lang');
     if (fromUrl === 'en' || fromUrl === 'es') return fromUrl;
     return 'es';
+  }
+
+  function cleanPhone(value) {
+    return String(value || '').replace(/\D/g, '');
+  }
+
+  function whatsappHref() {
+    const phone = cleanPhone(D.business.whatsapp || D.business.phone);
+    const msg = (D.whatsappText && (D.whatsappText[lang] || D.whatsappText.es)) || '';
+    const encoded = encodeURIComponent(msg);
+    const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+    if (!phone) return '#';
+    return mobile
+      ? 'whatsapp://send?phone=' + phone + '&text=' + encoded
+      : 'https://web.whatsapp.com/send?phone=' + phone + '&text=' + encoded;
+  }
+
+  function legalHref(key) {
+    const pages = D.legalPages || {};
+    const file = pages[key] || '';
+    if (!file) return '#';
+    if (/^https?:/i.test(file) || file.charAt(0) === '/') return file;
+    try {
+      return new URL('../' + file, window.location.href).pathname;
+    } catch (e) {
+      return '/' + file.replace(/^\.\//, '');
+    }
   }
 
   function writeLang(value) {
@@ -557,7 +600,7 @@
     const search = $('btn-search');
     if (search) search.hidden = !mesaOn('search');
     const langBtn = $('btn-lang');
-    if (langBtn) langBtn.hidden = !mesaOn('language');
+    if (langBtn) langBtn.hidden = PLAN === 'basico' || !mesaOn('language');
     const allergenRow = document.querySelector('.mesa-allergen-row');
     if (allergenRow) allergenRow.hidden = !mesaOn('allergens');
   }
@@ -1078,15 +1121,52 @@
   }
 
   function renderInfo() {
+    const waPhone = cleanPhone(D.business.whatsapp || D.business.phone);
+    const waRow = waPhone
+      ? '<a class="irow" href="' + esc(whatsappHref()) + '" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.25-1.38A9.9 9.9 0 1 0 12.04 2zm5.78 14.13c-.24.68-1.4 1.24-1.93 1.32-.5.07-1.13.1-1.82-.11a9.1 9.1 0 0 1-3.97-2.58 9.3 9.3 0 0 1-2.2-3.4c-.23-.72.02-1.4.36-1.72.2-.2.5-.36.8-.36h.58c.19 0 .44-.07.69.53.24.62.83 2.14.9 2.3.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.44.53-.15.15-.3.31-.13.6.17.3.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.36 1.46.3.15.47.12.65-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.72.81 2.01.96.3.15.5.22.57.34.08.13.08.74-.16 1.42z"/></svg>' +
+        '<span><strong>' + esc(ui('whatsapp')) + '</strong><small>' + esc(D.business.phoneDisplay || waPhone) + '</small></span><span class="chev" aria-hidden="true">›</span></a>'
+      : '';
     $('info-root').querySelector('.sheet').innerHTML =
       '<div class="map-wrap"><img src="' + esc(window.VISIWEB_RESTAURANT_SLUG ? (D.images.hero || '') : (window.VISIWEB_ASSET ? window.VISIWEB_ASSET('demo/alcobendas-mapa.webp') : '')) + '" alt="' + esc(ui('mapAlt')) + '"><span class="pin" aria-hidden="true"></span>' +
       '<button type="button" class="sheet-x" data-close="info" aria-label="' + esc(ui('close')) + '">' + closeSvg() + '</button></div>' +
       '<a class="irow" href="tel:' + esc(D.business.phone) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.6 10.8a12.8 12.8 0 0 0 5.6 5.6l2-2a1 1 0 0 1 1-.2 9.6 9.6 0 0 0 3.5.6 1 1 0 0 1 1 1V19a1 1 0 0 1-1 1A17 17 0 0 1 4 6a1 1 0 0 1 1-1h3.2a1 1 0 0 1 1 1 9.6 9.6 0 0 0 .6 3.5 1 1 0 0 1-.2 1l-2 2z"/></svg>' +
       '<span><strong>' + esc(ui('phone')) + '</strong><small>' + esc(D.business.phoneDisplay) + '</small></span><span class="chev" aria-hidden="true">›</span></a>' +
+      waRow +
       '<div class="irow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.15"/></svg>' +
       '<span><strong>' + esc(ui('address')) + '</strong><small>' + esc(addressLine()) + '</small></span></div>' +
       '<button type="button" class="irow" data-open-socials><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="6.5" cy="12" r="2.1"/><circle cx="17.5" cy="6.5" r="2.1"/><circle cx="17.5" cy="17.5" r="2.1"/><path stroke-linecap="round" d="M8.4 11.1 15.4 7.4M8.5 12.9l6.9 3.6"/></svg>' +
       '<span><strong>' + esc(ui('socials')) + '</strong><small>' + esc(ui('socialsHint')) + '</small></span><span class="chev" aria-hidden="true">›</span></button>';
+  }
+
+  function renderFoot() {
+    const call = $('mesa-call');
+    const wa = $('mesa-wa');
+    const notice = $('mesa-legal-notice');
+    const privacy = $('mesa-legal-privacy');
+    const cookies = $('mesa-legal-cookies');
+    const legalNav = document.querySelector('.mesa-legal');
+    if (call) {
+      call.href = D.business.phone ? ('tel:' + String(D.business.phone).replace(/\s/g, '')) : '#';
+      call.textContent = ui('call');
+    }
+    if (wa) {
+      wa.href = whatsappHref();
+      wa.textContent = ui('whatsapp');
+      wa.hidden = !cleanPhone(D.business.whatsapp || D.business.phone);
+    }
+    if (notice) {
+      notice.href = legalHref('notice');
+      notice.textContent = ui('legalNotice');
+    }
+    if (privacy) {
+      privacy.href = legalHref('privacy');
+      privacy.textContent = ui('privacy');
+    }
+    if (cookies) {
+      cookies.href = legalHref('cookies');
+      cookies.textContent = ui('cookies');
+    }
+    if (legalNav) legalNav.setAttribute('aria-label', ui('legalNav'));
   }
 
   const SAMPLE_REVIEWS = [
@@ -1253,6 +1333,7 @@
     applyMesaFeatures();
     renderIntro();
     renderMenu();
+    renderFoot();
     updateDock();
     if (!$('dish-root').hidden && draft) renderDish();
     if (!$('sel-root').hidden) renderSelection();

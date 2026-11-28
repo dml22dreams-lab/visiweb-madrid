@@ -35,7 +35,7 @@
   } catch (__vwAntiFrameErr) { /* ignore */ }
 
   /* ---- Planes: basico | gastro-premium | digitalizacion-total --------
-     basico               → One-Page (Inicio+Carta, sin nav/local/eventos/reservas/mesa)
+     basico               → Solo QR Mesa (./mesa/?plan=basico)
      gastro-premium       → 4 pestañas (Inicio, Carta, El local, Reservas), 2 idiomas, sin Eventos ni /mesa
      digitalizacion-total → 5 pestañas + Eventos + 3 idiomas + QR Mesa (/mesa)            */
   function normalizePlanId(value) {
@@ -59,7 +59,8 @@
   }
 
   function planAllowsMesa(planId) {
-    return (planId || peekPlan()) === 'digitalizacion-total';
+    var plan = planId || peekPlan();
+    return plan === 'digitalizacion-total' || plan === 'basico';
   }
 
   function planAllowsEventos(planId) {
@@ -122,7 +123,7 @@
     var params = new URLSearchParams(window.location.search || '');
     params.delete('qr');
     params.delete('modo');
-    if (!params.get('plan')) params.set('plan', 'digitalizacion-total');
+    if (!params.get('plan')) params.set('plan', peekPlan() || 'digitalizacion-total');
     var qs = params.toString();
     return base + (qs ? '?' + qs : '') + (window.location.hash || '');
   }
@@ -147,10 +148,10 @@
     params.delete('qr');
     params.delete('modo');
     var plan = normalizePlanId(params.get('plan') || fallbackPlan || peekPlan());
+    if (plan === 'basico') plan = 'digitalizacion-total';
     params.set('plan', plan);
     var qs = params.toString();
-    var hash = plan === 'basico' ? '#carta' : (window.location.hash || '');
-    return base + (qs ? '?' + qs : '') + hash;
+    return base + (qs ? '?' + qs : '') + (window.location.hash || '');
   }
 
   function hideForRedirect() {
@@ -160,7 +161,16 @@
     } catch (e) { /* ignore */ }
   }
 
-  /* Planes sin QR Mesa: /mesa y /qr → web principal */
+  /* Básico: la web principal y /qr cargan la vista exacta de QR Mesa */
+  if (peekPlan() === 'basico') {
+    if (!isMesaPath()) {
+      hideForRedirect();
+      window.location.replace(resolveMesaHref());
+    }
+    return;
+  }
+
+  /* Gastro Premium: /mesa y /qr → web principal */
   if (!planAllowsMesa() && (isQrEntryPath() || isMesaPath())) {
     var blockedHome = resolveWebHomeHref(peekPlan());
     if (blockedHome) {
