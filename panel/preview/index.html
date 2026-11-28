@@ -42,7 +42,7 @@
 
   <link rel="preload" href="./assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css?v=basico1">
+  <link rel="stylesheet" href="./style.css?v=planes2">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"></noscript>
   <style>
@@ -2073,13 +2073,15 @@
   <script>
     (function () {
       try {
-        var plan = new URLSearchParams(location.search).get('plan') || '';
-        plan = String(plan).toLowerCase().trim();
-        if (plan === '120' || plan === 'basico' || plan === 'básico') {
-          document.documentElement.dataset.plan = 'basico';
-          document.documentElement.classList.add('plan-basico');
-          document.body.classList.add('plan-basico');
-        }
+        var raw = String(new URLSearchParams(location.search).get('plan') || '').toLowerCase().trim();
+        var plan = 'digitalizacion-total';
+        if (raw === '120' || raw === 'basico' || raw === 'básico') plan = 'basico';
+        else if (raw === '390' || raw === 'gastro-premium' || raw === 'gastro_premium') plan = 'gastro-premium';
+        else if (raw === '790' || raw === 'digitalizacion-total' || raw === 'digitalización-total') plan = 'digitalizacion-total';
+        else if (!raw) plan = 'digitalizacion-total';
+        document.documentElement.dataset.plan = plan;
+        document.documentElement.classList.add('plan-' + plan);
+        document.body.classList.add('plan-' + plan);
       } catch (e) { /* ignore */ }
     })();
   </script>
@@ -2806,7 +2808,7 @@
     if (window.VisiwebRestaurant && window.VisiwebRestaurant.dynamic === 'web') {
       window.VisiwebRestaurant.start('web');
     } else {
-      document.write('<script src="./app.js?v=basico1"><\/script>');
+      document.write('<script src="./app.js?v=planes2"><\/script>');
     }
   </script>
   <script>

@@ -1,6 +1,40 @@
-/* VisiWeb Madrid · Modo QR en mesa (demo del plan de 790 €). Datos: demo-data.js */
+/* VisiWeb Madrid · Modo QR en mesa (solo plan digitalizacion-total). Datos: data.js */
 (function () {
   'use strict';
+
+  function normalizePlanId(value) {
+    var raw = String(value || '').toLowerCase().trim();
+    if (raw === '120' || raw === 'basico' || raw === 'básico') return 'basico';
+    if (raw === '390' || raw === 'gastro-premium' || raw === 'gastro_premium') return 'gastro-premium';
+    if (raw === '790' || raw === 'digitalizacion-total' || raw === 'digitalización-total') return 'digitalizacion-total';
+    return 'digitalizacion-total';
+  }
+
+  function currentPlan() {
+    try {
+      var fromQuery = new URLSearchParams(window.location.search || '').get('plan');
+      if (fromQuery) return normalizePlanId(fromQuery);
+    } catch (e) { /* ignore */ }
+    return normalizePlanId(window.VISIWEB_DEMO && window.VISIWEB_DEMO.plan);
+  }
+
+  /* Solo Digitalización Total incluye /mesa; el resto vuelve a la web. */
+  if (currentPlan() !== 'digitalizacion-total') {
+    try {
+      var params = new URLSearchParams(window.location.search || '');
+      params.delete('qr');
+      params.delete('modo');
+      params.set('plan', currentPlan());
+      var home = new URL('../', window.location.href);
+      var qs = params.toString();
+      document.documentElement.style.visibility = 'hidden';
+      document.documentElement.style.backgroundColor = '#ffffff';
+      window.location.replace(home.pathname + (qs ? '?' + qs : ''));
+    } catch (e) {
+      window.location.replace('../');
+    }
+    return;
+  }
 
   const D = window.VISIWEB_DEMO;
   if (!D) return;

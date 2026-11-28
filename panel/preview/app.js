@@ -34,6 +34,10 @@
     }
   } catch (__vwAntiFrameErr) { /* ignore */ }
 
+  /* ---- Planes: basico | gastro-premium | digitalizacion-total --------
+     basico              → One-Page carta/QR (sin pestañas ni /mesa)
+     gastro-premium      → Web 5 pestañas (sin /mesa)
+     digitalizacion-total→ Web 5 pestañas + QR Mesa (/mesa)            */
   function normalizePlanId(value) {
     var raw = String(value || '').toLowerCase().trim();
     if (raw === '120' || raw === 'basico' || raw === 'básico') return 'basico';
@@ -54,8 +58,22 @@
     return planFromQuery() || normalizePlanId(window.VISIWEB_DEMO && window.VISIWEB_DEMO.plan);
   }
 
-  function isBasicoPlan() {
-    return peekPlan() === 'basico';
+  function planAllowsMesa(planId) {
+    return (planId || peekPlan()) === 'digitalizacion-total';
+  }
+
+  function applyPlanDataset(planId) {
+    var plan = normalizePlanId(planId);
+    document.documentElement.dataset.plan = plan;
+    document.documentElement.classList.toggle('plan-basico', plan === 'basico');
+    document.documentElement.classList.toggle('plan-gastro-premium', plan === 'gastro-premium');
+    document.documentElement.classList.toggle('plan-digitalizacion-total', plan === 'digitalizacion-total');
+    if (document.body) {
+      document.body.classList.toggle('plan-basico', plan === 'basico');
+      document.body.classList.toggle('plan-gastro-premium', plan === 'gastro-premium');
+      document.body.classList.toggle('plan-digitalizacion-total', plan === 'digitalizacion-total');
+    }
+    return plan;
   }
 
   function isQrEntryPath() {
@@ -69,9 +87,14 @@
     return false;
   }
 
+  function isMesaPath() {
+    var path = String(window.location.pathname || '').replace(/\/+$/, '') || '/';
+    return /\/mesa$/i.test(path) || /\/mesa\/index\.html$/i.test(path);
+  }
+
   function isQrMesaMode() {
-    if (isBasicoPlan()) return false;
-    return isQrEntryPath();
+    if (!planAllowsMesa()) return false;
+    return isQrEntryPath() || isMesaPath();
   }
 
   function resolveMesaHref() {
@@ -88,14 +111,17 @@
     var params = new URLSearchParams(window.location.search || '');
     params.delete('qr');
     params.delete('modo');
+    if (!params.get('plan')) params.set('plan', 'digitalizacion-total');
     var qs = params.toString();
     return base + (qs ? '?' + qs : '') + (window.location.hash || '');
   }
 
-  function resolveBasicoQrHomeHref() {
+  function resolveWebHomeHref(fallbackPlan) {
     var path = String(window.location.pathname || '');
     var base = '';
-    if (/\/qr(?:\/index\.html)?\/?$/i.test(path)) {
+    if (/\/mesa(?:\/index\.html)?\/?$/i.test(path)) {
+      base = path.replace(/\/mesa(?:\/index\.html)?\/?$/i, '/');
+    } else if (/\/qr(?:\/index\.html)?\/?$/i.test(path)) {
       base = path.replace(/\/qr(?:\/index\.html)?\/?$/i, '/');
     } else if (/\/qr-mesa(?:\/index\.html)?\/?$/i.test(path)) {
       base = path.replace(/\/qr-mesa(?:\/index\.html)?\/?$/i, '/_plantilla-base/');
@@ -109,30 +135,35 @@
     var params = new URLSearchParams(window.location.search || '');
     params.delete('qr');
     params.delete('modo');
-    if (!params.get('plan')) params.set('plan', 'basico');
+    var plan = normalizePlanId(params.get('plan') || fallbackPlan || peekPlan());
+    params.set('plan', plan);
     var qs = params.toString();
-    return base + (qs ? '?' + qs : '') + '#carta';
+    var hash = plan === 'basico' ? '#carta' : (window.location.hash || '');
+    return base + (qs ? '?' + qs : '') + hash;
   }
 
-  if (isBasicoPlan() && isQrEntryPath()) {
-    var basicoHome = resolveBasicoQrHomeHref();
-    if (basicoHome) {
-      try {
-        document.documentElement.style.visibility = 'hidden';
-        document.documentElement.style.backgroundColor = '#ffffff';
-      } catch (e) { /* ignore */ }
-      window.location.replace(basicoHome);
+  function hideForRedirect() {
+    try {
+      document.documentElement.style.visibility = 'hidden';
+      document.documentElement.style.backgroundColor = '#ffffff';
+    } catch (e) { /* ignore */ }
+  }
+
+  /* Planes sin QR Mesa: /mesa y /qr → web principal */
+  if (!planAllowsMesa() && (isQrEntryPath() || isMesaPath())) {
+    var blockedHome = resolveWebHomeHref(peekPlan());
+    if (blockedHome) {
+      hideForRedirect();
+      window.location.replace(blockedHome);
       return;
     }
   }
 
+  /* Digitalización Total: /qr → /mesa */
   if (isQrMesaMode()) {
     var here = String(window.location.pathname || '').replace(/\/+$/, '');
     if (!/\/mesa$/i.test(here)) {
-      try {
-        document.documentElement.style.visibility = 'hidden';
-        document.documentElement.style.backgroundColor = '#ffffff';
-      } catch (e) { /* ignore */ }
+      hideForRedirect();
       window.location.replace(resolveMesaHref());
     }
     return;
@@ -141,11 +172,8 @@
   const D = window.VISIWEB_DEMO;
   if (!D) return;
 
-  let PLAN = planFromQuery() || normalizePlanId(D.plan);
+  let PLAN = applyPlanDataset(planFromQuery() || normalizePlanId(D.plan));
   D.plan = PLAN;
-  document.documentElement.dataset.plan = PLAN;
-  document.documentElement.classList.toggle('plan-basico', PLAN === 'basico');
-  if (document.body) document.body.classList.toggle('plan-basico', PLAN === 'basico');
 
   const TZ = D.business.timezone;
   const STORE_LANG = 'visiweb-demo-lang';
@@ -156,8 +184,7 @@
     ? []
     : (eventosOn
       ? ['inicio', 'carta', 'local', 'eventos', 'reservas']
-      : ['inicio', 'carta', 'local', 'reservas']);
-  const allergenFilters = new Set();
+      : ['inicio', 'carta', 'local', 'reservas']);  const allergenFilters = new Set();
   const FILTER_OFF = ['bg-white', 'text-stone-700', 'border-stone-300', 'dark:bg-slate-950', 'dark:text-slate-300', 'dark:border-slate-600'];
   const FILTER_ON = ['filter-chip-on', 'text-white', 'border-transparent'];
 
@@ -3154,14 +3181,28 @@
     wireQuickBarWhatsApp();
   }
 
+  function setMesaLinksVisible(visible) {
+    document.querySelectorAll('a[data-i18n="mesaLink"], a[data-view="mesa"]').forEach((link) => {
+      if (visible) {
+        link.hidden = false;
+        link.removeAttribute('aria-disabled');
+        if (link.parentElement) link.parentElement.hidden = false;
+        return;
+      }
+      link.hidden = true;
+      link.setAttribute('aria-disabled', 'true');
+      link.removeAttribute('href');
+      if (link.parentElement && link.parentElement.tagName === 'P' && link.parentElement.children.length === 1) {
+        link.parentElement.hidden = true;
+      }
+    });
+  }
+
   function syncPlanMode() {
     const fromQuery = planFromQuery();
     if (fromQuery) D.plan = fromQuery;
-    PLAN = normalizePlanId(D.plan);
+    PLAN = applyPlanDataset(D.plan);
     D.plan = PLAN;
-    document.documentElement.dataset.plan = PLAN;
-    document.documentElement.classList.toggle('plan-basico', PLAN === 'basico');
-    if (document.body) document.body.classList.toggle('plan-basico', PLAN === 'basico');
 
     if (PLAN === 'basico') {
       if (D.eventos) D.eventos.activo = false;
@@ -3176,24 +3217,14 @@
       if (nav) nav.setAttribute('aria-hidden', 'true');
       const langBtn = document.getElementById('btn-lang-toggle');
       if (langBtn) langBtn.hidden = true;
-      document.querySelectorAll('a[data-i18n="mesaLink"], a[data-view="mesa"]').forEach((link) => {
-        link.hidden = true;
-        link.setAttribute('aria-disabled', 'true');
-        link.removeAttribute('href');
-        if (link.parentElement && link.parentElement.tagName === 'P' && link.parentElement.children.length === 1) {
-          link.parentElement.hidden = true;
-        }
-      });
+      setMesaLinksVisible(false);
     } else {
+      /* gastro-premium y digitalizacion-total: web completa de 5 pestañas */
       const nav = document.querySelector('.site-nav');
       if (nav) nav.removeAttribute('aria-hidden');
       const langBtn = document.getElementById('btn-lang-toggle');
       if (langBtn) langBtn.hidden = false;
-      document.querySelectorAll('a[data-i18n="mesaLink"], a[data-view="mesa"]').forEach((link) => {
-        link.hidden = false;
-        link.removeAttribute('aria-disabled');
-        if (link.parentElement) link.parentElement.hidden = false;
-      });
+      setMesaLinksVisible(planAllowsMesa(PLAN));
       const stale = document.getElementById('basico-wa-cta');
       if (stale) stale.remove();
       const headerWa = document.getElementById('header-wa');
@@ -3384,7 +3415,7 @@
       if (value) node.textContent = value;
     });
     document.querySelectorAll('a[data-i18n="mesaLink"], a[data-view="mesa"]').forEach((link) => {
-      if (PLAN === 'basico') {
+      if (!planAllowsMesa(PLAN)) {
         link.hidden = true;
         link.setAttribute('aria-disabled', 'true');
         link.removeAttribute('href');
@@ -3393,6 +3424,9 @@
         }
         return;
       }
+      link.hidden = false;
+      link.removeAttribute('aria-disabled');
+      if (link.parentElement) link.parentElement.hidden = false;
       if (window.VISIWEB_RESTAURANT_SLUG) {
         link.setAttribute('href', '/r/' + window.VISIWEB_RESTAURANT_SLUG + '/mesa' + (lang === 'en' ? '?lang=en' : ''));
         return;
@@ -3930,7 +3964,7 @@
     if (document.title !== undefined) document.title = name + (tagline ? ' · ' + tagline : '');
     if (D.eventos) {
       var planId = normalizePlanId(row.plan_tier || row.plan || D.plan);
-      var planOk = planId === 'digitalizacion-total' || row.eventos_activo === true || (row.eventos && row.eventos.activo);
+      var planOk = planId === 'digitalizacion-total' || planId === 'gastro-premium' || row.eventos_activo === true || (row.eventos && row.eventos.activo);
       var labels = (row.design_config && row.design_config.labels) || (row.design && row.design.labels) || {};
       var evCfg = (row.design_config && row.design_config.eventos) || (row.design && row.design.eventos) || row.eventos || {};
       if (planId === 'basico') D.eventos.activo = false;
