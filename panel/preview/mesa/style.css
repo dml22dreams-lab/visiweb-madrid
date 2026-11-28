@@ -1275,3 +1275,79 @@ button.irow { font: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .sheet { animation: none; }
 }
+
+/* ---- Plan básico: sin selección / valoración; barra fija Llamar + Reservar ---- */
+html[data-plan="basico"] .col,
+html.plan-basico .col {
+  padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
+}
+html[data-plan="basico"] #dock,
+html.plan-basico #dock,
+html[data-plan="basico"] #sel-root,
+html.plan-basico #sel-root {
+  display: none !important;
+}
+html[data-plan="basico"] .mesa-foot,
+html.plan-basico .mesa-foot {
+  padding-bottom: 1.5rem;
+}
+html[data-plan="basico"] #mesa-reserve,
+html.plan-basico #mesa-reserve {
+  scroll-margin-top: 1rem;
+}
+.mesa-quick-bar {
+  position: fixed;
+  z-index: 45;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  width: 100%;
+  max-width: var(--col);
+  margin: 0 auto;
+  padding: 12px 12px max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid #e7e5e4;
+  background: #fff;
+  box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, .05);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+.mesa-quick-bar[hidden] { display: none !important; }
+.mesa-qb-call,
+.mesa-qb-reserve {
+  display: inline-flex;
+  min-height: 2.75rem;
+  min-width: 0;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 999px;
+  padding: 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  text-align: center;
+}
+.mesa-qb-call {
+  border: 1px solid #e7e5e4;
+  background: #fff;
+  color: #1c1917;
+}
+.mesa-qb-reserve {
+  border: 0;
+  background: #0f172a;
+  color: #fff;
+}
+.mesa-qb-call-icon {
+  display: inline-flex;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.mesa-qb-call-icon svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}

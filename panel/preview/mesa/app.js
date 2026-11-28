@@ -90,9 +90,9 @@
       spain: 'España', addOne: 'Añadir', remove: 'Quitar uno', see: 'Ver',
       lang: 'Idioma: español', cats: 'Categorías', close: 'Cerrar',
       mapAlt: 'Mapa de Alcobendas', title: 'Taberna El Norte · Carta en mesa',
-      call: 'Llamar', whatsapp: 'WhatsApp',
+      call: 'Llamar', whatsapp: 'WhatsApp', reserve: 'Reservar mesa',
       legalNotice: 'Aviso legal', privacy: 'Política de privacidad', cookies: 'Política de cookies',
-      legalNav: 'Información legal'
+      legalNav: 'Información legal', quickActions: 'Acciones rápidas'
     },
     en: {
       excellent: 'Excellent', reviews: 'reviews', reviewsTitle: 'Reviews',
@@ -124,9 +124,9 @@
       spain: 'Spain', addOne: 'Add', remove: 'Remove one', see: 'View',
       lang: 'Language: English', cats: 'Categories', close: 'Close',
       mapAlt: 'Map of Alcobendas', title: 'Taberna El Norte · Table menu',
-      call: 'Call', whatsapp: 'WhatsApp',
+      call: 'Call', whatsapp: 'WhatsApp', reserve: 'Book a table',
       legalNotice: 'Legal notice', privacy: 'Privacy policy', cookies: 'Cookie policy',
-      legalNav: 'Legal information'
+      legalNav: 'Legal information', quickActions: 'Quick actions'
     }
   };
 
@@ -586,6 +586,7 @@
   }
 
   function mesaOn(key) {
+    if (PLAN === 'basico' && key === 'selection') return false;
     const mesa = window.VISIWEB_DESIGN && window.VISIWEB_DESIGN.mesa;
     if (!mesa || typeof mesa[key] !== 'boolean') return true;
     return mesa[key];
@@ -603,6 +604,11 @@
     if (langBtn) langBtn.hidden = PLAN === 'basico' || !mesaOn('language');
     const allergenRow = document.querySelector('.mesa-allergen-row');
     if (allergenRow) allergenRow.hidden = !mesaOn('allergens');
+    const dock = $('dock');
+    if (dock) dock.hidden = PLAN === 'basico';
+    const quickBar = $('mesa-quick-bar');
+    if (quickBar) quickBar.hidden = PLAN !== 'basico';
+    if (PLAN === 'basico' && !$('sel-root').hidden) hide('sel');
   }
 
   function tagHtml(item) {
@@ -798,6 +804,12 @@
   }
 
   function updateDock() {
+    const dock = $('dock');
+    if (PLAN === 'basico') {
+      if (dock) dock.hidden = true;
+      return;
+    }
+    if (dock) dock.hidden = false;
     if (!mesaOn('selection')) {
       $('dock-rate').hidden = false;
       $('dock-split').hidden = true;
@@ -1046,6 +1058,9 @@
     const photo = item.image
       ? '<div class="sheet-photo" role="img" aria-label="' + esc(L(item.name)) + '" style="background-image:url(&quot;' + esc(item.image) + '&quot;)"></div>'
       : '';
+    const cta = mesaOn('selection')
+      ? '<div class="sheet-cta"><button type="button" id="dish-add">' + esc(ui('add')) + '</button></div>'
+      : '';
     $('dish-root').querySelector('.sheet').innerHTML =
       '<button type="button" class="sheet-x" data-close="dish" aria-label="' + esc(ui('close')) + '">' + closeSvg() + '</button>' +
       photo +
@@ -1055,10 +1070,11 @@
         '<p class="sheet-copy">' + esc(L(item.long)) + '</p>' +
         variants + extras + allergenBlock +
       '</div>' +
-      '<div class="sheet-cta"><button type="button" id="dish-add">' + esc(ui('add')) + '</button></div>';
+      cta;
   }
 
   function addDraft() {
+    if (!mesaOn('selection')) return;
     const item = ITEMS.get(draft.id);
     const line = cart.get(draft.id) || emptyLine(item);
     line.qty += 1;
@@ -1145,8 +1161,12 @@
     const privacy = $('mesa-legal-privacy');
     const cookies = $('mesa-legal-cookies');
     const legalNav = document.querySelector('.mesa-legal');
+    const barCall = $('mesa-bar-call');
+    const barReserve = $('mesa-bar-reserve');
+    const quickBar = $('mesa-quick-bar');
+    const telHref = D.business.phone ? ('tel:' + String(D.business.phone).replace(/\s/g, '')) : '#';
     if (call) {
-      call.href = D.business.phone ? ('tel:' + String(D.business.phone).replace(/\s/g, '')) : '#';
+      call.href = telHref;
       call.textContent = ui('call');
     }
     if (wa) {
@@ -1167,6 +1187,20 @@
       cookies.textContent = ui('cookies');
     }
     if (legalNav) legalNav.setAttribute('aria-label', ui('legalNav'));
+    if (quickBar) {
+      quickBar.hidden = PLAN !== 'basico';
+      quickBar.setAttribute('aria-label', ui('quickActions'));
+    }
+    if (barCall) {
+      barCall.href = telHref;
+      const callLabel = $('mesa-bar-call-label');
+      if (callLabel) callLabel.textContent = ui('call');
+      else barCall.textContent = ui('call');
+    }
+    if (barReserve) {
+      barReserve.href = '#mesa-reserve';
+      barReserve.textContent = ui('reserve');
+    }
   }
 
   const SAMPLE_REVIEWS = [
@@ -1413,6 +1447,16 @@
   $('dock-rate-mini').addEventListener('click', openRateNote);
   $('open-info').addEventListener('click', () => { renderInfo(); show('info'); });
   $('dock-mine').addEventListener('click', () => { renderSelection(); show('sel'); });
+
+  const mesaBarReserve = $('mesa-bar-reserve');
+  if (mesaBarReserve) {
+    mesaBarReserve.addEventListener('click', (event) => {
+      if (PLAN !== 'basico') return;
+      event.preventDefault();
+      const target = $('mesa-reserve') || $('mesa-foot');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
 
   (function bindSelDrag() {
     const sheet = $('sel-root').querySelector('.sheet');
