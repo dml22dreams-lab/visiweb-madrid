@@ -13,6 +13,8 @@
     "name": "VisiWeb Madrid",
     "url": "https://visiwebmadrid.com",
     "description": "Agencia especializada en cartas digitales, reservas y presencia web para restaurantes y hostelería.",
+    "email": "diego@visiwebmadrid.com",
+    "telephone": "+34608975906",
     "address": {
       "@type": "PostalAddress",
       "addressLocality": "Alcobendas",
@@ -27,7 +29,9 @@
     "@type": "Organization",
     "name": "VisiWeb Madrid",
     "url": "https://visiwebmadrid.com",
-    "logo": "https://visiwebmadrid.com/favicon.svg"
+    "logo": "https://visiwebmadrid.com/favicon.svg",
+    "email": "diego@visiwebmadrid.com",
+    "telephone": "+34608975906"
   }
   </script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -37,6 +41,7 @@
     try {
       var mobile = window.matchMedia('(max-width: 767px)').matches;
       if (!mobile && localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+      localStorage.removeItem('visiweb-cookie-consent');
     } catch (e) {}
     window.WHATSAPP_PHONE = '34608975906';
     window.visiwebWa = function (text) {
@@ -61,6 +66,8 @@
       window.MutationObserver = Observer;
     })();
   </script>
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -68,8 +75,8 @@
       theme: {
         extend: {
           fontFamily: {
-            serif: ['"Source Serif 4"', 'Georgia', 'serif'],
-            sans: ['"Source Sans 3"', 'ui-sans-serif', 'system-ui', 'sans-serif']
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif']
           },
           boxShadow: {
             xs: '0 1px 2px 0 rgb(0 0 0 / 0.05)'
@@ -78,9 +85,6 @@
       }
     };
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     /* Barra nativa estilizada (Chrome, Edge, Safari) */
@@ -108,8 +112,22 @@
     html { color-scheme: only light; }
     html.dark { color-scheme: dark; }
     html.theme-swap, html.theme-swap * { transition: none !important; }
-    body { font-family: 'Source Sans 3', sans-serif; }
-    h1, h2, h3, h4 { font-family: 'Source Serif 4', Georgia, serif; }
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url('assets/fonts/inter-latin.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Cormorant Garamond';
+      font-style: normal;
+      font-weight: 500 700;
+      font-display: swap;
+      src: url('assets/fonts/cormorant-garamond-latin.woff2') format('woff2');
+    }
+    body { font-family: Inter, 'Segoe UI', ui-sans-serif, system-ui, sans-serif; }
+    h1, h2, h3, h4 { font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif; }
 
     @keyframes fade-in-up {
       from { opacity: 0; transform: translateY(28px); }
@@ -1237,16 +1255,17 @@
       <button type="button" class="grid h-8 w-8 shrink-0 place-items-center text-stone-400 transition-colors hover:text-black dark:text-stone-500 dark:hover:text-white" data-close-legal aria-label="Cerrar"><svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="max-h-[70vh] space-y-3 overflow-y-auto px-6 py-5 text-sm leading-relaxed text-stone-500 dark:text-stone-300">
-      <p>Última actualización: 17 de noviembre de 2026.</p>
+      <p>Última actualización: 28 de noviembre de 2026.</p>
       <p>VisiWeb Madrid informa en este sitio sobre diseño web, cartas digitales, códigos QR, optimización de las imágenes que facilite el restaurante, presencia en Google, redes sociales del local y mantenimiento para bares y restaurantes, con servicio en Alcobendas, San Sebastián de los Reyes y Madrid. La página de redes sociales forma parte de Gastro Premium y de Digitalización Total. El plan Básico no la incluye. Las imágenes de platos y local las envía el restaurante.</p>
       <p>Nombre comercial: VisiWeb Madrid.</p>
-      <p>Titular:</p>
-      <p>NIF:</p>
-      <p>Domicilio fiscal:</p>
-      <p>Contacto: WhatsApp +34 608 97 59 06. Este sitio no tiene pasarela de pago.</p>
+      <p>Titular: pendiente de completar (nombre o razón social del prestador).</p>
+      <p>NIF: pendiente de completar.</p>
+      <p>Domicilio fiscal: pendiente de completar (ámbito de actividad: Alcobendas, San Sebastián de los Reyes y Madrid).</p>
+      <p>Contacto: correo <a href="mailto:diego@visiwebmadrid.com" class="underline underline-offset-2">diego@visiwebmadrid.com</a> · WhatsApp +34 608 97 59 06. Este sitio no tiene pasarela de pago.</p>
       <p>Los textos, el diseño y la marca de este sitio son de VisiWeb Madrid. No pueden reutilizarse sin autorización. Las fotos de ejemplo y la demo de Taberna El Norte son material de muestra, no un local cliente.</p>
       <p>Los precios vigentes son los publicados en esta página, en euros e IVA no incluido: Básico 120 €, Gastro Premium 390 € y Digitalización Total 790 €, pago único y web en propiedad, sin permanencia. El mantenimiento es opcional. Sin cuota: 0 €/mes. Base: 25 €/mes con compromiso de 12 meses y dominio incluido, o 45 €/mes mes a mes y sin permanencia. Gestión Activa + Maps: 85 €/mes con compromiso de 12 meses y dominio incluido, o 99 €/mes mes a mes y sin permanencia. Se puede subir de plan en cualquier momento. Con la tarifa reducida de 12 meses, el paso a 0 €/mes se aplica al finalizar el periodo anual. Con la tarifa mes a mes, el cambio o la baja se comunica antes de la siguiente renovación mensual y se hace efectivo al cierre del periodo ya facturado. Tras pasar a 0 €/mes, las actualizaciones puntuales se tarifican de forma individual. Los servicios sueltos tienen el precio indicado en su ficha; «desde» o «a consultar» se cierran por escrito antes de empezar. El IVA se desglosa en la propuesta y en la factura antes de cobrar.</p>
       <p>La demo y la auditoría de ficha de Google son gratuitas y no obligan a contratar. El encargo nace solo cuando el cliente aprueba la demo y paga el primer 50 %. El otro 50 % se abona al publicar la web definitiva. Medios de pago: Bizum o transferencia. El detalle está en Condiciones del Servicio.</p>
+      <p>Este sitio no incrusta iframes de terceros ni instala cookies de publicidad, analítica o redes. Solo usa almacenamiento técnico necesario (preferencia de tema) y, en su caso, cookies técnicas de seguridad del alojamiento. El detalle está en la Política de Cookies.</p>
       <p>Los enlaces a WhatsApp, Google, TheFork, CoverManager u otros terceros salen de este sitio. VisiWeb Madrid no controla su disponibilidad ni sus condiciones.</p>
     </div>
   </dialog>
@@ -1257,7 +1276,7 @@
       <button type="button" class="grid h-8 w-8 shrink-0 place-items-center text-stone-400 transition-colors hover:text-black dark:text-stone-500 dark:hover:text-white" data-close-legal aria-label="Cerrar"><svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="max-h-[70vh] space-y-4 overflow-y-auto px-6 py-5 text-sm leading-relaxed text-stone-500 dark:text-stone-300">
-      <p>Última actualización: 17 de noviembre de 2026. Estas condiciones recogen lo que esta web ofrece. El encargo concreto es el plan, la tarifa de mantenimiento (compromiso de 12 meses o mes a mes) y los extras que el cliente acepta por WhatsApp antes de pagar.</p>
+      <p>Última actualización: 28 de noviembre de 2026. Estas condiciones recogen lo que esta web ofrece. El encargo concreto es el plan, la tarifa de mantenimiento (compromiso de 12 meses o mes a mes) y los extras que el cliente acepta por WhatsApp antes de pagar.</p>
       <section class="space-y-2">
         <h3 class="font-semibold text-stone-900 dark:text-stone-100">1. Demo, auditoría y pago</h3>
         <p>La demo funcional, adaptada con los datos que el cliente facilite, cuesta 0 €. Verla no obliga a contratar. Si no hay un visto bueno expreso, no se cobra nada.</p>
@@ -1326,17 +1345,17 @@
       <button type="button" class="grid h-8 w-8 shrink-0 place-items-center text-stone-400 transition-colors hover:text-black dark:text-stone-500 dark:hover:text-white" data-close-legal aria-label="Cerrar"><svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="max-h-[70vh] space-y-3 overflow-y-auto px-6 py-5 text-sm leading-relaxed text-stone-500 dark:text-stone-300">
-      <p>Última actualización: 17 de noviembre de 2026.</p>
+      <p>Última actualización: 28 de noviembre de 2026.</p>
       <p><strong class="font-semibold text-stone-800 dark:text-stone-100">Responsable.</strong></p>
       <p>Nombre comercial: VisiWeb Madrid.</p>
-      <p>Titular:</p>
-      <p>NIF:</p>
-      <p>Domicilio fiscal:</p>
-      <p>Delegado de protección de datos:</p>
-      <p>Contacto y ejercicio de derechos: WhatsApp +34 608 97 59 06.</p>
+      <p>Titular: pendiente de completar (nombre o razón social del responsable del tratamiento).</p>
+      <p>NIF: pendiente de completar.</p>
+      <p>Domicilio fiscal: pendiente de completar (ámbito de actividad: Alcobendas, San Sebastián de los Reyes y Madrid).</p>
+      <p>Delegado de protección de datos: no se ha designado DPD por no resultar obligatorio para este responsable (arts. 37 RGPD y 34 LOPDGDD).</p>
+      <p>Contacto y ejercicio de derechos: correo <a href="mailto:diego@visiwebmadrid.com" class="underline underline-offset-2">diego@visiwebmadrid.com</a> · WhatsApp +34 608 97 59 06.</p>
       <p><strong class="font-semibold text-stone-800 dark:text-stone-100">Qué datos hay y para qué.</strong> El formulario de propuesta envía el nombre del local, la zona y el plan elegido. Ese envío se guarda en Supabase. El mantenimiento, la tarifa (compromiso de 12 meses o mes a mes), los extras, los idiomas y el texto de una funcionalidad a medida van en el mensaje de WhatsApp, no como ficha aparte. Las solicitudes de subida de plan, de cambio de tarifa o de baja del mantenimiento identifican el local y la opción pedida, y se tratan para ejecutar el contrato y facturar el periodo en curso. Con la tarifa de 12 meses, la modalidad que consta es la del periodo anual comprometido hasta su cierre. Con la tarifa mes a mes, la modalidad que consta es la del periodo mensual ya facturado hasta su cierre. Al abrir WhatsApp, Meta trata el teléfono, el nombre de perfil y el contenido del chat. Si hay encargo, también los datos de factura y los materiales que el cliente entregue: carta, fotos de platos y local, y accesos al dominio o a la ficha de Google. Esas fotos las envía el restaurante. Se usan solo para optimizarlas (encuadre, luz y formato web) y publicarlas en su web y, si el plan o el mantenimiento lo incluye, en su ficha de Google.</p>
       <p>La demo, el presupuesto y la auditoría se preparan porque el interesado lo pide (art. 6.1.b del RGPD). El servicio contratado y la factura se apoyan en el contrato y en la obligación legal de conservar la documentación. No hay decisiones automatizadas, no se venden datos y no se usan para publicidad de terceros. La web no está dirigida a menores.</p>
-      <p><strong class="font-semibold text-stone-800 dark:text-stone-100">Quién los trata.</strong> Supabase Inc., para guardar el lead del formulario. Meta Platforms Ireland Ltd., para WhatsApp. Cloudflare, para alojar y proteger este sitio. Google, para las fuentes de la página y, si el encargo lo incluye, para la ficha de Google o la configuración de anuncios en la cuenta del cliente. jsDelivr y el CDN de Tailwind, para cargar la librería y los estilos. Las fotos de muestra del inicio se sirven desde este mismo sitio. Algunos de estos proveedores pueden tratar la dirección IP fuera del Espacio Económico Europeo con sus cláusulas contractuales tipo.</p>
+      <p><strong class="font-semibold text-stone-800 dark:text-stone-100">Quién los trata.</strong> Supabase Inc., para guardar el lead del formulario (solo si lo envías). Meta Platforms Ireland Ltd., para WhatsApp (solo si abres un enlace de contacto). Cloudflare, para alojar y proteger este sitio. jsDelivr y el CDN de Tailwind, para cargar la librería de Supabase y los estilos necesarios de la página; esas peticiones pueden recibir la dirección IP y no elaboran un perfil publicitario. Las tipografías y las fotos de muestra se sirven desde este mismo sitio (sin Google Fonts ni iframes de terceros). Si el encargo lo incluye, Google interviene solo en la ficha de Google o en anuncios en la cuenta del cliente, no en la carga de esta página comercial. Algunos proveedores pueden tratar la dirección IP fuera del Espacio Económico Europeo con sus cláusulas contractuales tipo.</p>
       <p>En la web del bar, el responsable de los datos de sus comensales es el propio local. Los textos de privacidad que se entregan con el plan son plantillas para que ese local las complete. Si VisiWeb aloja o mantiene esa web, lo hace como encargado, solo para tenerla en línea, hacer copias y aplicar los cambios pedidos. La visualización de carta en mesa, solo del plan Digitalización Total, puede mostrar una pantalla para que el comensal valore. En la demo de esta web esa valoración no se envía ni se guarda. En la web de un local, el texto, la puntuación y las fotos de esa pantalla son datos del local.</p>
       <p>La página de redes solo va en Gastro Premium y en Digitalización Total. En esta demo, pulsar Instagram, Facebook, X o TikTok no sale del sitio ni envía datos a esas empresas: se abre una ventana que explica la función. En la web del local, esa flecha abre el perfil y la red trata la visita según su propia política. VisiWeb no recibe datos de ese clic.</p>
       <p><strong class="font-semibold text-stone-800 dark:text-stone-100">Cuánto tiempo.</strong> Una consulta sin contrato se conserva hasta 12 meses desde el último contacto. Los datos de un cliente y sus facturas, durante el servicio y los 6 años siguientes. La preferencia de tema claro u oscuro permanece en el propio navegador hasta que se borra.</p>
@@ -1350,11 +1369,12 @@
       <button type="button" class="grid h-8 w-8 shrink-0 place-items-center text-stone-400 transition-colors hover:text-black dark:text-stone-500 dark:hover:text-white" data-close-legal aria-label="Cerrar"><svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="max-h-[70vh] space-y-3 overflow-y-auto px-6 py-5 text-sm leading-relaxed text-stone-500 dark:text-stone-300">
-      <p>Última actualización: 17 de noviembre de 2026.</p>
-      <p>Esta web no usa cookies de publicidad, analítica ni redes. No hay banner de consentimiento porque no se instala nada de seguimiento. La modalidad de mantenimiento (compromiso de 12 meses o mes a mes) y sus cambios o bajas no se guardan en cookies: se comunican por WhatsApp y, si hay encargo, constan en el expediente y en la factura. Los botones de redes de la demo no conectan con Instagram, Facebook, X ni TikTok, así que esas plataformas no instalan cookies desde esta página.</p>
-      <p>El tema claro u oscuro, si lo cambias, se guarda en este navegador con la clave local <span class="font-medium text-stone-700 dark:text-stone-200">theme</span>. No sale del dispositivo. Cloudflare, el alojamiento y la seguridad del sitio, puede usar cookies técnicas propias para proteger la página. Esas cookies y el almacenamiento del tema están exentos de consentimiento.</p>
-      <p>Para mostrar la página, el navegador se conecta a Google Fonts, al CDN de Tailwind y a jsDelivr. Las fotos de muestra del inicio se sirven desde este mismo sitio y no son de un cliente. Las fotos de platos y local de un encargo no se guardan en cookies: las envía el restaurante por WhatsApp y, si hay encargo, constan en el expediente. Esas conexiones pueden recibir la dirección IP. No se usan para elaborar un perfil publicitario. Supabase solo recibe datos si envías el formulario de propuesta. WhatsApp solo se abre si pulsas un enlace de contacto.</p>
-      <p>Puedes borrar la preferencia de tema y las cookies del sitio desde la configuración del navegador. La demo de Taberna El Norte es otra página: guarda el idioma en este navegador con la clave local <span class="font-medium text-stone-700 dark:text-stone-200">visiweb-demo-lang</span>, el mapa es una imagen del propio sitio y no carga Google Maps ni instala cookies de terceros. El calendario de reservas de esa demo se pide a jsDelivr. No forma parte de esta página.</p>
+      <p>Última actualización: 28 de noviembre de 2026.</p>
+      <p>Esta web solo utiliza cookies y almacenamiento técnico necesarios para su funcionamiento. No hay banner de consentimiento porque no se instalan cookies de publicidad, analítica ni redes, ni se incrustan iframes de terceros que depositen cookies sin una acción tuya.</p>
+      <p><strong class="font-semibold text-stone-800 dark:text-stone-100">Qué se guarda en tu dispositivo.</strong> La preferencia de tema claro u oscuro se guarda en este navegador con la clave local <span class="font-medium text-stone-700 dark:text-stone-200">theme</span>. No sale del dispositivo y está exenta de consentimiento. Cloudflare, el alojamiento y la seguridad del sitio, puede usar cookies técnicas propias para proteger la página; también están exentas.</p>
+      <p><strong class="font-semibold text-stone-800 dark:text-stone-100">Conexiones técnicas de la página.</strong> Para mostrar y operar el sitio, el navegador puede conectar con el CDN de Tailwind (estilos) y con jsDelivr (librería de Supabase usada por el formulario). Esas peticiones pueden recibir la dirección IP y no se usan para elaborar un perfil publicitario. Las tipografías Inter y Cormorant Garamond y las fotos de muestra se sirven desde este mismo dominio.</p>
+      <p><strong class="font-semibold text-stone-800 dark:text-stone-100">Qué no hace esta página.</strong> No carga Google Fonts, Google Analytics, píxeles publicitarios ni iframes de mapas o redes. Supabase solo recibe datos si envías el formulario de propuesta. WhatsApp, Instagram, Facebook, X, TikTok, TheFork o CoverManager solo intervienen si tú abres su enlace. La modalidad de mantenimiento se comunica por WhatsApp, no en cookies.</p>
+      <p>Puedes borrar el tema y los datos de este sitio desde la configuración del navegador. La demo de Taberna El Norte (<span class="font-medium text-stone-700 dark:text-stone-200">demo.html</span>) es otra página: guarda el idioma con <span class="font-medium text-stone-700 dark:text-stone-200">visiweb-demo-lang</span>, el mapa es una imagen propia y el calendario de reservas se pide a jsDelivr. No forma parte de esta página comercial.</p>
     </div>
   </dialog>
 
@@ -1424,6 +1444,11 @@
           <label id="interest-zone-label" class="block text-sm font-normal text-stone-800 dark:text-stone-200" for="interest-zone">Zona o municipio (ej. Alcobendas)</label>
           <input id="interest-zone" name="zona" required autocomplete="off" placeholder="Zona o municipio (ej. Alcobendas)" class="mt-1.5 w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-base text-stone-900 outline-none focus:border-stone-300 focus:outline-none focus:ring-0 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:focus:border-stone-700">
         </div>
+        <label class="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-stone-600 dark:text-stone-300">
+          <input id="interest-privacy" name="privacidad" type="checkbox" required class="mt-0.5 h-4 w-4 shrink-0 rounded border-stone-300 text-emerald-600 focus:ring-emerald-600">
+          <span>He leído y acepto la <button type="button" data-open-legal="privacidad" class="font-semibold text-stone-800 underline underline-offset-2 dark:text-stone-100">Política de Privacidad</button> y las <button type="button" data-open-legal="condiciones" class="font-semibold text-stone-800 underline underline-offset-2 dark:text-stone-100">Condiciones del Servicio</button>. Los datos se usan para preparar la propuesta o la demo.</span>
+        </label>
+        <p id="interest-privacy-error" class="hidden text-sm font-semibold text-red-600 dark:text-red-400" role="alert">Marca la casilla para continuar.</p>
         <p id="interest-error" class="hidden text-sm font-semibold text-red-600 dark:text-red-400" role="alert"></p>
         <button type="button" id="interest-to-summary" class="w-full rounded-full bg-stone-900 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white">Continuar →</button>
       </div>
@@ -1433,6 +1458,7 @@
       </div>
     </form>
   </div>
+
   <script>
     (function () {
       var root = document.documentElement;
@@ -1805,6 +1831,8 @@
           if (showMaint) input.checked = false;
         });
         if (showMaint) resetExtraChips();
+        if (privacyCheck) privacyCheck.checked = false;
+        hidePrivacyError();
         if (showMaint) showWizardStep(1, 1);
         else {
           setSubtitle(audit ? 'Te la enviamos gratis por WhatsApp.' : '');
@@ -2126,6 +2154,13 @@
       document.getElementById('interest-continue').addEventListener('click', function () {
         showWizardStep(3, 1);
       });
+      var privacyCheck = document.getElementById('interest-privacy');
+      var privacyError = document.getElementById('interest-privacy-error');
+      function hidePrivacyError() {
+        if (privacyError) privacyError.classList.add('hidden');
+      }
+      if (privacyCheck) privacyCheck.addEventListener('change', hidePrivacyError);
+
       function goToSummary() {
         var name = nameInput.value.trim();
         var zone = zoneInput.value.trim();
@@ -2138,6 +2173,12 @@
           focusField(!name ? nameInput : zoneInput);
           return;
         }
+        if (privacyCheck && !privacyCheck.checked) {
+          if (privacyError) privacyError.classList.remove('hidden');
+          privacyCheck.focus();
+          return;
+        }
+        hidePrivacyError();
         hideInterestError();
         showWizardStep(4, 1);
       }
@@ -2181,6 +2222,12 @@
           focusField(!name ? nameInput : zoneInput);
           return;
         }
+        if (privacyCheck && !privacyCheck.checked) {
+          if (privacyError) privacyError.classList.remove('hidden');
+          privacyCheck.focus();
+          return;
+        }
+        hidePrivacyError();
         if (mode !== 'pack' && !currentPlan) return;
         hideInterestError();
         var maint = selectedMaintLabel();

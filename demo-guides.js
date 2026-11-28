@@ -50,7 +50,8 @@
     noteTimer: 0,
     remountTimer: 0,
     observer: null,
-    isMutating: false
+    isMutating: false,
+    lastPreviewSrc: ''
   };
 
   function t(key) {
@@ -163,6 +164,38 @@
     });
   }
 
+  function isPreviewPath(href) {
+    return /\/panel\/preview(\/|$)/i.test(String(href || ''));
+  }
+
+  function guardLegalNavigation(doc, win) {
+    if (!doc || doc.documentElement.getAttribute('data-demo-legal-guard') === '1') return;
+    doc.documentElement.setAttribute('data-demo-legal-guard', '1');
+
+    doc.addEventListener('click', function (event) {
+      var link = event.target && event.target.closest ? event.target.closest('a') : null;
+      if (!link) return;
+      if (link.hasAttribute('data-legal')) {
+        event.preventDefault();
+        return;
+      }
+      var href = link.getAttribute('href') || '';
+      if (!href || href.charAt(0) === '#') return;
+      if (/aviso-legal|politica-privacidad|politica-cookies|index\.html/i.test(href) || href === '/' || href === './') {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }, true);
+
+    try {
+      if (win && !isPreviewPath(win.location.href) && String(win.location.href) !== 'about:blank') {
+        if (state.frame && state.lastPreviewSrc) state.frame.src = state.lastPreviewSrc;
+      } else if (win) {
+        state.lastPreviewSrc = win.location.href;
+      }
+    } catch (e) { /* ignore */ }
+  }
+
   function pill(text) {
     var span = document.createElement('span');
     span.className = 'demo-guide-pill';
@@ -191,11 +224,15 @@
       '.demo-guide-note.is-xs{margin-top:1rem;font-size:.75rem;line-height:1.625;color:#64748b}',
       '.demo-guide-map-hint{display:block;margin-bottom:.5rem;text-align:right;font-size:.75rem;font-weight:500;color:#57534e}',
       '@media (min-width:640px){.demo-guide-map-hint{position:absolute;right:1rem;top:1rem;z-index:10;margin:0;border-radius:999px;border:1px solid #e7e5e4;background:rgba(255,255,255,.95);padding:.375rem .75rem;color:#44403c;box-shadow:0 1px 2px rgba(0,0,0,.05);backdrop-filter:blur(4px)}.dark .demo-guide-map-hint{border-color:#44403c;background:rgba(28,25,23,.95);color:#e7e5e4}}',
-      '#demo-action-note{position:fixed;left:50%;z-index:70;max-width:min(20rem,calc(100vw - 2rem));transform:translateX(-50%);border-radius:999px;background:#1c1917;color:#fff;padding:.55rem .9rem;text-align:center;font-size:.75rem;line-height:1.35;box-shadow:0 10px 30px -12px rgb(0 0 0 / .45);bottom:1.25rem}',
+      '#demo-action-note{position:fixed;left:50%;z-index:70;max-width:min(20rem,calc(100% - 2rem));transform:translateX(-50%);border-radius:999px;background:#1c1917;color:#fff;padding:.55rem .9rem;text-align:center;font-size:.75rem;line-height:1.35;box-shadow:0 10px 30px -12px rgb(0 0 0 / .45);bottom:1.25rem}',
       '@media (max-width:767px){#demo-action-note{bottom:calc(5.25rem + env(safe-area-inset-bottom))}}',
       '.demo-guide-footer-notice{max-width:28rem;margin:0 auto;font-size:11px;line-height:1.6;color:#a3a3a3}',
       '.dark .demo-guide-footer-notice{color:#78716c}',
-      '.demo-guide-call-hint{display:block;margin-top:.125rem;font-size:.75rem;color:#78716c}'
+      '.demo-guide-call-hint{display:block;margin-top:.125rem;font-size:.75rem;color:#78716c}',
+      '#legal-modal{position:fixed!important;inset:0!important;z-index:95!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:.75rem!important;box-sizing:border-box!important}',
+      '#legal-modal[hidden]{display:none!important}',
+      '.legal-modal-panel{position:relative!important;z-index:1!important;width:min(36rem,calc(100% - 1.5rem))!important;max-width:calc(100% - 1.5rem)!important;max-height:min(78%,36rem)!important;max-height:min(78dvh,36rem)!important;overflow:auto!important;box-sizing:border-box!important;margin:0 auto!important}',
+      '.legal-modal-backdrop{position:absolute!important;inset:0!important}'
     ].join('');
     (doc.head || doc.documentElement).appendChild(style);
   }
@@ -364,6 +401,7 @@
     stopWatch();
     lockPlan(win, doc);
     ensureStyle(doc);
+    guardLegalNavigation(doc, win);
 
     if (state.mesa) injectMesa(doc);
     else injectWeb(doc);
