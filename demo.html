@@ -65,12 +65,15 @@
       #demo-sales-banner .label-long { display: inline; }
     }
     .demo-view-switch {
-      display: inline-flex;
+      display: none;
       flex: none;
       padding: 1px;
       border: 1px solid #e7e5e4;
       border-radius: 999px;
       background: #fff;
+    }
+    .demo-view-switch.is-visible {
+      display: inline-flex;
     }
     .demo-view-switch a {
       padding: 1px 7px;
@@ -87,19 +90,6 @@
     .demo-view-switch a[aria-current="page"] {
       background: #1c1917;
       color: #fff;
-    }
-    .demo-view-switch a.is-disabled {
-      opacity: 0.35;
-      pointer-events: none;
-      cursor: not-allowed;
-    }
-    .demo-view-switch[data-plan-mode="basico"] a#demo-view-web {
-      display: none;
-    }
-    .demo-view-switch[data-plan-mode="basico"] a#demo-view-mesa {
-      background: #1c1917;
-      color: #fff;
-      pointer-events: none;
     }
     .demo-plan-switch {
       display: inline-flex;
@@ -141,6 +131,10 @@
     .demo-plan-switch button:focus-visible {
       outline: 2px solid #a8a29e;
       outline-offset: 1px;
+    }
+    .demo-plan-switch button.is-hidden {
+      visibility: hidden;
+      pointer-events: none;
     }
     #plan-label {
       display: inline-block;
@@ -201,7 +195,7 @@
           window.FORCE_QR_MESA = true;
         }
         var raw = String(params.get('plan') || '').toLowerCase();
-        var plan = 'digitalizacion-total';
+        var plan = 'gastro-premium';
         if (raw === 'basico' || raw === 'básico' || raw === '120') plan = 'basico';
         else if (raw === 'gastro-premium' || raw === 'gastro_premium' || raw === '390') plan = 'gastro-premium';
         else if (raw === 'digitalizacion-total' || raw === 'digitalización-total' || raw === '790') plan = 'digitalizacion-total';
@@ -232,7 +226,7 @@
       </div>
       <div class="demo-plan-switch" role="group" aria-label="Plan de la demo">
         <button type="button" id="plan-prev" aria-label="Plan anterior">‹</button>
-        <span id="plan-label">PLAN DIGITALIZACIÓN TOTAL</span>
+        <span id="plan-label">PLAN GASTRO PREMIUM</span>
         <button type="button" id="plan-next" aria-label="Plan siguiente">›</button>
       </div>
       <a id="sales-whatsapp" href="https://wa.me/34608975906?text=Hola%2C%20he%20visto%20la%20demo%20y%20quiero%20una%20as%C3%AD%20para%20mi%20local." target="_blank" rel="noopener">
@@ -247,9 +241,9 @@
 
       var PLANS = [
         {
-          id: 'digitalizacion-total',
-          labelEs: 'PLAN DIGITALIZACIÓN TOTAL',
-          labelEn: 'DIGITALIZACIÓN TOTAL PLAN'
+          id: 'basico',
+          labelEs: 'PLAN BÁSICO',
+          labelEn: 'BASIC PLAN'
         },
         {
           id: 'gastro-premium',
@@ -257,9 +251,9 @@
           labelEn: 'GASTRO PREMIUM PLAN'
         },
         {
-          id: 'basico',
-          labelEs: 'PLAN BÁSICO',
-          labelEn: 'BASIC PLAN'
+          id: 'digitalizacion-total',
+          labelEs: 'PLAN DIGITALIZACIÓN TOTAL',
+          labelEn: 'DIGITALIZACIÓN TOTAL PLAN'
         }
       ];
 
@@ -295,14 +289,14 @@
         if (value === 'basico' || value === 'básico' || value === '120') return 'basico';
         if (value === 'gastro-premium' || value === 'gastro_premium' || value === '390') return 'gastro-premium';
         if (value === 'digitalizacion-total' || value === 'digitalización-total' || value === '790') return 'digitalizacion-total';
-        return 'digitalizacion-total';
+        return 'gastro-premium';
       }
 
       function planIndex(id) {
         for (var i = 0; i < PLANS.length; i++) {
           if (PLANS[i].id === id) return i;
         }
-        return 0;
+        return 1;
       }
 
       var params = new URLSearchParams(window.location.search || '');
@@ -379,26 +373,23 @@
         } catch (e) { /* ignore */ }
       }
 
+      function updatePlanArrows() {
+        var index = planIndex(activePlan);
+        if (btnPrev) btnPrev.classList.toggle('is-hidden', index <= 0);
+        if (btnNext) btnNext.classList.toggle('is-hidden', index >= PLANS.length - 1);
+      }
+
       function updateViewSwitcher() {
         if (!switcher || !btnWeb || !btnMesa) return;
-        switcher.setAttribute('data-plan-mode', activePlan);
-        btnMesa.classList.remove('is-disabled');
-        btnWeb.classList.remove('is-disabled');
 
-        if (activePlan === 'basico') {
-          mesaMode = true;
-          window.FORCE_QR_MESA = true;
+        var showSwitcher = activePlan === 'digitalizacion-total';
+        switcher.classList.toggle('is-visible', showSwitcher);
+
+        if (!showSwitcher) {
+          mesaMode = activePlan === 'basico';
+          window.FORCE_QR_MESA = mesaMode;
           btnWeb.removeAttribute('aria-current');
-          btnMesa.setAttribute('aria-current', 'page');
-          return;
-        }
-
-        if (activePlan === 'gastro-premium') {
-          mesaMode = false;
-          window.FORCE_QR_MESA = false;
-          btnMesa.classList.add('is-disabled');
           btnMesa.removeAttribute('aria-current');
-          btnWeb.setAttribute('aria-current', 'page');
           return;
         }
 
@@ -414,6 +405,7 @@
       function setMode(mode, syncUrl) {
         if (activePlan === 'basico') mode = 'mesa';
         if (activePlan === 'gastro-premium') mode = 'web';
+        if (activePlan !== 'digitalizacion-total' && mode === 'mesa' && activePlan !== 'basico') mode = 'web';
 
         mesaMode = mode === 'mesa';
         window.FORCE_QR_MESA = mesaMode;
@@ -424,6 +416,7 @@
         }
 
         updateViewSwitcher();
+        updatePlanArrows();
         frame.src = srcFor(mesaMode ? 'mesa' : 'web');
         if (planLabel) planLabel.textContent = planLabelText(activePlan);
         if (syncUrl) syncPageUrl();
@@ -435,13 +428,15 @@
 
         if (activePlan === 'basico') mesaMode = true;
         else if (activePlan === 'gastro-premium') mesaMode = false;
+        else if (activePlan !== 'digitalizacion-total') mesaMode = false;
 
         setMode(mesaMode ? 'mesa' : 'web', syncUrl);
       }
 
       function shiftPlan(delta) {
         var index = planIndex(activePlan);
-        var next = (index + delta + PLANS.length) % PLANS.length;
+        var next = index + delta;
+        if (next < 0 || next >= PLANS.length) return;
         setPlan(PLANS[next].id, true);
       }
 
@@ -453,12 +448,12 @@
 
       btnWeb.addEventListener('click', function (event) {
         event.preventDefault();
-        if (activePlan === 'basico') return;
+        if (activePlan !== 'digitalizacion-total') return;
         setMode('web', true);
       });
       btnMesa.addEventListener('click', function (event) {
         event.preventDefault();
-        if (activePlan === 'gastro-premium' || activePlan === 'basico') return;
+        if (activePlan !== 'digitalizacion-total') return;
         setMode('mesa', true);
       });
       btnPrev.addEventListener('click', function () { shiftPlan(-1); });
