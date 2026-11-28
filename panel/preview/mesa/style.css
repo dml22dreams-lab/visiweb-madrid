@@ -1279,21 +1279,26 @@ button.irow { font: inherit; cursor: pointer; }
 /* ---- Plan básico: sin selección / valoración; barra fija Llamar + Reservar ---- */
 html[data-plan="basico"] .col,
 html.plan-basico .col {
-  padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(6.25rem + env(safe-area-inset-bottom));
 }
 html[data-plan="basico"] #dock,
 html.plan-basico #dock,
 html[data-plan="basico"] #sel-root,
-html.plan-basico #sel-root {
+html.plan-basico #sel-root,
+html[data-plan="basico"] .mesa-actions,
+html.plan-basico .mesa-actions,
+html[data-plan="basico"] #mesa-reserve,
+html.plan-basico #mesa-reserve {
   display: none !important;
 }
 html[data-plan="basico"] .mesa-foot,
 html.plan-basico .mesa-foot {
-  padding-bottom: 1.5rem;
+  padding-bottom: 0.5rem;
 }
-html[data-plan="basico"] #mesa-reserve,
-html.plan-basico #mesa-reserve {
-  scroll-margin-top: 1rem;
+html[data-plan="basico"] .mesa-legal,
+html.plan-basico .mesa-legal {
+  margin-top: 0;
+  padding-bottom: 0.25rem;
 }
 .mesa-quick-bar {
   position: fixed;

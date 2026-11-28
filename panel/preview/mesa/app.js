@@ -1136,12 +1136,20 @@
     placeMesaSocials();
   }
 
+  function waOutlineSvg() {
+    return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 0 0-7.35 12.75L3.5 20.5l4.4-1.15A8.5 8.5 0 1 0 12 3.5z"/><path d="M9.55 8.8c.2-.45.42-.5.72-.5h.52c.2 0 .42.05.52.42l.68 1.65c.08.22 0 .42-.14.58l-.34.38c-.12.14-.22.32-.1.52.28.5 1 1.4 1.9 1.88.22.12.42.1.56-.12l.38-.48c.14-.18.36-.22.56-.12l1.52.72c.24.12.4.32.34.58-.18.55-1.02 1.2-1.55 1.28-.42.08-.95.08-1.62-.18a7.6 7.6 0 0 1-3.35-2.32 7.8 7.8 0 0 1-1.82-2.95c-.2-.58.05-1.12.38-1.48z"/></svg>';
+  }
+
   function renderInfo() {
     const waPhone = cleanPhone(D.business.whatsapp || D.business.phone);
     const waRow = waPhone
-      ? '<a class="irow" href="' + esc(whatsappHref()) + '" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.25-1.38A9.9 9.9 0 1 0 12.04 2zm5.78 14.13c-.24.68-1.4 1.24-1.93 1.32-.5.07-1.13.1-1.82-.11a9.1 9.1 0 0 1-3.97-2.58 9.3 9.3 0 0 1-2.2-3.4c-.23-.72.02-1.4.36-1.72.2-.2.5-.36.8-.36h.58c.19 0 .44-.07.69.53.24.62.83 2.14.9 2.3.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.44.53-.15.15-.3.31-.13.6.17.3.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.36 1.46.3.15.47.12.65-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.72.81 2.01.96.3.15.5.22.57.34.08.13.08.74-.16 1.42z"/></svg>' +
+      ? '<a class="irow" href="' + esc(whatsappHref()) + '" target="_blank" rel="noopener">' + waOutlineSvg() +
         '<span><strong>' + esc(ui('whatsapp')) + '</strong><small>' + esc(D.business.phoneDisplay || waPhone) + '</small></span><span class="chev" aria-hidden="true">›</span></a>'
       : '';
+    const socialsRow = PLAN === 'basico'
+      ? ''
+      : '<button type="button" class="irow" data-open-socials><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="6.5" cy="12" r="2.1"/><circle cx="17.5" cy="6.5" r="2.1"/><circle cx="17.5" cy="17.5" r="2.1"/><path stroke-linecap="round" d="M8.4 11.1 15.4 7.4M8.5 12.9l6.9 3.6"/></svg>' +
+        '<span><strong>' + esc(ui('socials')) + '</strong><small>' + esc(ui('socialsHint')) + '</small></span><span class="chev" aria-hidden="true">›</span></button>';
     $('info-root').querySelector('.sheet').innerHTML =
       '<div class="map-wrap"><img src="' + esc(window.VISIWEB_RESTAURANT_SLUG ? (D.images.hero || '') : (window.VISIWEB_ASSET ? window.VISIWEB_ASSET('demo/alcobendas-mapa.webp') : '')) + '" alt="' + esc(ui('mapAlt')) + '"><span class="pin" aria-hidden="true"></span>' +
       '<button type="button" class="sheet-x" data-close="info" aria-label="' + esc(ui('close')) + '">' + closeSvg() + '</button></div>' +
@@ -1150,8 +1158,7 @@
       waRow +
       '<div class="irow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.15"/></svg>' +
       '<span><strong>' + esc(ui('address')) + '</strong><small>' + esc(addressLine()) + '</small></span></div>' +
-      '<button type="button" class="irow" data-open-socials><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="6.5" cy="12" r="2.1"/><circle cx="17.5" cy="6.5" r="2.1"/><circle cx="17.5" cy="17.5" r="2.1"/><path stroke-linecap="round" d="M8.4 11.1 15.4 7.4M8.5 12.9l6.9 3.6"/></svg>' +
-      '<span><strong>' + esc(ui('socials')) + '</strong><small>' + esc(ui('socialsHint')) + '</small></span><span class="chev" aria-hidden="true">›</span></button>';
+      socialsRow;
   }
 
   function renderFoot() {
@@ -1198,9 +1205,13 @@
       else barCall.textContent = ui('call');
     }
     if (barReserve) {
-      barReserve.href = '#mesa-reserve';
+      barReserve.href = whatsappHref();
+      barReserve.target = '_blank';
+      barReserve.rel = 'noopener';
       barReserve.textContent = ui('reserve');
     }
+    const actions = $('mesa-reserve') || document.querySelector('.mesa-actions');
+    if (actions) actions.hidden = PLAN === 'basico';
   }
 
   const SAMPLE_REVIEWS = [
@@ -1447,16 +1458,6 @@
   $('dock-rate-mini').addEventListener('click', openRateNote);
   $('open-info').addEventListener('click', () => { renderInfo(); show('info'); });
   $('dock-mine').addEventListener('click', () => { renderSelection(); show('sel'); });
-
-  const mesaBarReserve = $('mesa-bar-reserve');
-  if (mesaBarReserve) {
-    mesaBarReserve.addEventListener('click', (event) => {
-      if (PLAN !== 'basico') return;
-      event.preventDefault();
-      const target = $('mesa-reserve') || $('mesa-foot');
-      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  }
 
   (function bindSelDrag() {
     const sheet = $('sel-root').querySelector('.sheet');
