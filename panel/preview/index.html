@@ -43,7 +43,7 @@
 
   <link rel="preload" href="./assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css?v=basico7">
+  <link rel="stylesheet" href="./style.css?v=idiomas8">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"></noscript>
   <style>
@@ -292,6 +292,11 @@
       }
     }
 
+    .lang-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
     #btn-lang-toggle.lang-btn {
       position: relative;
       height: 30px;
@@ -302,6 +307,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      gap: 3px;
       overflow: hidden;
       cursor: pointer;
       font-weight: 600;
@@ -311,6 +317,72 @@
       background-image: none;
       border: 1px solid rgba(231, 229, 228, 0.9);
       box-shadow: 0 1px 2px rgba(28, 25, 23, 0.06);
+    }
+    #btn-lang-toggle.lang-btn.has-menu {
+      overflow: visible;
+      padding-right: 7px;
+    }
+    #btn-lang-toggle .lang-caret {
+      display: inline-block;
+      font-size: 9px;
+      line-height: 1;
+      color: #78716c;
+      transform: translateY(-0.5px);
+      transition: transform 0.18s ease;
+    }
+    #btn-lang-toggle[aria-expanded="true"] .lang-caret {
+      transform: translateY(-0.5px) rotate(180deg);
+    }
+    .lang-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      z-index: 80;
+      min-width: 9.5rem;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid rgba(231, 229, 228, 0.95);
+      background: rgba(255, 255, 255, 0.98);
+      box-shadow: 0 10px 28px -14px rgba(28, 25, 23, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .lang-menu[hidden] { display: none !important; }
+    .lang-menu-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      width: 100%;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      padding: 0.55rem 0.65rem;
+      text-align: left;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 550;
+      letter-spacing: 0.02em;
+      color: #44403c;
+    }
+    .lang-menu-option:hover,
+    .lang-menu-option:focus-visible {
+      background: #f5f5f4;
+      outline: none;
+    }
+    .lang-menu-option[aria-selected="true"] {
+      background: #f5f5f4;
+      color: #1c1917;
+      font-weight: 650;
+    }
+    .lang-menu-option .lang-check {
+      font-size: 11px;
+      color: #78716c;
+      opacity: 0;
+    }
+    .lang-menu-option[aria-selected="true"] .lang-check {
+      opacity: 1;
     }
     #btn-lang-toggle .lang-text-wrapper {
       position: relative;
@@ -472,8 +544,23 @@
         background: rgba(41, 37, 36, 0.45);
         border-color: rgba(87, 83, 78, 0.8);
       }
-      #btn-lang-toggle .lang-text {
+      #btn-lang-toggle .lang-text,
+      #btn-lang-toggle .lang-caret {
         color: #ffffff;
+      }
+      .lang-menu {
+        border-color: rgba(87, 83, 78, 0.85);
+        background: rgba(28, 25, 23, 0.98);
+        box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.55);
+      }
+      .lang-menu-option {
+        color: #e7e5e4;
+      }
+      .lang-menu-option:hover,
+      .lang-menu-option:focus-visible,
+      .lang-menu-option[aria-selected="true"] {
+        background: rgba(68, 64, 60, 0.75);
+        color: #fafaf9;
       }
       .header-call {
         background: rgba(41, 37, 36, 0.45);
@@ -2126,12 +2213,16 @@
               <span class="call-waves" aria-hidden="true"><span></span><span></span><span></span></span>
             </span>
           </a>
-          <button type="button" id="btn-lang-toggle" class="lang-btn" data-i18n-aria-label="langLabel" aria-label="Idioma">
-            <div class="lang-text-wrapper">
-              <span class="lang-text-sizer" aria-hidden="true">Hello</span>
-              <span id="lang-text" class="lang-text">ES</span>
-            </div>
-          </button>
+          <div class="lang-switch" id="lang-switch">
+            <button type="button" id="btn-lang-toggle" class="lang-btn" data-i18n-aria-label="langLabel" aria-label="Idioma" aria-haspopup="listbox" aria-expanded="false" aria-controls="lang-menu">
+              <div class="lang-text-wrapper">
+                <span class="lang-text-sizer" aria-hidden="true">Hello</span>
+                <span id="lang-text" class="lang-text">ES</span>
+              </div>
+              <span class="lang-caret" id="lang-caret" hidden aria-hidden="true">▾</span>
+            </button>
+            <div id="lang-menu" class="lang-menu" role="listbox" hidden></div>
+          </div>
         </div>
       </div>
 
@@ -2813,12 +2904,12 @@
   <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
   <script src="/design.js?v=6"></script>
   <script src="/restaurant-loader.js?v=7"></script>
-  <script src="./data.js"></script>
+  <script src="./data.js?v=idiomas8"></script>
   <script>
     if (window.VisiwebRestaurant && window.VisiwebRestaurant.dynamic === 'web') {
       window.VisiwebRestaurant.start('web');
     } else {
-      document.write('<script src="./app.js?v=basico7"><\/script>');
+      document.write('<script src="./app.js?v=idiomas8"><\/script>');
     }
   </script>
   <script>

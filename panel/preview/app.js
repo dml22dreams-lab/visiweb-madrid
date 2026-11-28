@@ -204,43 +204,16 @@
 
   function ensurePlanLanguages() {
     if (!D.i18n) D.i18n = {};
-    if (planLangCodes(PLAN).indexOf('fr') >= 0 && !D.i18n.fr && D.i18n.en) {
-      var fr = {};
-      Object.keys(D.i18n.en).forEach(function (key) { fr[key] = D.i18n.en[key]; });
-      Object.assign(fr, {
+    /* Fallback solo si data.js no trae fr: nunca copiar inglés como francés. */
+    if (planLangCodes(PLAN).indexOf('fr') >= 0 && !D.i18n.fr && D.i18n.es) {
+      D.i18n.fr = Object.assign({}, D.i18n.es, {
         htmlLang: 'fr',
         locale: 'fr-FR',
-        days: ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'],
-        statusOpen: 'Ouvert maintenant',
-        statusClosed: 'Fermé maintenant',
-        statusOpensAt: 'Ouvre à {time}',
-        statusOpensDay: 'Ouvre le {day} à {time}',
-        call: 'Appeler',
-        callLong: 'Appeler le restaurant',
-        langLabel: 'Langue',
-        skipToMenu: 'Aller au menu',
-        skipToContent: 'Aller au contenu',
-        navHome: 'Accueil',
-        navMenu: 'Carte',
-        navLocal: 'Le lieu',
-        navHistory: 'Histoire',
-        navBook: 'Réservations',
-        navEvents: 'Événements',
-        eventosTitle: 'Événements',
-        localTitle: 'Le lieu',
-        bookTitle: 'Réserver une table',
-        reserve: 'Réserver une table',
-        reserveReady: 'Confirmer la table',
-        mesaLink: 'Mode QR à table',
-        closed: 'Fermé',
-        privacy: 'Politique de confidentialité',
-        cookies: 'Politique de cookies',
-        legalNotice: 'Mentions légales'
+        days: ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
       });
-      D.i18n.fr = fr;
     }
     if (D.whatsappText && !D.whatsappText.fr) {
-      D.whatsappText.fr = D.whatsappText.en || D.whatsappText.es || '';
+      D.whatsappText.fr = D.whatsappText.es || D.whatsappText.en || '';
     }
   }
 
@@ -3299,14 +3272,20 @@
       const nav = document.querySelector('.site-nav');
       if (nav) nav.setAttribute('aria-hidden', 'true');
       const langBtn = document.getElementById('btn-lang-toggle');
+      const langSwitch = document.getElementById('lang-switch');
       if (langBtn) langBtn.hidden = true;
+      if (langSwitch) langSwitch.hidden = true;
+      closeLangMenu();
       setMesaLinksVisible(false);
     } else {
       /* gastro-premium: 4 pestañas · digitalizacion-total: 5 pestañas (+ Eventos) */
       const nav = document.querySelector('.site-nav');
       if (nav) nav.removeAttribute('aria-hidden');
       const langBtn = document.getElementById('btn-lang-toggle');
+      const langSwitch = document.getElementById('lang-switch');
       if (langBtn) langBtn.hidden = false;
+      if (langSwitch) langSwitch.hidden = false;
+      syncLangSwitchMode();
       setMesaLinksVisible(planAllowsMesa(PLAN));
       document.querySelectorAll('[data-page="eventos"]').forEach((page) => {
         if (!eventosOn) page.hidden = true;
@@ -3604,6 +3583,64 @@
   }
 
   let isLangAnimating = false;
+  const LANG_MENU_LABELS = {
+    es: 'ES · Español',
+    en: 'EN · English',
+    fr: 'FR · Français'
+  };
+
+  function allowedLangs() {
+    return planLangCodes(PLAN).filter((code) => !!D.i18n[code]);
+  }
+
+  function closeLangMenu() {
+    const btn = document.getElementById('btn-lang-toggle');
+    const menu = document.getElementById('lang-menu');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    if (menu) menu.hidden = true;
+  }
+
+  function openLangMenu() {
+    const btn = document.getElementById('btn-lang-toggle');
+    const menu = document.getElementById('lang-menu');
+    if (!btn || !menu) return;
+    const allowed = allowedLangs();
+    menu.innerHTML = '';
+    allowed.forEach((code) => {
+      const option = document.createElement('button');
+      option.type = 'button';
+      option.className = 'lang-menu-option';
+      option.setAttribute('role', 'option');
+      option.setAttribute('aria-selected', code === lang ? 'true' : 'false');
+      option.dataset.lang = code;
+      option.innerHTML = '<span>' + esc(LANG_MENU_LABELS[code] || code.toUpperCase()) + '</span><span class="lang-check" aria-hidden="true">✓</span>';
+      option.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        closeLangMenu();
+        if (code !== lang) setLang(code);
+        else actualizarBotonIdioma();
+      });
+      menu.appendChild(option);
+    });
+    menu.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+  }
+
+  function syncLangSwitchMode() {
+    const btn = document.getElementById('btn-lang-toggle');
+    const caret = document.getElementById('lang-caret');
+    const menu = document.getElementById('lang-menu');
+    const allowed = allowedLangs();
+    const dropdown = allowed.length >= 3;
+    if (btn) {
+      btn.classList.toggle('has-menu', dropdown);
+      btn.setAttribute('aria-haspopup', dropdown ? 'listbox' : 'false');
+      if (!dropdown) btn.setAttribute('aria-expanded', 'false');
+    }
+    if (caret) caret.hidden = !dropdown;
+    if (menu && !dropdown) menu.hidden = true;
+  }
 
   function actualizarBotonIdioma() {
     if (isLangAnimating) return;
@@ -3612,11 +3649,18 @@
       btnText.textContent = lang.toUpperCase();
       btnText.classList.remove('slide-out-up', 'slide-in-bottom');
     }
+    syncLangSwitchMode();
+    const menu = document.getElementById('lang-menu');
+    if (menu && !menu.hidden) {
+      menu.querySelectorAll('[data-lang]').forEach((option) => {
+        option.setAttribute('aria-selected', option.dataset.lang === lang ? 'true' : 'false');
+      });
+    }
   }
 
-  function toggleIdioma() {
+  function cycleIdioma() {
     if (isLangAnimating) return;
-    const allowed = planLangCodes(PLAN).filter((code) => !!D.i18n[code]);
+    const allowed = allowedLangs();
     if (allowed.length < 2) return;
     const textEl = document.getElementById('lang-text');
     const idx = Math.max(0, allowed.indexOf(lang));
@@ -3653,6 +3697,21 @@
         }, 200);
       }, 700);
     }, 200);
+  }
+
+  function toggleIdioma(event) {
+    if (event) event.stopPropagation();
+    if (isLangAnimating) return;
+    const allowed = allowedLangs();
+    if (allowed.length < 2) return;
+    if (allowed.length >= 3) {
+      const menu = document.getElementById('lang-menu');
+      if (menu && !menu.hidden) closeLangMenu();
+      else openLangMenu();
+      return;
+    }
+    closeLangMenu();
+    cycleIdioma();
   }
 
   let renderAllBusy = false;
@@ -3883,6 +3942,19 @@
 
   const langToggle = document.getElementById('btn-lang-toggle');
   if (langToggle) langToggle.addEventListener('click', toggleIdioma);
+  document.addEventListener('click', (event) => {
+    const switcher = document.getElementById('lang-switch');
+    if (!switcher || switcher.contains(event.target)) return;
+    closeLangMenu();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const menu = document.getElementById('lang-menu');
+    if (!menu || menu.hidden) return;
+    event.preventDefault();
+    closeLangMenu();
+  });
+  syncLangSwitchMode();
 
   const backHome = document.getElementById('back-home');
   if (backHome) {
@@ -3903,15 +3975,17 @@
 
   function bothLive(text) {
     var value = text || '';
-    return { es: value, en: value };
+    return { es: value, en: value, fr: value };
   }
 
   function moneyLive(value) {
     var n = Number(value);
     if (!isFinite(n)) n = 0;
+    var es = n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
     return {
       n: n,
-      es: n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €',
+      es: es,
+      fr: es,
       en: '€' + n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
     };
   }

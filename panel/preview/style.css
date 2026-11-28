@@ -16,6 +16,7 @@ html[data-plan="gastro-premium"] a[data-view="mesa"] {
 /* Básico (One-Page) */
 html[data-plan="basico"] .site-nav,
 html[data-plan="basico"] #btn-lang-toggle,
+html[data-plan="basico"] #lang-switch,
 html[data-plan="basico"] [data-page="inicio"] section[aria-labelledby="featured-title"],
 html[data-plan="basico"] [data-page="local"],
 html[data-plan="basico"] [data-page="eventos"],

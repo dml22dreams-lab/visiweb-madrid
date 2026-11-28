@@ -97,6 +97,11 @@ body.is-searching { overflow: hidden; }
   color: #fff;
   backdrop-filter: blur(8px);
 }
+.lang-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
 .tool.lang {
   position: relative;
   height: 30px;
@@ -106,6 +111,7 @@ body.is-searching { overflow: hidden; }
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 3px;
   overflow: hidden;
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
   font-weight: 600;
@@ -118,6 +124,72 @@ body.is-searching { overflow: hidden; }
   box-shadow: 0 1px 2px rgba(28, 25, 23, 0.06);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+.tool.lang.has-menu {
+  overflow: visible;
+  padding-right: 7px;
+}
+.tool.lang .lang-caret {
+  display: inline-block;
+  font-size: 9px;
+  line-height: 1;
+  color: #78716c;
+  transform: translateY(-0.5px);
+  transition: transform 0.18s ease;
+}
+.tool.lang[aria-expanded="true"] .lang-caret {
+  transform: translateY(-0.5px) rotate(180deg);
+}
+.lang-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 80;
+  min-width: 9.5rem;
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid rgba(231, 229, 228, 0.95);
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 10px 28px -14px rgba(28, 25, 23, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.lang-menu[hidden] { display: none !important; }
+.lang-menu-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  padding: 0.55rem 0.65rem;
+  text-align: left;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 550;
+  letter-spacing: 0.02em;
+  color: #44403c;
+}
+.lang-menu-option:hover,
+.lang-menu-option:focus-visible {
+  background: #f5f5f4;
+  outline: none;
+}
+.lang-menu-option[aria-selected="true"] {
+  background: #f5f5f4;
+  color: #1c1917;
+  font-weight: 650;
+}
+.lang-menu-option .lang-check {
+  font-size: 11px;
+  color: #78716c;
+  opacity: 0;
+}
+.lang-menu-option[aria-selected="true"] .lang-check {
+  opacity: 1;
 }
 .tool.lang .lang-text-wrapper {
   position: relative;
