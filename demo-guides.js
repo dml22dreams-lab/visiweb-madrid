@@ -3,7 +3,8 @@
 (function () {
   'use strict';
 
-  var FORCE_PLAN = 'digitalizacion-total';
+  var FORCE_PLAN = 'gastro-premium';
+  var PLAN_CLASSES = ['plan-basico', 'plan-gastro-premium', 'plan-digitalizacion-total'];
 
   var COPY = {
     es: {
@@ -47,6 +48,7 @@
     mesa: false,
     frame: null,
     noteTimer: 0,
+    remountTimer: 0,
     observer: null
   };
 
@@ -54,51 +56,83 @@
     return (COPY[state.lang] && COPY[state.lang][key]) || COPY.es[key] || '';
   }
 
+  function normalizePlan(value) {
+    var raw = String(value || '').toLowerCase().trim();
+    if (raw === '120' || raw === 'basico' || raw === 'básico') return 'basico';
+    if (raw === '390' || raw === 'gastro-premium' || raw === 'gastro_premium') return 'gastro-premium';
+    if (raw === '790' || raw === 'digitalizacion-total' || raw === 'digitalización-total') return 'digitalizacion-total';
+    return FORCE_PLAN || 'gastro-premium';
+  }
+
+  function stopWatch() {
+    if (!state.observer) return;
+    try { state.observer.disconnect(); } catch (e) { /* ignore */ }
+    state.observer = null;
+  }
+
+  function applyPlanAttrs(doc, plan) {
+    if (!doc || !doc.documentElement) return;
+    var root = doc.documentElement;
+    var body = doc.body;
+    var i;
+    root.setAttribute('data-plan', plan);
+    for (i = 0; i < PLAN_CLASSES.length; i++) root.classList.remove(PLAN_CLASSES[i]);
+    root.classList.add('plan-' + plan);
+    if (body) {
+      for (i = 0; i < PLAN_CLASSES.length; i++) body.classList.remove(PLAN_CLASSES[i]);
+      body.classList.add('plan-' + plan);
+    }
+  }
+
   function lockPlan(win, doc) {
     if (!win) return;
     try { win.FORCE_PLAN = FORCE_PLAN; } catch (e) { /* ignore */ }
-    try {
-      var params = new URLSearchParams(win.location.search || '');
-      if (params.get('plan') !== FORCE_PLAN) {
-        params.set('plan', FORCE_PLAN);
-      }
-    } catch (e) { /* ignore */ }
 
     var demo = win.VISIWEB_DEMO;
     if (demo && typeof demo === 'object') {
-      try {
-        Object.defineProperty(demo, 'plan', {
-          configurable: true,
-          enumerable: true,
-          get: function () { return FORCE_PLAN; },
-          set: function () { /* locked */ }
-        });
-      } catch (e) {
-        try { demo.plan = FORCE_PLAN; } catch (err) { /* ignore */ }
-      }
+      try { demo.plan = FORCE_PLAN; } catch (e) { /* ignore */ }
     }
 
-    if (!doc || !doc.documentElement) return;
-    doc.documentElement.dataset.plan = FORCE_PLAN;
-    doc.documentElement.classList.remove('plan-basico');
-    doc.documentElement.classList.add('plan-digitalizacion-total');
+    applyPlanAttrs(doc, FORCE_PLAN);
   }
 
   function watchPlan(doc) {
+    stopWatch();
     if (!doc || !doc.documentElement) return;
-    if (state.observer) {
-      try { state.observer.disconnect(); } catch (e) { /* ignore */ }
-    }
+    var root = doc.documentElement;
     state.observer = new MutationObserver(function () {
-      if (doc.documentElement.dataset.plan !== FORCE_PLAN) {
-        doc.documentElement.dataset.plan = FORCE_PLAN;
+      var needsPlan = root.getAttribute('data-plan') !== FORCE_PLAN;
+      var needsClass = FORCE_PLAN !== 'basico' && root.classList.contains('plan-basico');
+      if (!needsPlan && !needsClass) return;
+      state.observer.disconnect();
+      try {
+        if (needsPlan) root.setAttribute('data-plan', FORCE_PLAN);
+        if (needsClass) root.classList.remove('plan-basico');
+      } finally {
+        state.observer.observe(root, {
+          attributes: true,
+          attributeFilter: ['data-plan', 'class']
+        });
       }
-      doc.documentElement.classList.remove('plan-basico');
     });
-    state.observer.observe(doc.documentElement, {
+    state.observer.observe(root, {
       attributes: true,
       attributeFilter: ['data-plan', 'class']
     });
+  }
+
+  function frameDocReady(frame) {
+    if (!frame) return false;
+    try {
+      var win = frame.contentWindow;
+      var doc = frame.contentDocument;
+      if (!win || !doc || !doc.body) return false;
+      var href = String(win.location.href || '');
+      if (!href || href === 'about:blank') return false;
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
 
   function showNote(doc, key) {
@@ -316,42 +350,40 @@
 
   function mountIntoFrame() {
     var frame = state.frame;
-    if (!frame) return;
+    if (!frameDocReady(frame)) return;
     var win = frame.contentWindow;
     var doc = frame.contentDocument;
-    if (!win || !doc || !doc.body) return;
 
+    stopWatch();
     lockPlan(win, doc);
-    watchPlan(doc);
     ensureStyle(doc);
 
     if (state.mesa) injectMesa(doc);
     else injectWeb(doc);
 
+    watchPlan(doc);
     syncParentBanner();
   }
 
   function bindFrame(frame) {
     state.frame = frame;
     frame.addEventListener('load', function () {
+      clearTimeout(state.remountTimer);
+      stopWatch();
       mountIntoFrame();
-      try {
-        var win = frame.contentWindow;
-        if (!win) return;
-        setTimeout(mountIntoFrame, 250);
-        setTimeout(mountIntoFrame, 900);
-      } catch (e) { /* ignore */ }
+      state.remountTimer = setTimeout(mountIntoFrame, 400);
     });
   }
 
   window.VisiwebDemoGuides = {
-    FORCE_PLAN: FORCE_PLAN,
+    get FORCE_PLAN() { return FORCE_PLAN; },
     configure: function (opts) {
       opts = opts || {};
       if (opts.lang === 'en' || opts.lang === 'es') state.lang = opts.lang;
+      if (opts.plan) FORCE_PLAN = normalizePlan(opts.plan);
       state.mesa = !!opts.mesa;
       syncParentBanner();
-      if (state.frame && state.frame.contentDocument) mountIntoFrame();
+      if (frameDocReady(state.frame)) mountIntoFrame();
     },
     bind: bindFrame,
     remount: mountIntoFrame,
