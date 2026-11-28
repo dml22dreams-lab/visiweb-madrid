@@ -196,6 +196,10 @@
   let PLAN = applyPlanDataset(planFromQuery() || normalizePlanId(D.plan));
   D.plan = PLAN;
 
+  function isDemoSite() {
+    return !!(D.business && D.business.isDemo);
+  }
+
   const TZ = D.business.timezone;
   const STORE_LANG = 'visiweb-demo-lang';
   const SCHEMA_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -395,6 +399,7 @@
   window.visiwebDemoNote = showDemoNote;
 
   function bindDemoActions() {
+    if (!isDemoSite()) return;
     const guard = (selector, key) => {
       document.querySelectorAll(selector).forEach((node) => {
         if (node.dataset.demoGuard) return;
@@ -489,8 +494,19 @@
     });
     $('#footer-phone-number').textContent = D.business.phoneDisplay;
 
-    const footerMap = $('#footer-map');
-    if (footerMap) footerMap.href = '#';
+    const mapsUrl = isDemoSite() ? '#' : mapsExternalUrl();
+    ['#map-directions', '#footer-map', '#gbp-directions'].forEach((sel) => {
+      const node = $(sel);
+      if (!node) return;
+      node.href = mapsUrl || '#';
+      if (mapsUrl && mapsUrl !== '#') {
+        node.target = '_blank';
+        node.rel = 'noopener';
+      } else {
+        node.removeAttribute('target');
+        node.removeAttribute('rel');
+      }
+    });
   }
 
   function renderStatus() {
@@ -1747,8 +1763,7 @@
       }
     }
 
-    const directions = $('#gbp-directions');
-    if (directions) directions.href = '#';
+    /* gbp-directions se rellena en renderBusinessInfo() */
     const call = $('#gbp-call');
     if (call) call.href = '#';
 
@@ -2281,21 +2296,48 @@
   const LEGAL_TITLE_KEYS = { notice: 'legalNotice', privacy: 'privacy', cookies: 'cookies' };
   let legalModalKey = '';
 
+  function bizFill(str) {
+    const city = (D.business.address && D.business.address.city) || '';
+    const type = L(D.business.type) || '';
+    return String(str || '')
+      .replace(/\{name\}/g, D.business.name || '')
+      .replace(/\{city\}/g, city)
+      .replace(/\{type\}/g, type)
+      .replace(/\{venue\}/g, D.business.name || '')
+      .replace(/\{email\}/g, D.business.email || '')
+      .replace(/\{domain\}/g, D.business.domain || '')
+      .replace(/\{year\}/g, String(new Date().getFullYear()));
+  }
+
+  function mapsExternalUrl() {
+    const query = String(D.business.mapQuery || addressText() || '').trim();
+    if (!query) return '';
+    return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query);
+  }
+
   function legalFill(str) {
     const phone = D.business.phoneDisplay || D.business.phone || '';
     const developer = (D.developer && D.developer.name) || 'VisiWeb Madrid';
-    return String(str || '')
-      .replace(/\{name\}/g, D.business.name || '')
+    return bizFill(String(str || ''))
       .replace(/\{address\}/g, addressText())
       .replace(/\{phone\}/g, phone)
-      .replace(/\{developer\}/g, developer)
-      .replace(/\{year\}/g, String(new Date().getFullYear()));
+      .replace(/\{developer\}/g, developer);
   }
 
   function legalSections(key) {
     const docs = D.legalDocs || {};
     const pack = docs[key] || {};
-    return pack[lang] || pack.es || [];
+    const sections = pack[lang] || pack.es || [];
+    return sections.filter((section) => {
+      if (section.ifDemo && !isDemoSite()) return false;
+      if (section.feature === 'booking' && PLAN === 'basico') return false;
+      return true;
+    }).map((section, index) => {
+      let p = section.p;
+      if (PLAN === 'basico' && section.pBasico) p = section.pBasico;
+      const heading = String(section.h || '').replace(/^\d+(?:\.bis)?[.\)]?\s*/i, (index + 1) + '. ');
+      return { h: heading, p: p };
+    });
   }
 
   function closeLegalModal() {
@@ -3132,7 +3174,7 @@
       const areaLabel = t({
         any: 'bookAreaAny', salon: 'bookAreaSalon', terrace: 'bookAreaTerrace', bar: 'bookAreaBar'
       }[area] || 'bookAreaAny');
-      const intro = t('bookWaIntro', { name: name });
+      const intro = bizFill(t('bookWaIntro', { name: name, venue: D.business.name || '' }));
       const phoneDisplay = formatBookingPhone(prefix, local);
       const rows = [
         [t('bookName'), name],
@@ -3214,7 +3256,7 @@
   }
 
   function basicoWaHref() {
-    const msg = (D.whatsappText && (D.whatsappText[lang] || D.whatsappText.es)) || '';
+    const msg = bizFill((D.whatsappText && (D.whatsappText[lang] || D.whatsappText.es)) || '');
     return whatsappSendUrl(D.business.whatsapp, msg);
   }
 
@@ -3533,23 +3575,26 @@
   function applyI18n() {
     const strings = D.i18n[lang];
     document.documentElement.lang = strings.htmlLang;
-    document.title = strings.metaTitle;
+    const metaTitle = bizFill(strings.metaTitle);
+    const metaDescription = bizFill(strings.metaDescription);
+    document.title = metaTitle;
     const siteName = $('#site-name');
     if (siteName) siteName.textContent = D.business.name;
+    const ogSite = $('meta[property="og:site_name"]');
+    if (ogSite) ogSite.setAttribute('content', D.business.name || '');
 
     const metas = [
-      ['meta[name="description"]', 'content', strings.metaDescription],
-      ['meta[property="og:title"]', 'content', strings.metaTitle],
-      ['meta[property="og:description"]', 'content', strings.metaDescription],
+      ['meta[name="description"]', 'content', metaDescription],
+      ['meta[property="og:title"]', 'content', metaTitle],
+      ['meta[property="og:description"]', 'content', metaDescription],
       ['meta[property="og:locale"]', 'content', lang === 'fr' ? 'fr_FR' : (lang === 'en' ? 'en_GB' : 'es_ES')],
-      ['meta[name="twitter:title"]', 'content', strings.metaTitle],
-      ['meta[name="twitter:description"]', 'content', strings.metaDescription]
+      ['meta[name="twitter:title"]', 'content', metaTitle],
+      ['meta[name="twitter:description"]', 'content', metaDescription]
     ];
     metas.forEach(([sel, attr, value]) => {
       const node = $(sel);
       if (node) node.setAttribute(attr, value);
     });
-
     document.querySelectorAll('[data-i18n]').forEach((node) => {
       const value = t(node.dataset.i18n);
       if (value) node.textContent = value;

@@ -34,6 +34,10 @@ window.VISIWEB_DEMO = (function () {
     cuisine: ['Spanish', 'Tapas'],
     phone: '+34600000000',
     phoneDisplay: '+34 600 00 00 00',
+    email: 'hola@tabernaelnorte.demo',
+    domain: 'tabernaelnorte.demo',
+    /* true = maqueta de demostración; false = cliente real (sin aviso de datos de ejemplo). */
+    isDemo: true,
     whatsapp: '34600000000',
     address: {
       street: { es: 'C. del Marqués de la Valdavia', fr: 'C. del Marqués de la Valdavia', en: 'C. del Marqués de la Valdavia' },
@@ -686,8 +690,8 @@ window.VISIWEB_DEMO = (function () {
     es: {
       htmlLang: 'es',
       locale: 'es-ES',
-      metaTitle: 'Taberna El Norte · Cervecería y raciones en Alcobendas',
-      metaDescription: 'Taberna El Norte, cervecería y raciones en Alcobendas. Carta bilingüe con alérgenos, salón y terraza, historia del local y reservas online.',
+      metaTitle: '{name} · Cervecería y raciones en {city}',
+      metaDescription: '{name}, cervecería y raciones en {city}. Carta bilingüe con alérgenos, salón y terraza, historia del local y reservas online.',
       days: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'],
       statusOpen: 'Abierto ahora',
       statusClosed: 'Cerrado ahora',
@@ -755,7 +759,7 @@ window.VISIWEB_DEMO = (function () {
       bookSuccessLead: 'Este es el mensaje que recibiría el local por WhatsApp. No se envía hasta que abras WhatsApp.',
       bookWaClose: 'Cerrar',
       bookWaTry: 'Abrir el mensaje en WhatsApp',
-      bookWaIntro: 'Hola, soy {name}. Me gustaría reservar mesa en Taberna El Norte.',
+      bookWaIntro: 'Hola, soy {name}. Me gustaría reservar mesa en {venue}.',
       bookWaNote: 'Comentario',
       bookError: 'Revisa los campos e inténtalo de nuevo.',
       bookArea: 'Zona',
@@ -872,9 +876,9 @@ window.VISIWEB_DEMO = (function () {
       ratingOf: '{rating} de 5 estrellas',
       mapTitle: 'Dónde estamos',
       openInMaps: 'Abrir en Google Maps ↗',
-      mapConsentText: 'El mapa se carga desde Google Maps. Acepta las cookies de terceros para verlo aquí.',
-      mapConsentBtn: 'Cargar el mapa',
-      mapFrameTitle: 'Mapa de la ubicación de Taberna El Norte en Alcobendas',
+      mapConsentText: 'La ubicación se abre en Google Maps en una pestaña externa. No hay mapa incrustado en esta web.',
+      mapConsentBtn: 'Abrir en Google Maps',
+      mapFrameTitle: 'Ubicación de {name} en {city}',
       kitchenHours: 'Horario de cocina',
       closed: 'Cerrado',
       contact: 'Reservas y contacto',
@@ -890,29 +894,29 @@ window.VISIWEB_DEMO = (function () {
       legalNotice: 'Aviso legal',
       privacy: 'Política de privacidad',
       cookies: 'Política de cookies',
-      cookieSettings: 'Configurar cookies',
+      cookieSettings: 'Política de cookies',
       developedBy: 'Web desarrollada por',
       tagline: 'Carta digital ultrarrápida',
       demoRibbon: 'Web de demostración',
       demoNotice: 'Maqueta de ejemplo de VisiWeb Madrid. El negocio, los precios, los horarios y las reseñas son ficticios.',
       cookieTitle: 'Cookies en esta web',
-      cookieText: 'Usamos cookies propias necesarias y, si lo aceptas, servicios de terceros como el mapa de Google Maps. Sin tu consentimiento no se carga ningún contenido externo.',
+      cookieText: 'Esta web usa únicamente almacenamiento técnico necesario (por ejemplo el idioma). No emplea cookies publicitarias, analíticas ni de terceros.',
       cookieAccept: 'Aceptar',
       cookieReject: 'Rechazar',
       cookieConfigure: 'Configurar',
       cookieSave: 'Guardar preferencias',
-      cookieNecessary: 'Necesarias (siempre activas)',
-      cookieNecessaryHelp: 'Imprescindibles para recordar el idioma y tus preferencias de cookies.',
-      cookieMap: 'Mapa de Google Maps',
-      cookieMapHelp: 'Permite mostrar el mapa incrustado con nuestra ubicación.',
+      cookieNecessary: 'Necesarias (técnicas)',
+      cookieNecessaryHelp: 'Imprescindibles para recordar el idioma de la interfaz.',
+      cookieMap: 'Mapa externo',
+      cookieMapHelp: 'Los enlaces a Google Maps se abren fuera de esta web; no hay mapa incrustado.',
       cookieAnalytics: 'Estadísticas',
-      cookieAnalyticsHelp: 'Medición anónima de visitas. En esta demo no se carga ninguna herramienta.'
+      cookieAnalyticsHelp: 'No se carga ninguna herramienta de medición.'
     },
     en: {
       htmlLang: 'en',
       locale: 'en-GB',
-      metaTitle: 'Taberna El Norte · Beer house and sharing plates in Alcobendas',
-      metaDescription: 'Taberna El Norte, a beer house in Alcobendas. Bilingual menu with allergens, dining room and terrace, our story, and online table booking.',
+      metaTitle: '{name} · Beer house and sharing plates in {city}',
+      metaDescription: '{name}, a beer house in {city}. Bilingual menu with allergens, dining room and terrace, our story, and online table booking.',
       days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
       statusOpen: 'Open now',
       statusClosed: 'Closed now',
@@ -980,7 +984,7 @@ window.VISIWEB_DEMO = (function () {
       bookSuccessLead: 'This is the WhatsApp message the venue would get. Nothing is sent until you open WhatsApp.',
       bookWaClose: 'Close',
       bookWaTry: 'Open the message in WhatsApp',
-      bookWaIntro: 'Hello, this is {name}. I would like to book a table at Taberna El Norte.',
+      bookWaIntro: 'Hello, this is {name}. I would like to book a table at {venue}.',
       bookWaNote: 'Note',
       bookError: 'Please check the fields and try again.',
       bookArea: 'Area',
@@ -1097,9 +1101,9 @@ window.VISIWEB_DEMO = (function () {
       ratingOf: '{rating} out of 5 stars',
       mapTitle: 'Where we are',
       openInMaps: 'Open in Google Maps ↗',
-      mapConsentText: 'The map is loaded from Google Maps. Accept third-party cookies to see it here.',
-      mapConsentBtn: 'Load the map',
-      mapFrameTitle: 'Map showing the location of Taberna El Norte in Alcobendas',
+      mapConsentText: 'The location opens in Google Maps in an external tab. There is no embedded map on this site.',
+      mapConsentBtn: 'Open in Google Maps',
+      mapFrameTitle: 'Location of {name} in {city}',
       kitchenHours: 'Kitchen hours',
       closed: 'Closed',
       contact: 'Bookings and contact',
@@ -1115,29 +1119,29 @@ window.VISIWEB_DEMO = (function () {
       legalNotice: 'Legal notice',
       privacy: 'Privacy policy',
       cookies: 'Cookie policy',
-      cookieSettings: 'Cookie settings',
+      cookieSettings: 'Cookie policy',
       developedBy: 'Website built by',
       tagline: 'Ultra-fast digital menu',
       demoRibbon: 'Demo website',
       demoNotice: 'Sample website by VisiWeb Madrid. The business, prices, opening hours and reviews are fictional.',
       cookieTitle: 'Cookies on this site',
-      cookieText: 'We use necessary first-party cookies and, with your consent, third-party services such as the Google Maps embed. No external content loads without your permission.',
+      cookieText: 'This site uses only necessary technical storage (for example language). It does not use advertising, analytics or third-party cookies.',
       cookieAccept: 'Accept',
       cookieReject: 'Reject',
       cookieConfigure: 'Configure',
       cookieSave: 'Save preferences',
-      cookieNecessary: 'Necessary (always on)',
-      cookieNecessaryHelp: 'Required to remember your language and cookie choices.',
-      cookieMap: 'Google Maps embed',
-      cookieMapHelp: 'Allows the embedded map with our location to be displayed.',
+      cookieNecessary: 'Necessary (technical)',
+      cookieNecessaryHelp: 'Required to remember the interface language.',
+      cookieMap: 'External map',
+      cookieMapHelp: 'Google Maps links open outside this site; there is no embedded map.',
       cookieAnalytics: 'Analytics',
-      cookieAnalyticsHelp: 'Anonymous visit measurement. No analytics tool is loaded in this demo.'
+      cookieAnalyticsHelp: 'No measurement tool is loaded.'
     },
     fr: {
       htmlLang: 'fr',
       locale: 'fr-FR',
-      metaTitle: 'Taberna El Norte · Brasserie et raciones à Alcobendas',
-      metaDescription: 'Taberna El Norte, brasserie et raciones à Alcobendas. Carte trilingue avec allergènes, salle et terrasse, histoire du lieu et réservations en ligne.',
+      metaTitle: '{name} · Brasserie et raciones à {city}',
+      metaDescription: '{name}, brasserie et raciones à {city}. Carte trilingue avec allergènes, salle et terrasse, histoire du lieu et réservations en ligne.',
       days: ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'],
       statusOpen: 'Ouvert maintenant',
       statusClosed: 'Fermé maintenant',
@@ -1205,7 +1209,7 @@ window.VISIWEB_DEMO = (function () {
       bookSuccessLead: 'Voici le message WhatsApp que recevrait le restaurant. Rien n’est envoyé tant que vous n’ouvrez pas WhatsApp.',
       bookWaClose: 'Fermer',
       bookWaTry: 'Ouvrir le message dans WhatsApp',
-      bookWaIntro: 'Bonjour, je suis {name}. Je voudrais réserver une table à Taberna El Norte.',
+      bookWaIntro: 'Bonjour, je suis {name}. Je voudrais réserver une table à {venue}.',
       bookWaNote: 'Commentaire',
       bookError: 'Vérifiez les champs et réessayez.',
       bookArea: 'Zone',
@@ -1322,9 +1326,9 @@ window.VISIWEB_DEMO = (function () {
       ratingOf: '{rating} sur 5 étoiles',
       mapTitle: 'Où nous trouver',
       openInMaps: 'Ouvrir dans Google Maps ↗',
-      mapConsentText: 'La carte est chargée depuis Google Maps. Acceptez les cookies tiers pour la voir ici.',
-      mapConsentBtn: 'Charger la carte',
-      mapFrameTitle: 'Carte de l’emplacement de Taberna El Norte à Alcobendas',
+      mapConsentText: 'L’emplacement s’ouvre dans Google Maps dans un onglet externe. Aucune carte n’est intégrée sur ce site.',
+      mapConsentBtn: 'Ouvrir dans Google Maps',
+      mapFrameTitle: 'Emplacement de {name} à {city}',
       kitchenHours: 'Horaires de cuisine',
       closed: 'Fermé',
       contact: 'Réservations et contact',
@@ -1340,31 +1344,31 @@ window.VISIWEB_DEMO = (function () {
       legalNotice: 'Mentions légales',
       privacy: 'Politique de confidentialité',
       cookies: 'Politique de cookies',
-      cookieSettings: 'Configurer les cookies',
+      cookieSettings: 'Politique de cookies',
       developedBy: 'Site développé par',
       tagline: 'Carte numérique ultra-rapide',
       demoRibbon: 'Site de démonstration',
       demoNotice: 'Maquette d’exemple de VisiWeb Madrid. Le commerce, les prix, les horaires et les avis sont fictifs.',
       cookieTitle: 'Cookies sur ce site',
-      cookieText: 'Nous utilisons des cookies propres nécessaires et, si vous acceptez, des services tiers comme la carte Google Maps. Sans votre consentement, aucun contenu externe n’est chargé.',
+      cookieText: 'Ce site utilise uniquement un stockage technique nécessaire (par exemple la langue). Il n’emploie pas de cookies publicitaires, analytiques ni tiers.',
       cookieAccept: 'Accepter',
       cookieReject: 'Refuser',
       cookieConfigure: 'Configurer',
       cookieSave: 'Enregistrer les préférences',
-      cookieNecessary: 'Nécessaires (toujours actives)',
-      cookieNecessaryHelp: 'Indispensables pour mémoriser la langue et vos préférences de cookies.',
-      cookieMap: 'Carte Google Maps',
-      cookieMapHelp: 'Permet d’afficher la carte intégrée avec notre emplacement.',
+      cookieNecessary: 'Nécessaires (techniques)',
+      cookieNecessaryHelp: 'Indispensables pour mémoriser la langue de l’interface.',
+      cookieMap: 'Carte externe',
+      cookieMapHelp: 'Les liens Google Maps s’ouvrent hors de ce site ; aucune carte n’est intégrée.',
       cookieAnalytics: 'Statistiques',
-      cookieAnalyticsHelp: 'Mesure anonyme des visites. Aucun outil n’est chargé dans cette démo.'
+      cookieAnalyticsHelp: 'Aucun outil de mesure n’est chargé.'
     }
   };
 
   /* --- Mensajes de WhatsApp ----------------------------------------- */
   const WHATSAPP_TEXT = {
-    es: 'Hola, me gustaría reservar mesa en Taberna El Norte. Seríamos [nº de comensales] el [día] a las [hora]. Gracias.',
-    en: 'Hello, I would like to book a table at Taberna El Norte for [number of guests] on [day] at [time]. Thank you.',
-    fr: 'Bonjour, je voudrais réserver une table à Taberna El Norte pour [nombre de convives] le [jour] à [heure]. Merci.'
+    es: 'Hola, me gustaría reservar mesa en {name}. Seríamos [nº de comensales] el [día] a las [hora]. Gracias.',
+    en: 'Hello, I would like to book a table at {name} for [number of guests] on [day] at [time]. Thank you.',
+    fr: 'Bonjour, je voudrais réserver une table à {name} pour [nombre de convives] le [jour] à [heure]. Merci.'
   };
 
   return {
@@ -1388,77 +1392,80 @@ window.VISIWEB_DEMO = (function () {
     legalDocs: {
       notice: {
         es: [
-          { h: '1. Titular', p: 'El sitio web pertenece a {name}, con domicilio en {address}. Teléfono de contacto: {phone}.' },
-          { h: '2. Objeto', p: 'Esta web informa sobre el local, su carta, horarios y canales de contacto o reserva. Los datos de la demo son de ejemplo salvo que el restaurante indique lo contrario.' },
+          { h: '1. Titular', p: 'El sitio web ({domain}) pertenece a {name}, con domicilio en {address}. Teléfono: {phone}. Correo: {email}.' },
+          { h: '2. Objeto', p: 'Esta web informa sobre el local, su carta, horarios y canales de contacto o reserva.', pBasico: 'Esta carta digital informa sobre el local, su carta, horarios y canales de contacto (llamada o WhatsApp).' },
+          { h: '2.bis Datos de ejemplo', p: 'Esta es una web de demostración: el negocio, precios, horarios y reseñas son ficticios salvo que se indique lo contrario.', ifDemo: true },
           { h: '3. Propiedad intelectual', p: 'Textos, fotografías, logotipos y diseño pertenecen a {name} o a sus licenciantes. Queda prohibida su reproducción sin autorización, salvo el uso personal de la carta digital.' },
           { h: '4. Responsabilidad', p: 'La información se ofrece de buena fe. Precios, alérgenos y disponibilidad pueden variar; prevalece lo indicado en el local. {name} no responde de interrupciones ajenas al servicio (red, dispositivo o terceros).' },
-          { h: '5. Enlaces', p: 'Los enlaces a WhatsApp, mapas u otras plataformas se abren en servicios de terceros sujetos a sus propias condiciones.' },
+          { h: '5. Enlaces', p: 'Los enlaces a WhatsApp, mapas u otras plataformas se abren en servicios de terceros sujetos a sus propias condiciones.', pBasico: 'Los enlaces a llamada o WhatsApp se abren en servicios de terceros sujetos a sus propias condiciones.' },
           { h: '6. Legislación', p: 'Se aplica la legislación española. Para cualquier controversia, las partes se someten a los juzgados del domicilio del titular, salvo norma imperativa en contrario.' }
         ],
         en: [
-          { h: '1. Owner', p: 'This website belongs to {name}, based at {address}. Contact phone: {phone}.' },
-          { h: '2. Purpose', p: 'This site provides information about the venue, its menu, opening hours and booking or contact channels. Demo data is sample content unless the restaurant states otherwise.' },
+          { h: '1. Owner', p: 'This website ({domain}) belongs to {name}, based at {address}. Phone: {phone}. Email: {email}.' },
+          { h: '2. Purpose', p: 'This site provides information about the venue, its menu, opening hours and booking or contact channels.', pBasico: 'This digital menu provides information about the venue, its dishes, opening hours and contact channels (call or WhatsApp).' },
+          { h: '2.bis Sample data', p: 'This is a demo website: the business, prices, opening hours and reviews are fictional unless otherwise stated.', ifDemo: true },
           { h: '3. Intellectual property', p: 'Texts, photos, logos and design belong to {name} or its licensors. Reproduction without permission is not allowed, except personal use of the digital menu.' },
           { h: '4. Liability', p: 'Information is provided in good faith. Prices, allergens and availability may change; what is stated in the venue prevails. {name} is not responsible for outages outside its control (network, device or third parties).' },
-          { h: '5. Links', p: 'Links to WhatsApp, maps or other platforms open third-party services under their own terms.' },
+          { h: '5. Links', p: 'Links to WhatsApp, maps or other platforms open third-party services under their own terms.', pBasico: 'Call or WhatsApp links open third-party services under their own terms.' },
           { h: '6. Governing law', p: 'Spanish law applies. Disputes are submitted to the courts of the owner’s domicile, unless mandatory rules say otherwise.' }
         ],
         fr: [
-          { h: '1. Éditeur', p: 'Ce site appartient à {name}, dont le siège est situé au {address}. Téléphone : {phone}.' },
-          { h: '2. Objet', p: 'Ce site présente l’établissement, sa carte, ses horaires et les moyens de contact ou de réservation. Les données de démo sont fictives sauf indication contraire du restaurant.' },
+          { h: '1. Éditeur', p: 'Ce site ({domain}) appartient à {name}, situé au {address}. Téléphone : {phone}. E-mail : {email}.' },
+          { h: '2. Objet', p: 'Ce site présente l’établissement, sa carte, ses horaires et les moyens de contact ou de réservation.', pBasico: 'Cette carte numérique présente l’établissement, ses plats, ses horaires et les moyens de contact (appel ou WhatsApp).' },
+          { h: '2.bis Données d’exemple', p: 'Ceci est un site de démonstration : le commerce, les prix, les horaires et les avis sont fictifs sauf indication contraire.', ifDemo: true },
           { h: '3. Propriété intellectuelle', p: 'Textes, photos, logos et design appartiennent à {name} ou à ses concédants. Toute reproduction non autorisée est interdite, sauf usage personnel de la carte numérique.' },
           { h: '4. Responsabilité', p: 'Les informations sont fournies de bonne foi. Prix, allergènes et disponibilité peuvent varier ; prévaut ce qui est indiqué sur place. {name} n’est pas responsable des interruptions hors de son contrôle (réseau, appareil ou tiers).' },
-          { h: '5. Liens', p: 'Les liens vers WhatsApp, cartes ou autres plateformes ouvrent des services tiers soumis à leurs propres conditions.' },
+          { h: '5. Liens', p: 'Les liens vers WhatsApp, cartes ou autres plateformes ouvrent des services tiers soumis à leurs propres conditions.', pBasico: 'Les liens d’appel ou WhatsApp ouvrent des services tiers soumis à leurs propres conditions.' },
           { h: '6. Droit applicable', p: 'Le droit espagnol s’applique. Les litiges sont soumis aux tribunaux du domicile de l’éditeur, sauf disposition impérative contraire.' }
         ]
       },
       privacy: {
         es: [
-          { h: '1. Responsable', p: 'El responsable del tratamiento es {name}, con domicilio en {address}. Contacto: {phone}.' },
-          { h: '2. Datos que tratamos', p: 'Según el uso de la web podemos tratar: idioma y preferencias de cookies; datos que indiques al reservar o escribir (nombre, teléfono, fecha, comensales, mensaje); y datos técnicos básicos del navegador necesarios para mostrar la página.' },
-          { h: '3. Finalidad y base legal', p: 'Atender reservas y consultas (ejecución de medidas precontractuales o interés legítimo); recordar idioma y consentimiento de cookies (interés legítimo / consentimiento); y, si aceptas, cargar el mapa de Google Maps (consentimiento).' },
-          { h: '4. Destinatarios', p: 'No vendemos tus datos. Pueden intervenir encargados tecnológicos (alojamiento) y, solo si das consentimiento, Google para el mapa incrustado. Si usas WhatsApp, Meta trata el contenido de esa conversación según sus condiciones.' },
-          { h: '5. Conservación', p: 'Las preferencias de cookies se guardan en tu dispositivo. Los mensajes de reserva o consulta se conservan el tiempo necesario para gestionarlos y, en su caso, obligaciones legales.' },
-          { h: '6. Derechos', p: 'Puedes solicitar acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo o llamando a {name} ({phone}). También puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).' }
+          { h: '1. Responsable', p: 'El responsable del tratamiento es {name}, con domicilio en {address}. Contacto: {phone} · {email}. Dominio: {domain}.' },
+          { h: '2. Datos que tratamos', p: 'Según el uso de la web podemos tratar: el idioma elegido (almacenamiento local técnico); datos que indiques al reservar o escribir (nombre, teléfono, fecha, comensales, mensaje); y datos técnicos básicos del navegador necesarios para mostrar la página.', pBasico: 'Podemos tratar: el idioma elegido (almacenamiento local técnico) y datos técnicos básicos del navegador necesarios para mostrar la carta. Si nos escribes por WhatsApp o nos llamas, esos canales siguen sus propias condiciones.' },
+          { h: '3. Finalidad y base legal', p: 'Atender reservas y consultas (ejecución de medidas precontractuales o interés legítimo) y recordar el idioma de la interfaz (interés legítimo / necesidad técnica). No usamos cookies publicitarias, analíticas ni de terceros.', pBasico: 'Mostrar la carta digital, recordar el idioma de la interfaz (interés legítimo / necesidad técnica) y atender contactos que inicies por llamada o WhatsApp. No usamos cookies publicitarias, analíticas ni de terceros.' },
+          { h: '4. Destinatarios', p: 'No vendemos tus datos. Pueden intervenir encargados tecnológicos (alojamiento web). Si usas WhatsApp, Meta trata el contenido de esa conversación según sus condiciones. Los enlaces a Google Maps u otras plataformas se abren fuera de esta web.', pBasico: 'No vendemos tus datos. Pueden intervenir encargados tecnológicos (alojamiento). Si usas WhatsApp, Meta trata esa conversación según sus condiciones.' },
+          { h: '5. Conservación', p: 'El idioma se guarda en tu dispositivo mientras uses la web. Los mensajes de reserva o consulta se conservan el tiempo necesario para gestionarlos y, en su caso, obligaciones legales.', pBasico: 'El idioma se guarda en tu dispositivo mientras uses la carta digital.' },
+          { h: '6. Derechos', p: 'Puedes solicitar acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a {email} o llamando a {name} ({phone}). También puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).' }
         ],
         en: [
-          { h: '1. Controller', p: 'The data controller is {name}, based at {address}. Contact: {phone}.' },
-          { h: '2. Data we process', p: 'Depending on how you use the site we may process: language and cookie preferences; details you provide when booking or messaging (name, phone, date, party size, message); and basic browser data needed to display the page.' },
-          { h: '3. Purpose and legal basis', p: 'Handling bookings and enquiries (pre-contractual steps or legitimate interest); remembering language and cookie choices (legitimate interest / consent); and, if you accept, loading the Google Maps embed (consent).' },
-          { h: '4. Recipients', p: 'We do not sell your data. Technology providers (hosting) may process data, and Google only if you consent to the map embed. If you use WhatsApp, Meta processes that chat under its own terms.' },
-          { h: '5. Retention', p: 'Cookie preferences stay on your device. Booking or enquiry messages are kept as long as needed to handle them and meet any legal duties.' },
-          { h: '6. Rights', p: 'You may request access, rectification, erasure, objection, restriction and portability by contacting {name} ({phone}). You may also complain to the Spanish Data Protection Agency (aepd.es).' }
+          { h: '1. Controller', p: 'The data controller is {name}, based at {address}. Contact: {phone} · {email}. Domain: {domain}.' },
+          { h: '2. Data we process', p: 'Depending on how you use the site we may process: your chosen language (technical local storage); details you provide when booking or messaging (name, phone, date, party size, message); and basic browser data needed to display the page.', pBasico: 'We may process: your chosen language (technical local storage) and basic browser data needed to display the menu. If you WhatsApp or call us, those channels follow their own terms.' },
+          { h: '3. Purpose and legal basis', p: 'Handling bookings and enquiries (pre-contractual steps or legitimate interest) and remembering the interface language (legitimate interest / technical necessity). We do not use advertising, analytics or third-party cookies.', pBasico: 'Displaying the digital menu, remembering the interface language (legitimate interest / technical necessity) and handling contacts you start by phone or WhatsApp. We do not use advertising, analytics or third-party cookies.' },
+          { h: '4. Recipients', p: 'We do not sell your data. Technology providers (web hosting) may process data. If you use WhatsApp, Meta processes that chat under its own terms. Links to Google Maps or other platforms open outside this website.', pBasico: 'We do not sell your data. Technology providers (hosting) may process data. If you use WhatsApp, Meta processes that chat under its own terms.' },
+          { h: '5. Retention', p: 'Language preference stays on your device while you use the site. Booking or enquiry messages are kept as long as needed to handle them and meet any legal duties.', pBasico: 'Language preference stays on your device while you use the digital menu.' },
+          { h: '6. Rights', p: 'You may request access, rectification, erasure, objection, restriction and portability by emailing {email} or calling {name} ({phone}). You may also complain to the Spanish Data Protection Agency (aepd.es).' }
         ],
         fr: [
-          { h: '1. Responsable', p: 'Le responsable du traitement est {name}, situé au {address}. Contact : {phone}.' },
-          { h: '2. Données traitées', p: 'Selon l’usage du site, nous pouvons traiter : langue et préférences de cookies ; données que vous indiquez pour réserver ou écrire (nom, téléphone, date, convives, message) ; et données techniques de base du navigateur nécessaires à l’affichage.' },
-          { h: '3. Finalités et bases légales', p: 'Gérer réservations et demandes (mesures précontractuelles ou intérêt légitime) ; mémoriser la langue et le consentement cookies (intérêt légitime / consentement) ; et, si vous acceptez, charger Google Maps (consentement).' },
-          { h: '4. Destinataires', p: 'Nous ne vendons pas vos données. Des prestataires techniques (hébergement) peuvent intervenir et, seulement avec votre consentement, Google pour la carte. Si vous utilisez WhatsApp, Meta traite cette conversation selon ses conditions.' },
-          { h: '5. Conservation', p: 'Les préférences de cookies restent sur votre appareil. Les messages de réservation ou de contact sont conservés le temps nécessaire à leur traitement et, le cas échéant, aux obligations légales.' },
-          { h: '6. Droits', p: 'Vous pouvez demander l’accès, la rectification, l’effacement, l’opposition, la limitation et la portabilité en contactant {name} ({phone}). Vous pouvez aussi saisir l’Agence espagnole de protection des données (aepd.es).' }
+          { h: '1. Responsable', p: 'Le responsable du traitement est {name}, situé au {address}. Contact : {phone} · {email}. Domaine : {domain}.' },
+          { h: '2. Données traitées', p: 'Selon l’usage du site, nous pouvons traiter : la langue choisie (stockage local technique) ; les données que vous indiquez pour réserver ou écrire (nom, téléphone, date, convives, message) ; et des données techniques de base du navigateur nécessaires à l’affichage.', pBasico: 'Nous pouvons traiter : la langue choisie (stockage local technique) et des données techniques de base du navigateur nécessaires à l’affichage de la carte. Si vous nous contactez par WhatsApp ou téléphone, ces canaux suivent leurs propres conditions.' },
+          { h: '3. Finalités et bases légales', p: 'Gérer réservations et demandes (mesures précontractuelles ou intérêt légitime) et mémoriser la langue de l’interface (intérêt légitime / nécessité technique). Nous n’utilisons pas de cookies publicitaires, analytiques ni tiers.', pBasico: 'Afficher la carte numérique, mémoriser la langue de l’interface (intérêt légitime / nécessité technique) et traiter les contacts que vous initiez par appel ou WhatsApp. Nous n’utilisons pas de cookies publicitaires, analytiques ni tiers.' },
+          { h: '4. Destinataires', p: 'Nous ne vendons pas vos données. Des prestataires techniques (hébergement web) peuvent intervenir. Si vous utilisez WhatsApp, Meta traite cette conversation selon ses conditions. Les liens vers Google Maps ou d’autres plateformes s’ouvrent hors de ce site.', pBasico: 'Nous ne vendons pas vos données. Des prestataires techniques (hébergement) peuvent intervenir. Si vous utilisez WhatsApp, Meta traite cette conversation selon ses conditions.' },
+          { h: '5. Conservation', p: 'La langue reste sur votre appareil tant que vous utilisez le site. Les messages de réservation ou de contact sont conservés le temps nécessaire à leur traitement et, le cas échéant, aux obligations légales.', pBasico: 'La langue reste sur votre appareil tant que vous utilisez la carte numérique.' },
+          { h: '6. Droits', p: 'Vous pouvez demander l’accès, la rectification, l’effacement, l’opposition, la limitation et la portabilité en écrivant à {email} ou en appelant {name} ({phone}). Vous pouvez aussi saisir l’Agence espagnole de protection des données (aepd.es).' }
         ]
       },
       cookies: {
         es: [
-          { h: '1. Qué son', p: 'Las cookies son pequeños archivos que el navegador guarda en tu dispositivo. Esta web de {name} usa cookies propias necesarias y, solo si lo aceptas, servicios de terceros.' },
-          { h: '2. Cookies necesarias', p: 'Imprescindibles para recordar el idioma y tu decisión sobre cookies. No requieren consentimiento y no se usan con fines publicitarios.' },
-          { h: '3. Cookies o servicios opcionales', p: 'Si das tu consentimiento, puede cargarse el mapa de Google Maps, que puede instalar cookies de Google. Sin ese consentimiento el mapa no se muestra.' },
-          { h: '4. Gestión', p: 'Puedes aceptar, rechazar o configurar el consentimiento desde el aviso de cookies de esta web, y borrar o bloquear cookies desde la configuración de tu navegador.' },
-          { h: '5. Más información', p: 'Para dudas sobre cookies o privacidad, contacta con {name} en {phone}. El responsable es el mismo indicado en la política de privacidad.' }
+          { h: '1. Alcance', p: 'Esta web de {name} ({domain}) utiliza únicamente almacenamiento técnico necesario para su funcionamiento. No emplea cookies publicitarias, analíticas ni de terceros, ni mapas incrustados que instalen cookies ajenas.', pBasico: 'Esta carta digital de {name} ({domain}) utiliza únicamente almacenamiento técnico necesario. No emplea cookies publicitarias, analíticas ni de terceros.' },
+          { h: '2. Qué guardamos', p: 'En el navegador puede guardarse el idioma de la interfaz (p. ej. en localStorage). Es un dato técnico imprescindible para mostrar la web en el idioma que eliges.', pBasico: 'En el navegador puede guardarse el idioma de la interfaz (p. ej. en localStorage). Es un dato técnico imprescindible para mostrar la carta en el idioma que eliges.' },
+          { h: '3. Lo que no usamos', p: 'No instalamos cookies de publicidad, medición de audiencia ni redes sociales. Tampoco incrustamos Google Maps ni otros servicios de terceros en la página: los enlaces a mapas se abren fuera de este sitio.' },
+          { h: '4. Base jurídica', p: 'Este almacenamiento es necesario para prestar el servicio solicitado (carta / web del restaurante) y no requiere un banner de consentimiento de cookies no esenciales.' },
+          { h: '5. Más información', p: 'Puedes borrar los datos del sitio desde la configuración de tu navegador. Para dudas sobre privacidad, contacta con {name} en {phone} o {email}.' }
         ],
         en: [
-          { h: '1. What they are', p: 'Cookies are small files stored by your browser. This {name} website uses necessary first-party cookies and, only if you accept, third-party services.' },
-          { h: '2. Necessary cookies', p: 'Required to remember your language and cookie choice. They do not need consent and are not used for advertising.' },
-          { h: '3. Optional cookies or services', p: 'With your consent, the Google Maps embed may load and Google may set cookies. Without that consent the map is not shown.' },
-          { h: '4. How to manage them', p: 'You can accept, reject or configure consent in this site’s cookie notice, and delete or block cookies in your browser settings.' },
-          { h: '5. More information', p: 'For questions about cookies or privacy, contact {name} at {phone}. The controller is the same as in the privacy policy.' }
+          { h: '1. Scope', p: 'This {name} website ({domain}) uses only technical storage needed for it to work. It does not use advertising, analytics or third-party cookies, and it does not embed maps that set third-party cookies.', pBasico: 'This {name} digital menu ({domain}) uses only necessary technical storage. It does not use advertising, analytics or third-party cookies.' },
+          { h: '2. What we store', p: 'Your browser may store the interface language (e.g. in localStorage). This is essential technical data so the site can show the language you choose.', pBasico: 'Your browser may store the interface language (e.g. in localStorage). This is essential technical data so the menu can show the language you choose.' },
+          { h: '3. What we do not use', p: 'We do not set advertising, audience-measurement or social-network cookies. We also do not embed Google Maps or other third-party services on the page: map links open outside this site.' },
+          { h: '4. Legal basis', p: 'This storage is necessary to provide the requested service (the restaurant website / menu) and does not require a non-essential cookie consent banner.' },
+          { h: '5. More information', p: 'You can clear site data in your browser settings. For privacy questions, contact {name} at {phone} or {email}.' }
         ],
         fr: [
-          { h: '1. Définition', p: 'Les cookies sont de petits fichiers enregistrés par le navigateur. Ce site de {name} utilise des cookies propres nécessaires et, seulement si vous acceptez, des services tiers.' },
-          { h: '2. Cookies nécessaires', p: 'Indispensables pour mémoriser la langue et votre choix de cookies. Ils ne nécessitent pas de consentement et ne servent pas à la publicité.' },
-          { h: '3. Cookies ou services optionnels', p: 'Avec votre consentement, la carte Google Maps peut se charger et Google peut déposer des cookies. Sans ce consentement, la carte n’est pas affichée.' },
-          { h: '4. Gestion', p: 'Vous pouvez accepter, refuser ou configurer le consentement via l’avis cookies de ce site, et supprimer ou bloquer les cookies dans les réglages du navigateur.' },
-          { h: '5. Plus d’informations', p: 'Pour toute question sur les cookies ou la confidentialité, contactez {name} au {phone}. Le responsable est le même que dans la politique de confidentialité.' }
+          { h: '1. Périmètre', p: 'Ce site de {name} ({domain}) utilise uniquement un stockage technique nécessaire à son fonctionnement. Il n’emploie pas de cookies publicitaires, analytiques ni tiers, et n’intègre pas de cartes qui déposent des cookies tiers.', pBasico: 'Cette carte numérique de {name} ({domain}) utilise uniquement un stockage technique nécessaire. Elle n’emploie pas de cookies publicitaires, analytiques ni tiers.' },
+          { h: '2. Ce que nous enregistrons', p: 'Le navigateur peut mémoriser la langue de l’interface (p. ex. dans localStorage). Il s’agit d’une donnée technique indispensable pour afficher le site dans la langue choisie.', pBasico: 'Le navigateur peut mémoriser la langue de l’interface (p. ex. dans localStorage). Il s’agit d’une donnée technique indispensable pour afficher la carte dans la langue choisie.' },
+          { h: '3. Ce que nous n’utilisons pas', p: 'Nous n’installons pas de cookies publicitaires, de mesure d’audience ni de réseaux sociaux. Nous n’intégrons pas non plus Google Maps ni d’autres services tiers dans la page : les liens vers les cartes s’ouvrent hors de ce site.' },
+          { h: '4. Base juridique', p: 'Ce stockage est nécessaire pour fournir le service demandé (site / carte du restaurant) et ne nécessite pas de bannière de consentement pour des cookies non essentiels.' },
+          { h: '5. Plus d’informations', p: 'Vous pouvez effacer les données du site dans les réglages du navigateur. Pour toute question sur la confidentialité, contactez {name} au {phone} ou {email}.' }
         ]
       }
     }

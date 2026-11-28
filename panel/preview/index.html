@@ -43,7 +43,7 @@
 
   <link rel="preload" href="./assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css?v=legal12">
+  <link rel="stylesheet" href="./style.css?v=legal13">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"></noscript>
   <style>
@@ -693,6 +693,34 @@
     }
     .legal-modal-body h3:first-child { margin-top: 0; }
     .legal-modal-body p { margin: 0 0 0.35rem; }
+    .location-card {
+      margin-top: 1.5rem;
+      padding: 1.25rem 1.35rem 1.4rem;
+      border: 1px solid rgba(28, 25, 23, 0.08);
+      border-radius: 1.25rem;
+      background: #fff;
+      box-shadow: 0 10px 28px rgba(28, 25, 23, 0.06);
+    }
+    .location-card-label {
+      margin: 0;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #78716c;
+    }
+    .location-card-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 1.1rem;
+    }
+    @media (min-width: 640px) {
+      .location-card-actions {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+    }
     @media (prefers-color-scheme: dark) {
       .legal-modal-backdrop { background: rgba(0, 0, 0, 0.55); }
       .legal-modal-panel { background: #0c0a09; color: #f5f5f4; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45); }
@@ -708,6 +736,12 @@
       }
       .legal-modal-body { color: #a8a29e; }
       .legal-modal-body h3 { color: #f5f5f4; }
+      .location-card {
+        border-color: rgba(255, 255, 255, 0.08);
+        background: #0c0a09;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+      }
+      .location-card-label { color: #a8a29e; }
     }
     .booking-wa-mark {
       display: grid;
@@ -2616,17 +2650,13 @@
 
         <section id="ubicacion" class="mt-14 scroll-mt-28 border-t border-slate-200 pt-12 dark:border-slate-800" aria-labelledby="map-title">
           <h2 id="map-title" class="font-serif text-3xl font-semibold tracking-tight" data-i18n="mapTitle">Dónde estamos</h2>
-          <p id="map-address" class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400"></p>
-
-          <div class="relative mt-6 block w-full">
-            <div class="relative aspect-[16/9] overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-800 sm:aspect-[21/9]">
-              <img src="./assets/demo/alcobendas-mapa.webp" alt="" class="h-full w-full object-cover brightness-95 dark:brightness-75" width="1400" height="788" loading="lazy" decoding="async">
+          <div class="location-card">
+            <p class="location-card-label" data-i18n="locationTitle">Ubicación y reservas</p>
+            <p id="map-address" class="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300"></p>
+            <div class="location-card-actions">
+              <a id="map-directions" href="#" class="btn-outline w-full sm:w-auto" target="_blank" rel="noopener" data-i18n="openInMaps">Abrir en Google Maps ↗</a>
+              <a id="map-reserve" href="#reservas" class="btn-primary js-reserve-open w-full sm:w-auto" data-i18n="reserve">Reservar mesa</a>
             </div>
-          </div>
-
-          <div class="mt-5 flex flex-col gap-3 sm:flex-row">
-            <a id="map-directions" href="#" class="btn-outline w-full sm:w-auto" data-i18n="directions">Cómo llegar</a>
-            <a id="map-reserve" href="#reservas" class="btn-primary js-reserve-open w-full sm:w-auto" data-i18n="reserve">Reservar mesa</a>
           </div>
         </section>
       </section>
@@ -3024,12 +3054,12 @@
   <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
   <script src="/design.js?v=6"></script>
   <script src="/restaurant-loader.js?v=7"></script>
-  <script src="./data.js?v=legal12"></script>
+  <script src="./data.js?v=legal13"></script>
   <script>
     if (window.VisiwebRestaurant && window.VisiwebRestaurant.dynamic === 'web') {
       window.VisiwebRestaurant.start('web');
     } else {
-      document.write('<script src="./app.js?v=legal12"><\/script>');
+      document.write('<script src="./app.js?v=legal13"><\/script>');
     }
   </script>
   <script>

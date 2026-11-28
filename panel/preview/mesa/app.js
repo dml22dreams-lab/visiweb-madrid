@@ -89,10 +89,11 @@
       socialTiktok: 'En la web del local, esta flecha abre su TikTok, con vídeos del restaurante. Esta demo no abre la red ni envía datos.',
       spain: 'España', addOne: 'Añadir', remove: 'Quitar uno', see: 'Ver',
       lang: 'Idioma: español', cats: 'Categorías', close: 'Cerrar',
-      mapAlt: 'Mapa de Alcobendas', title: 'Taberna El Norte · Carta en mesa',
+      mapAlt: 'Mapa de {city}', titleSuffix: 'Carta en mesa',
       call: 'Llamar', whatsapp: 'WhatsApp', reserve: 'Reservar mesa',
       legalNotice: 'Aviso legal', privacy: 'Política de privacidad', cookies: 'Política de cookies',
-      legalNav: 'Información legal', quickActions: 'Acciones rápidas'
+      legalNav: 'Información legal', quickActions: 'Acciones rápidas',
+      openInMaps: 'Abrir en Google Maps ↗'
     },
     en: {
       excellent: 'Excellent', reviews: 'reviews', reviewsTitle: 'Reviews',
@@ -123,10 +124,11 @@
       socialTiktok: 'On the venue site, this arrow opens its TikTok, with videos of the restaurant. This demo does not open the network or send any data.',
       spain: 'Spain', addOne: 'Add', remove: 'Remove one', see: 'View',
       lang: 'Language: English', cats: 'Categories', close: 'Close',
-      mapAlt: 'Map of Alcobendas', title: 'Taberna El Norte · Table menu',
+      mapAlt: 'Map of {city}', titleSuffix: 'Table menu',
       call: 'Call', whatsapp: 'WhatsApp', reserve: 'Book a table',
       legalNotice: 'Legal notice', privacy: 'Privacy policy', cookies: 'Cookie policy',
-      legalNav: 'Legal information', quickActions: 'Quick actions'
+      legalNav: 'Legal information', quickActions: 'Quick actions',
+      openInMaps: 'Open in Google Maps ↗'
     },
     fr: {
       excellent: 'Excellent', reviews: 'avis', reviewsTitle: 'Avis',
@@ -157,10 +159,11 @@
       socialTiktok: 'Sur le site du restaurant, cette flèche ouvre son TikTok, avec des vidéos du restaurant. Cette démo n’ouvre pas le réseau et n’envoie aucune donnée.',
       spain: 'Espagne', addOne: 'Ajouter', remove: 'Retirer un', see: 'Voir',
       lang: 'Langue : français', cats: 'Catégories', close: 'Fermer',
-      mapAlt: 'Carte d’Alcobendas', title: 'Taberna El Norte · Carte à table',
+      mapAlt: 'Carte de {city}', titleSuffix: 'Carte à table',
       call: 'Appeler', whatsapp: 'WhatsApp', reserve: 'Réserver une table',
       legalNotice: 'Mentions légales', privacy: 'Politique de confidentialité', cookies: 'Politique de cookies',
-      legalNav: 'Informations légales', quickActions: 'Actions rapides'
+      legalNav: 'Informations légales', quickActions: 'Actions rapides',
+      openInMaps: 'Ouvrir dans Google Maps ↗'
     }
   };
 
@@ -226,9 +229,20 @@
     return String(value || '').replace(/\D/g, '');
   }
 
+  function bizFill(str) {
+    const city = (D.business.address && D.business.address.city) || '';
+    return String(str || '')
+      .replace(/\{name\}/g, D.business.name || '')
+      .replace(/\{city\}/g, city)
+      .replace(/\{venue\}/g, D.business.name || '')
+      .replace(/\{email\}/g, D.business.email || '')
+      .replace(/\{domain\}/g, D.business.domain || '')
+      .replace(/\{year\}/g, String(new Date().getFullYear()));
+  }
+
   function whatsappHref() {
     const phone = cleanPhone(D.business.whatsapp || D.business.phone);
-    const msg = (D.whatsappText && (D.whatsappText[lang] || D.whatsappText.es)) || '';
+    const msg = bizFill((D.whatsappText && (D.whatsappText[lang] || D.whatsappText.es)) || '');
     const encoded = encodeURIComponent(msg);
     const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
     if (!phone) return '#';
@@ -240,21 +254,39 @@
   const LEGAL_TITLE_KEYS = { notice: 'legalNotice', privacy: 'privacy', cookies: 'cookies' };
   let legalModalKey = '';
 
+  function isDemoSite() {
+    return !!(D.business && D.business.isDemo);
+  }
+
+  function mapsExternalUrl() {
+    const query = String(D.business.mapQuery || addressLine() || '').trim();
+    if (!query) return '';
+    return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query);
+  }
+
   function legalFill(str) {
     const phone = D.business.phoneDisplay || D.business.phone || '';
     const developer = (D.developer && D.developer.name) || 'VisiWeb Madrid';
-    return String(str || '')
-      .replace(/\{name\}/g, D.business.name || '')
+    return bizFill(String(str || ''))
       .replace(/\{address\}/g, addressLine())
       .replace(/\{phone\}/g, phone)
-      .replace(/\{developer\}/g, developer)
-      .replace(/\{year\}/g, String(new Date().getFullYear()));
+      .replace(/\{developer\}/g, developer);
   }
 
   function legalSections(key) {
     const docs = D.legalDocs || {};
     const pack = docs[key] || {};
-    return pack[lang] || pack.es || [];
+    const sections = pack[lang] || pack.es || [];
+    return sections.filter((section) => {
+      if (section.ifDemo && !isDemoSite()) return false;
+      if (section.feature === 'booking' && PLAN === 'basico') return false;
+      return true;
+    }).map((section, index) => {
+      let p = section.p;
+      if (PLAN === 'basico' && section.pBasico) p = section.pBasico;
+      const heading = String(section.h || '').replace(/^\d+(?:\.bis)?[.\)]?\s*/i, (index + 1) + '. ');
+      return { h: heading, p: p };
+    });
   }
 
   function closeLegalModal() {
@@ -683,10 +715,10 @@
     if (clearFilters) clearFilters.textContent = ui('filterClear');
     $('mesa-cats').setAttribute('aria-label', ui('cats'));
     $('hero').alt = L(D.images.heroAlt);
-    document.title = window.VISIWEB_RESTAURANT_SLUG
-      ? D.business.name + (lang === 'en' ? ' · Table menu' : (lang === 'fr' ? ' · Carte à table' : ' · Carta en mesa'))
-      : ui('title');
+    document.title = D.business.name + ' · ' + ui('titleSuffix');
     document.documentElement.lang = lang === 'en' ? 'en' : (lang === 'fr' ? 'fr' : 'es');
+    const intro = document.querySelector('.intro');
+    if (intro) intro.setAttribute('aria-label', D.business.name || '');
     $('dock-rate-label').textContent = ui('rate');
     $('dock-rate-mini-label').textContent = ui('rateShort');
     $('dock-mine-label').textContent = ui('mine');
@@ -1171,14 +1203,20 @@
       ? ''
       : '<button type="button" class="irow" data-open-socials><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="6.5" cy="12" r="2.1"/><circle cx="17.5" cy="6.5" r="2.1"/><circle cx="17.5" cy="17.5" r="2.1"/><path stroke-linecap="round" d="M8.4 11.1 15.4 7.4M8.5 12.9l6.9 3.6"/></svg>' +
         '<span><strong>' + esc(ui('socials')) + '</strong><small>' + esc(ui('socialsHint')) + '</small></span><span class="chev" aria-hidden="true">›</span></button>';
+    const mapsUrl = isDemoSite() ? '' : mapsExternalUrl();
+    const mapsRow = mapsUrl
+      ? '<a class="irow" href="' + esc(mapsUrl) + '" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.15"/></svg>' +
+        '<span><strong>' + esc(ui('openInMaps')) + '</strong><small>' + esc(addressLine()) + '</small></span><span class="chev" aria-hidden="true">›</span></a>'
+      : '<div class="irow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.15"/></svg>' +
+        '<span><strong>' + esc(ui('address')) + '</strong><small>' + esc(addressLine()) + '</small></span></div>';
+    const heroSrc = D.images.hero || (window.VISIWEB_ASSET ? window.VISIWEB_ASSET('demo/fachada.webp') : '');
     $('info-root').querySelector('.sheet').innerHTML =
-      '<div class="map-wrap"><img src="' + esc(window.VISIWEB_RESTAURANT_SLUG ? (D.images.hero || '') : (window.VISIWEB_ASSET ? window.VISIWEB_ASSET('demo/alcobendas-mapa.webp') : '')) + '" alt="' + esc(ui('mapAlt')) + '"><span class="pin" aria-hidden="true"></span>' +
+      '<div class="map-wrap"><img src="' + esc(heroSrc) + '" alt="' + esc(D.business.name || '') + '"><span class="pin" aria-hidden="true"></span>' +
       '<button type="button" class="sheet-x" data-close="info" aria-label="' + esc(ui('close')) + '">' + closeSvg() + '</button></div>' +
       '<a class="irow" href="tel:' + esc(D.business.phone) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.6 10.8a12.8 12.8 0 0 0 5.6 5.6l2-2a1 1 0 0 1 1-.2 9.6 9.6 0 0 0 3.5.6 1 1 0 0 1 1 1V19a1 1 0 0 1-1 1A17 17 0 0 1 4 6a1 1 0 0 1 1-1h3.2a1 1 0 0 1 1 1 9.6 9.6 0 0 0 .6 3.5 1 1 0 0 1-.2 1l-2 2z"/></svg>' +
       '<span><strong>' + esc(ui('phone')) + '</strong><small>' + esc(D.business.phoneDisplay) + '</small></span><span class="chev" aria-hidden="true">›</span></a>' +
       waRow +
-      '<div class="irow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.15"/></svg>' +
-      '<span><strong>' + esc(ui('address')) + '</strong><small>' + esc(addressLine()) + '</small></span></div>' +
+      mapsRow +
       socialsRow;
   }
 
