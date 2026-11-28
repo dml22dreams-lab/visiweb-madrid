@@ -42,24 +42,36 @@
     return 'digitalizacion-total';
   }
 
+  function planFromQuery() {
+    try {
+      var raw = new URLSearchParams(window.location.search || '').get('plan');
+      if (raw) return normalizePlanId(raw);
+    } catch (e) { /* ignore */ }
+    return '';
+  }
+
   function peekPlan() {
-    return normalizePlanId(window.VISIWEB_DEMO && window.VISIWEB_DEMO.plan);
+    return planFromQuery() || normalizePlanId(window.VISIWEB_DEMO && window.VISIWEB_DEMO.plan);
   }
 
   function isBasicoPlan() {
     return peekPlan() === 'basico';
   }
 
-  function isQrMesaMode() {
-    if (isBasicoPlan()) return false;
+  function isQrEntryPath() {
     if (window.FORCE_QR_MESA === true) return true;
     var path = String(window.location.pathname || '').replace(/\/+$/, '') || '/';
-    if (path === '/qr' || /\/qr$/i.test(path)) return true;
+    if (path === '/qr' || /\/qr$/i.test(path) || /\/qr\/index\.html$/i.test(path)) return true;
     try {
       var params = new URLSearchParams(window.location.search || '');
       if (params.get('qr') === '1' || params.get('modo') === 'qr') return true;
     } catch (e) { /* ignore */ }
     return false;
+  }
+
+  function isQrMesaMode() {
+    if (isBasicoPlan()) return false;
+    return isQrEntryPath();
   }
 
   function resolveMesaHref() {
@@ -80,6 +92,40 @@
     return base + (qs ? '?' + qs : '') + (window.location.hash || '');
   }
 
+  function resolveBasicoQrHomeHref() {
+    var path = String(window.location.pathname || '');
+    var base = '';
+    if (/\/qr(?:\/index\.html)?\/?$/i.test(path)) {
+      base = path.replace(/\/qr(?:\/index\.html)?\/?$/i, '/');
+    } else if (/\/qr-mesa(?:\/index\.html)?\/?$/i.test(path)) {
+      base = path.replace(/\/qr-mesa(?:\/index\.html)?\/?$/i, '/_plantilla-base/');
+    } else if (window.FORCE_QR_MESA === true) {
+      try { base = new URL('../', window.location.href).pathname; } catch (e) { base = '/'; }
+    } else {
+      return '';
+    }
+    if (!base) base = '/';
+    if (!/\/$/.test(base) && !/\.html$/i.test(base)) base += '/';
+    var params = new URLSearchParams(window.location.search || '');
+    params.delete('qr');
+    params.delete('modo');
+    if (!params.get('plan')) params.set('plan', 'basico');
+    var qs = params.toString();
+    return base + (qs ? '?' + qs : '') + '#carta';
+  }
+
+  if (isBasicoPlan() && isQrEntryPath()) {
+    var basicoHome = resolveBasicoQrHomeHref();
+    if (basicoHome) {
+      try {
+        document.documentElement.style.visibility = 'hidden';
+        document.documentElement.style.backgroundColor = '#ffffff';
+      } catch (e) { /* ignore */ }
+      window.location.replace(basicoHome);
+      return;
+    }
+  }
+
   if (isQrMesaMode()) {
     var here = String(window.location.pathname || '').replace(/\/+$/, '');
     if (!/\/mesa$/i.test(here)) {
@@ -95,10 +141,11 @@
   const D = window.VISIWEB_DEMO;
   if (!D) return;
 
-  let PLAN = normalizePlanId(D.plan);
+  let PLAN = planFromQuery() || normalizePlanId(D.plan);
   D.plan = PLAN;
   document.documentElement.dataset.plan = PLAN;
   document.documentElement.classList.toggle('plan-basico', PLAN === 'basico');
+  if (document.body) document.body.classList.toggle('plan-basico', PLAN === 'basico');
 
   const TZ = D.business.timezone;
   const STORE_LANG = 'visiweb-demo-lang';
@@ -274,6 +321,7 @@
         if (node.dataset.demoGuard) return;
         node.dataset.demoGuard = '1';
         node.addEventListener('click', (event) => {
+          if (PLAN === 'basico') return;
           event.preventDefault();
           showDemoNote(key);
         });
@@ -353,9 +401,12 @@
       if (badge) badge.textContent = price;
     }
 
+    const phoneHref = PLAN === 'basico' && D.business.phone
+      ? ('tel:' + String(D.business.phone).replace(/\s/g, ''))
+      : '#';
     ['#bar-call', '#footer-phone', '#header-call', '#gbp-call'].forEach((sel) => {
       const node = $(sel);
-      if (node) node.href = '#';
+      if (node) node.href = phoneHref;
     });
     $('#footer-phone-number').textContent = D.business.phoneDisplay;
 
@@ -1931,7 +1982,8 @@
     const panels = $('#panels');
     if (!panels) return;
     let visible = 0;
-    Array.prototype.slice.call(panels.querySelectorAll('[role="tabpanel"]')).forEach((panel) => {
+    const panelNodes = panels.querySelectorAll('[role="tabpanel"], .basico-menu-cat');
+    Array.prototype.slice.call(panelNodes).forEach((panel) => {
       if (panel.hidden) return;
       Array.prototype.slice.call(panel.querySelectorAll('li[data-allergens]')).forEach((li) => {
         const keys = (li.dataset.allergens || '').split(',').filter(Boolean);
@@ -1975,14 +2027,15 @@
   }
 
   function placeAllergenChip() {
-    if (PLAN === 'basico') return;
     const row = $('#menu-chip-row');
     const chip = $('#allergen-chip');
     const slot = $('#allergen-below');
     const page = document.querySelector('[data-page="carta"]');
-    if (!row || !chip || !slot || !page || page.hidden) return;
+    if (!chip || !slot || !page || page.hidden) return;
     slot.hidden = false;
     if (chip.parentElement !== slot) slot.appendChild(chip);
+    if (PLAN === 'basico') return;
+    if (!row) return;
     row.classList.toggle('is-overflowing', row.scrollWidth - row.clientWidth > 1);
   }
 
@@ -3015,33 +3068,100 @@
       : 'https://web.whatsapp.com/send?phone=' + telefonoLimpio + '&text=' + mensajeCodificado;
   }
 
+  function basicoWaHref() {
+    const msg = (D.whatsappText && (D.whatsappText[lang] || D.whatsappText.es)) || '';
+    return whatsappSendUrl(D.business.whatsapp, msg);
+  }
+
+  function restoreQuickBarReserve(node) {
+    if (!node || !node.dataset.basicoWa) return;
+    node.id = 'bar-reserve';
+    node.href = '#reservas';
+    node.className = node.dataset.basicoWaClass || 'btn-primary js-reserve-open min-w-0 px-3';
+    node.removeAttribute('target');
+    node.removeAttribute('rel');
+    if (node.dataset.basicoWaI18n) node.setAttribute('data-i18n', node.dataset.basicoWaI18n);
+    node.textContent = t(node.dataset.basicoWaI18n || 'reserve');
+    delete node.dataset.basicoWa;
+    delete node.dataset.basicoWaClass;
+    delete node.dataset.basicoWaI18n;
+  }
+
+  function wireQuickBarWhatsApp() {
+    const bar = document.getElementById('quick-bar');
+    if (!bar) return;
+    let node = document.getElementById('bar-wa') || document.getElementById('bar-reserve') ||
+      bar.querySelector('.js-reserve-open, .basico-bar-wa');
+    if (!node) return;
+    if (!node.dataset.basicoWa) {
+      node.dataset.basicoWa = '1';
+      node.dataset.basicoWaClass = node.className;
+      node.dataset.basicoWaI18n = node.getAttribute('data-i18n') || 'reserve';
+    }
+    node.id = 'bar-wa';
+    node.className = 'btn-whatsapp basico-bar-wa min-w-0 px-3';
+    node.removeAttribute('data-i18n');
+    node.target = '_blank';
+    node.rel = 'noopener';
+    node.href = basicoWaHref();
+    node.textContent = t('basicoWaCta');
+  }
+
+  function wireHeaderWhatsApp() {
+    const call = document.getElementById('header-call');
+    if (!call || !call.parentElement) return;
+    let wa = document.getElementById('header-wa');
+    if (!wa) {
+      wa = document.createElement('a');
+      wa.id = 'header-wa';
+      wa.className = 'header-wa';
+      wa.target = '_blank';
+      wa.rel = 'noopener';
+      wa.setAttribute('aria-label', t('basicoWaCta'));
+      wa.innerHTML = '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14c-.2.6-1.2 1.2-1.8 1.2-.5 0-1.1 0-2.4-.6a11 11 0 0 1-4.4-3.9c-.7-1.1-.8-2-.6-2.6.2-.5.8-1.1 1.2-1.2.3-.1.7 0 .9.4l.7 1.5c.1.3 0 .5-.2.7l-.4.5c-.1.2-.2.4 0 .7.4.7 1.4 1.8 2.5 2.3.3.1.5.1.7-.1l.5-.6c.2-.2.4-.2.7-.1l1.5.7c.3.2.5.5.4.9Z"/></svg>';
+      call.parentElement.insertBefore(wa, call.nextSibling);
+    }
+    wa.href = basicoWaHref();
+    wa.setAttribute('aria-label', t('basicoWaCta'));
+    wa.hidden = false;
+  }
+
   function updateBasicoCta() {
     if (PLAN !== 'basico') {
       const stale = document.getElementById('basico-wa-cta');
       if (stale) stale.remove();
+      const headerWa = document.getElementById('header-wa');
+      if (headerWa) headerWa.hidden = true;
+      const barWa = document.getElementById('bar-wa');
+      if (barWa) restoreQuickBarReserve(barWa);
       return;
     }
     const intro = document.querySelector('.hero-intro');
-    if (!intro) return;
-    let cta = document.getElementById('basico-wa-cta');
-    if (!cta) {
-      cta = document.createElement('a');
-      cta.id = 'basico-wa-cta';
-      cta.className = 'basico-wa-cta btn-whatsapp';
-      cta.target = '_blank';
-      cta.rel = 'noopener';
-      intro.appendChild(cta);
+    if (intro) {
+      let cta = document.getElementById('basico-wa-cta');
+      if (!cta) {
+        cta = document.createElement('a');
+        cta.id = 'basico-wa-cta';
+        cta.className = 'basico-wa-cta btn-whatsapp';
+        cta.target = '_blank';
+        cta.rel = 'noopener';
+        intro.appendChild(cta);
+      }
+      cta.href = basicoWaHref();
+      cta.textContent = t('basicoWaCta');
     }
-    const msg = (D.whatsappText && (D.whatsappText[lang] || D.whatsappText.es)) || '';
-    cta.href = whatsappSendUrl(D.business.whatsapp, msg);
-    cta.textContent = t('basicoWaCta');
+    wireHeaderWhatsApp();
+    wireQuickBarWhatsApp();
   }
 
   function syncPlanMode() {
+    const fromQuery = planFromQuery();
+    if (fromQuery) D.plan = fromQuery;
     PLAN = normalizePlanId(D.plan);
     D.plan = PLAN;
     document.documentElement.dataset.plan = PLAN;
     document.documentElement.classList.toggle('plan-basico', PLAN === 'basico');
+    if (document.body) document.body.classList.toggle('plan-basico', PLAN === 'basico');
 
     if (PLAN === 'basico') {
       if (D.eventos) D.eventos.activo = false;
@@ -3058,6 +3178,8 @@
       if (langBtn) langBtn.hidden = true;
       document.querySelectorAll('a[data-i18n="mesaLink"], a[data-view="mesa"]').forEach((link) => {
         link.hidden = true;
+        link.setAttribute('aria-disabled', 'true');
+        link.removeAttribute('href');
         if (link.parentElement && link.parentElement.tagName === 'P' && link.parentElement.children.length === 1) {
           link.parentElement.hidden = true;
         }
@@ -3069,10 +3191,15 @@
       if (langBtn) langBtn.hidden = false;
       document.querySelectorAll('a[data-i18n="mesaLink"], a[data-view="mesa"]').forEach((link) => {
         link.hidden = false;
+        link.removeAttribute('aria-disabled');
         if (link.parentElement) link.parentElement.hidden = false;
       });
       const stale = document.getElementById('basico-wa-cta');
       if (stale) stale.remove();
+      const headerWa = document.getElementById('header-wa');
+      if (headerWa) headerWa.hidden = true;
+      const barWa = document.getElementById('bar-wa');
+      if (barWa) restoreQuickBarReserve(barWa);
     }
   }
 
@@ -3257,10 +3384,20 @@
       if (value) node.textContent = value;
     });
     document.querySelectorAll('a[data-i18n="mesaLink"], a[data-view="mesa"]').forEach((link) => {
+      if (PLAN === 'basico') {
+        link.hidden = true;
+        link.setAttribute('aria-disabled', 'true');
+        link.removeAttribute('href');
+        if (link.parentElement && link.parentElement.tagName === 'P' && link.parentElement.children.length === 1) {
+          link.parentElement.hidden = true;
+        }
+        return;
+      }
       if (window.VISIWEB_RESTAURANT_SLUG) {
         link.setAttribute('href', '/r/' + window.VISIWEB_RESTAURANT_SLUG + '/mesa' + (lang === 'en' ? '?lang=en' : ''));
         return;
       }
+      if (!link.getAttribute('href')) link.setAttribute('href', 'mesa/');
       if (lang === 'en') {
         var href = (link.getAttribute('href') || 'mesa/').split('?')[0];
         link.setAttribute('href', href + '?lang=en');
@@ -3415,6 +3552,7 @@
       renderJsonLd();
       applyAllergenFilter();
       updateBasicoCta();
+      placeAllergenChip();
       syncStickyOffset();
       if (window.VisiwebDesign && window.VISIWEB_DESIGN) window.VisiwebDesign.mountWeb(D, lang);
     } finally {

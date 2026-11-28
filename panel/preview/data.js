@@ -20,7 +20,7 @@ window.VISIWEB_DEMO = (function () {
   /* --- Plan contratado ----------------------------------------------
      'basico' | 'gastro-premium' | 'digitalizacion-total'
      Por defecto el plan completo (demo). Cambiar a 'basico' para la
-     One-Page de 120 €.
+     One-Page de 120 €. También se puede forzar con ?plan=basico.
   ------------------------------------------------------------------- */
   const PLAN = 'digitalizacion-total';
 

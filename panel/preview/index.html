@@ -345,7 +345,8 @@
     #btn-lang-toggle:hover .lang-text:not(.slide-out-up):not(.slide-in-bottom) {
       transform: translateY(-3px);
     }
-    .header-call {
+    .header-call,
+    .header-wa {
       display: inline-flex;
       height: 36px;
       width: 36px;
@@ -358,6 +359,7 @@
       border: 1px solid rgba(231, 229, 228, 0.9);
       box-shadow: 0 1px 2px rgba(28, 25, 23, 0.06);
     }
+    .header-wa { color: #25d366; }
     .header-call .call-phone {
       transform-box: fill-box;
       transform-origin: center center;
@@ -2068,6 +2070,19 @@
   </style>
 </head>
 <body class="bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+  <script>
+    (function () {
+      try {
+        var plan = new URLSearchParams(location.search).get('plan') || '';
+        plan = String(plan).toLowerCase().trim();
+        if (plan === '120' || plan === 'basico' || plan === 'básico') {
+          document.documentElement.dataset.plan = 'basico';
+          document.documentElement.classList.add('plan-basico');
+          document.body.classList.add('plan-basico');
+        }
+      } catch (e) { /* ignore */ }
+    })();
+  </script>
 
   <a href="#contenido" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[80] focus:rounded-full focus:bg-slate-900 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white dark:focus:bg-slate-100 dark:focus:text-slate-900" data-i18n="skipToContent">Ir al contenido</a>
 
@@ -2690,7 +2705,7 @@
       </span>
       <span data-i18n="call">Llamar</span>
     </a>
-    <a href="#reservas" class="btn-primary js-reserve-open min-w-0 px-3" data-i18n="reserve">Reservar mesa</a>
+    <a id="bar-reserve" href="#reservas" class="btn-primary js-reserve-open min-w-0 px-3" data-i18n="reserve">Reservar mesa</a>
   </nav>
 
   <!-- ====================== TABLA DE ALÉRGENOS (MODAL) ====================== -->
@@ -2816,6 +2831,7 @@
 
       document.querySelectorAll('.js-reserve-open').forEach(function (node) {
         node.addEventListener('click', function (event) {
+          if (document.documentElement.dataset.plan === 'basico' || document.documentElement.classList.contains('plan-basico')) return;
           event.preventDefault();
           if (location.hash !== '#reservas') location.hash = 'reservas';
           else window.scrollTo(0, 0);
