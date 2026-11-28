@@ -122,7 +122,8 @@
     githubBusy: false,
     githubNotice: '',
     saveTimer: null,
-    createModal: null
+    createModal: null,
+    confirmModal: null
   };
 
   var app = document.getElementById('app');
@@ -249,9 +250,9 @@
     return '<fieldset class="mt-6"><legend class="text-sm font-semibold">Plan contratado</legend><div class="mt-2 grid gap-2">' +
       PLANS.map(function (plan) {
         var on = current === plan.id;
-        return '<label class="block cursor-pointer rounded-3xl px-4 py-3 text-left ring-1 ' + (on ? 'bg-[#FAF9F6] ring-2 ring-[#18181B]' : 'bg-white ring-stone-200') + '">' +
+        return '<label class="block cursor-pointer rounded-2xl px-4 py-3 text-left transition ' + (on ? 'border-[1.5px] border-amber-400/80 bg-[#fffdf8] shadow-sm' : 'border border-stone-200 bg-white') + '">' +
           '<input class="sr-only" type="radio" name="plan-tier" data-plan="' + plan.id + '" value="' + plan.id + '"' + (on ? ' checked' : '') + '>' +
-          '<span class="flex items-baseline justify-between gap-3"><span class="font-semibold text-stone-900">' + esc(plan.name) + ' (' + plan.price + ' €)</span></span>' +
+          '<span class="flex items-baseline justify-between gap-3"><span class="font-semibold text-stone-900">' + esc(plan.name) + ' <span class="whitespace-nowrap">(' + plan.price + '&nbsp;€)</span></span></span>' +
           '<span class="mt-1 block text-sm font-normal leading-snug text-stone-600">' + esc(plan.summary) + '</span></label>';
       }).join('') +
     '</div></fieldset>';
@@ -1718,11 +1719,13 @@
     if (!state.ready) {
       app.innerHTML = '<p class="px-6 py-16 text-center text-sm text-stone-500">Cargando…</p>';
       renderCreateModal();
+      renderConfirmModal();
       return;
     }
     if (!state.session || !state.profile) {
       renderLogin();
       renderCreateModal();
+      renderConfirmModal();
       return;
     }
     if (isAdmin() && state.adminTab === 'proposals') {
@@ -1733,6 +1736,7 @@
         renderCollabStudio();
         renderGithubDrawer();
         renderCreateModal();
+        renderConfirmModal();
         return;
       }
       if (state.editor.id && window.VisiwebCanva) {
@@ -1748,18 +1752,20 @@
           saveAll: saveAll
         });
         renderCreateModal();
+        renderConfirmModal();
         return;
       }
       renderEditor();
       renderCreateModal();
+      renderConfirmModal();
       return;
     }
     renderHome();
   }
 
   function banner() {
-    if (state.error) return '<p class="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800">' + esc(state.error) + '</p>';
-    if (state.notice) return '<p class="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">' + esc(state.notice) + '</p>';
+    if (state.error) return '<p class="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-800">' + esc(state.error) + '</p>';
+    if (state.notice) return '<p class="rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">' + esc(state.notice) + '</p>';
     return '';
   }
 
@@ -1785,15 +1791,15 @@
     var closed = state.restaurants.filter(function (restaurant) { return restaurant.status === 'activo'; });
     var sales = closed.reduce(function (sum, restaurant) { return sum + planPrice(restaurant.plan_tier); }, 0);
     return (
-      '<section class="grid gap-3 sm:grid-cols-2">' +
-        '<article class="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-200">' +
+      '<section class="grid gap-3.5 sm:grid-cols-2">' +
+        '<article class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm">' +
           '<p class="text-xs font-semibold uppercase tracking-[0.14em] text-stone-500">Ventas cerradas</p>' +
-          '<p class="mt-2 font-serif text-4xl">' + closed.length + '</p>' +
+          '<p class="mt-2 font-serif text-4xl tracking-tight">' + closed.length + '</p>' +
           '<p class="mt-1 text-sm text-stone-500">Locales activos · ' + esc(euros(sales)) + '</p>' +
         '</article>' +
-        '<article class="rounded-3xl bg-stone-900 p-5 text-white shadow-sm">' +
+        '<article class="rounded-2xl bg-stone-900 p-5 text-white shadow-sm">' +
           '<p class="text-xs font-semibold uppercase tracking-[0.14em] text-stone-300">Comisión estimada 25 %</p>' +
-          '<p class="mt-2 font-serif text-4xl">' + esc(euros(sales * 0.25)) + '</p>' +
+          '<p class="mt-2 font-serif text-4xl tracking-tight">' + esc(euros(sales * 0.25)) + '</p>' +
           '<p class="mt-1 text-sm text-stone-300">Sobre los planes de los locales activos</p>' +
         '</article>' +
       '</section>'
@@ -1804,14 +1810,14 @@
     var active = state.restaurants.filter(function (restaurant) { return restaurant.status === 'activo'; });
     var revenue = active.reduce(function (sum, restaurant) { return sum + planPrice(restaurant.plan_tier); }, 0);
     return (
-      '<section class="grid gap-3 sm:grid-cols-2">' +
-        '<article class="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-200">' +
+      '<section class="grid gap-3.5 sm:grid-cols-2">' +
+        '<article class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm">' +
           '<p class="text-xs font-semibold uppercase tracking-[0.14em] text-stone-500">Total de restaurantes activos</p>' +
-          '<p class="mt-2 font-serif text-4xl">' + active.length + '</p>' +
+          '<p class="mt-2 font-serif text-4xl tracking-tight">' + active.length + '</p>' +
         '</article>' +
-        '<article class="rounded-3xl bg-stone-900 p-5 text-white shadow-sm">' +
+        '<article class="rounded-2xl bg-stone-900 p-5 text-white shadow-sm">' +
           '<p class="text-xs font-semibold uppercase tracking-[0.14em] text-stone-300">Ingresos totales cerrados</p>' +
-          '<p class="mt-2 font-serif text-4xl">' + esc(euros(revenue)) + '</p>' +
+          '<p class="mt-2 font-serif text-4xl tracking-tight">' + esc(euros(revenue)) + '</p>' +
         '</article>' +
       '</section>'
     );
@@ -1828,21 +1834,21 @@
           '</select></label>'
       : '<span class="mt-4 inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ' + statusClass(restaurant.status) + '">' + esc(statusLabel(restaurant.status)) + '</span>';
     return (
-      '<article class="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-200">' +
+      '<article class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm sm:p-6">' +
         '<div class="flex items-start justify-between gap-3">' +
           '<div class="min-w-0">' +
-            '<h2 class="truncate font-serif text-2xl">' + esc(restaurant.name) + '</h2>' +
+            '<h2 class="truncate font-serif text-2xl tracking-tight">' + esc(restaurant.name) + '</h2>' +
             '<p class="mt-1 truncate text-sm text-stone-500">/r/' + esc(restaurant.slug) + '</p>' +
           '</div>' +
           planBadge(restaurant.plan_tier) +
         '</div>' +
         (admin ? '<p class="mt-3 text-sm text-stone-600">Creado por <span class="font-semibold text-stone-900">' + esc(ownerName(restaurant)) + '</span></p>' : '') +
         status +
-        '<div class="mt-4 flex flex-wrap gap-2">' +
+        '<div class="mt-5 flex flex-wrap gap-2">' +
           '<button type="button" data-copy="' + esc(restaurant.slug) + '" data-copy-plan="' + esc(normalizePlanId(restaurant.plan_tier) || '') + '" class="rounded-full bg-stone-900 px-4 py-2 text-sm font-semibold text-white">' + (state.copied === restaurant.slug ? 'Enlace copiado' : 'Copiar enlace de demo') + '</button>' +
           '<a href="' + esc(demoUrl(restaurant.slug, restaurant.plan_tier)) + '" target="_blank" rel="noopener" class="rounded-full bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-800">Vista previa</a>' +
           '<button type="button" data-edit="' + esc(restaurant.id) + '" class="rounded-full bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-800">Editar</button>' +
-          (admin ? '<button type="button" data-delete="' + esc(restaurant.id) + '" class="rounded-full px-4 py-2 text-sm font-semibold text-red-700">Eliminar</button>' : '') +
+          (admin ? '<button type="button" data-delete="' + esc(restaurant.id) + '" class="rounded-full px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">Eliminar</button>' : '') +
         '</div>' +
       '</article>'
     );
@@ -1866,24 +1872,24 @@
     var plan = projectPlanFromRow(row);
     var slug = ((row.restaurant_data && row.restaurant_data._meta && row.restaurant_data._meta.slug) || (row.restaurant_data && row.restaurant_data.slug) || '');
     return (
-      '<article class="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-200">' +
+      '<article class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm sm:p-6">' +
         '<div class="flex items-start gap-3">' +
           '<div class="min-w-0 flex-1">' +
             '<div class="flex items-start justify-between gap-3">' +
               '<div class="min-w-0">' +
-                '<h2 class="truncate font-serif text-2xl">' + esc(name) + '</h2>' +
+                '<h2 class="truncate font-serif text-2xl tracking-tight">' + esc(name) + '</h2>' +
                 (slug ? '<p class="mt-1 truncate text-sm text-stone-500">/r/' + esc(slug) + '</p>' : '') +
               '</div>' +
               (plan ? planBadge(plan.id) : planBadge('')) +
             '</div>' +
-            '<p class="mt-1 text-sm text-stone-500">' + esc(projectStatusLabel(row.estado)) + ' · ' + esc(formatProposalDate(row.updated_at || row.created_at)) + '</p>' +
+            '<p class="mt-1.5 text-sm text-stone-500">' + esc(projectStatusLabel(row.estado)) + ' · ' + esc(formatProposalDate(row.updated_at || row.created_at)) + '</p>' +
             (plan ? '<p class="mt-2 text-xs leading-snug text-stone-500">' + esc(plan.summary) + '</p>' : '') +
-            '<div class="mt-4 flex flex-wrap gap-2">' +
+            '<div class="mt-5 flex flex-wrap gap-2">' +
               '<button type="button" data-open-project="' + esc(row.id) + '" class="rounded-full bg-stone-900 px-4 py-2 text-sm font-semibold text-white">Abrir</button>' +
               (plan ? '<a href="' + esc(demoUrl(slug, plan.id)) + '" target="_blank" rel="noopener" class="rounded-full bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-800">Vista previa</a>' : '') +
             '</div>' +
           '</div>' +
-          '<button type="button" data-delete-project="' + esc(row.id) + '" class="shrink-0 rounded-full p-2 text-stone-400 hover:bg-red-50 hover:text-red-700" title="Eliminar" aria-label="Eliminar proyecto">' + trashIcon() + '</button>' +
+          '<button type="button" data-delete-project="' + esc(row.id) + '" class="shrink-0 rounded-full p-2 text-stone-400 transition hover:bg-red-50 hover:text-red-700" title="Eliminar" aria-label="Eliminar proyecto">' + trashIcon() + '</button>' +
         '</div>' +
       '</article>'
     );
@@ -1898,22 +1904,22 @@
     var subtitle = mine ? 'Tú' : (person.email || '');
     var count = (person.projects || []).length;
     return (
-      '<article class="rounded-3xl bg-white shadow-sm ring-1 ring-stone-200">' +
-        '<button type="button" data-expand-person="' + esc(person.id) + '" class="flex w-full items-center justify-between gap-3 px-5 py-4 text-left">' +
+      '<article class="overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-sm">' +
+        '<button type="button" data-expand-person="' + esc(person.id) + '" class="flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition hover:bg-stone-50/80 sm:px-6">' +
           '<span class="min-w-0">' +
-            '<span class="block truncate font-serif text-xl text-stone-900">' + esc(label) + '</span>' +
+            '<span class="block truncate font-serif text-xl tracking-tight text-stone-900">' + esc(label) + '</span>' +
             (subtitle ? '<span class="mt-0.5 block truncate text-sm text-stone-500">' + esc(subtitle) + '</span>' : '') +
           '</span>' +
           '<span class="shrink-0 rounded-full bg-stone-100 px-3 py-1 text-xs font-semibold text-stone-700">' + count + ' proyecto' + (count === 1 ? '' : 's') + '</span>' +
         '</button>' +
         (open
-          ? '<div class="space-y-2 border-t border-stone-100 px-5 py-4">' +
+          ? '<div class="space-y-2.5 border-t border-stone-100 px-5 py-4 sm:px-6">' +
               (count
                 ? person.projects.map(function (row) {
                     var name = row.nombre_local || 'Sin nombre';
                     var plan = projectPlanFromRow(row);
                     return (
-                      '<div class="flex items-center gap-2 rounded-2xl bg-stone-50 px-3 py-3">' +
+                      '<div class="flex items-center gap-2.5 rounded-xl border border-stone-100 bg-stone-50/80 px-3.5 py-3">' +
                         '<div class="min-w-0 flex-1">' +
                           '<p class="truncate text-sm font-semibold text-stone-900">' + esc(name) + '</p>' +
                           '<p class="mt-1 flex flex-wrap items-center gap-2 text-xs text-stone-500">' +
@@ -1922,7 +1928,7 @@
                           '</p>' +
                         '</div>' +
                         '<button type="button" data-open-project="' + esc(row.id) + '" class="rounded-full bg-stone-900 px-3 py-1.5 text-xs font-semibold text-white">Abrir</button>' +
-                        '<button type="button" data-delete-project="' + esc(row.id) + '" class="rounded-full p-2 text-stone-400 hover:bg-red-50 hover:text-red-700" title="Eliminar" aria-label="Eliminar">' + trashIcon() + '</button>' +
+                        '<button type="button" data-delete-project="' + esc(row.id) + '" class="rounded-full p-2 text-stone-400 transition hover:bg-red-50 hover:text-red-700" title="Eliminar" aria-label="Eliminar">' + trashIcon() + '</button>' +
                       '</div>'
                     );
                   }).join('')
@@ -1989,6 +1995,57 @@
     render();
   }
 
+  function askConfirm(opts) {
+    opts = opts || {};
+    return new Promise(function (resolve) {
+      state.confirmModal = {
+        open: true,
+        title: opts.title || '¿Eliminar proyecto?',
+        name: opts.name || '',
+        detail: opts.detail || 'Esta acción no se puede deshacer.',
+        confirmLabel: opts.confirmLabel || 'Eliminar',
+        resolve: resolve
+      };
+      renderConfirmModal();
+    });
+  }
+
+  function closeConfirmModal(accepted) {
+    var modal = state.confirmModal;
+    state.confirmModal = null;
+    var existing = document.getElementById('confirm-modal');
+    if (existing) existing.remove();
+    if (modal && typeof modal.resolve === 'function') modal.resolve(!!accepted);
+  }
+
+  function renderConfirmModal() {
+    var existing = document.getElementById('confirm-modal');
+    if (existing) existing.remove();
+    var modal = state.confirmModal;
+    if (!modal || !modal.open) return;
+    var root = document.createElement('div');
+    root.id = 'confirm-modal';
+    root.innerHTML =
+      '<div id="confirm-modal-backdrop" class="fixed inset-0 z-[100] flex items-center justify-center bg-stone-900/45 px-4 py-6 backdrop-blur-[2px]">' +
+        '<div class="w-full max-w-md rounded-2xl border border-stone-200/80 bg-white p-6 shadow-[0_20px_50px_rgba(28,25,23,0.18)]" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">' +
+          '<h2 id="confirm-modal-title" class="font-serif text-2xl text-stone-900">' + esc(modal.title) + '</h2>' +
+          (modal.name
+            ? '<p class="mt-3 text-base font-semibold text-stone-800">«' + esc(modal.name) + '»</p>'
+            : '') +
+          '<p class="mt-2 text-sm leading-relaxed text-stone-500">' + esc(modal.detail) + '</p>' +
+          '<div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">' +
+            '<button type="button" id="confirm-modal-cancel" class="rounded-full px-4 py-2.5 text-sm font-semibold text-stone-500 hover:bg-stone-50 hover:text-stone-700">Cancelar</button>' +
+            '<button type="button" id="confirm-modal-ok" class="rounded-full bg-red-50 px-5 py-2.5 text-sm font-semibold text-red-700 ring-1 ring-red-200/80 hover:bg-red-100">' +
+              esc(modal.confirmLabel) +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(root);
+    var okBtn = document.getElementById('confirm-modal-ok');
+    if (okBtn) okBtn.focus();
+  }
+
   function assigneeOptions() {
     var seen = {};
     var list = [];
@@ -2027,20 +2084,27 @@
     var on = selected === plan.id;
     var open = featuresOpen === plan.id;
     return (
-      '<article class="flex min-w-0 flex-col rounded-3xl border bg-[#FAF9F6] p-4 ' + (on ? 'border-stone-900 ring-2 ring-stone-900' : 'border-stone-200') + '">' +
+      '<article class="flex min-w-0 flex-col rounded-2xl p-4 transition ' +
+        (on
+          ? 'border-[1.5px] border-amber-400/80 bg-[#fffdf8] shadow-[0_6px_24px_rgba(28,25,23,0.07)]'
+          : 'border border-stone-200/90 bg-white shadow-sm hover:border-stone-300') +
+      '">' +
         '<button type="button" data-create-plan="' + esc(plan.id) + '" class="w-full text-left">' +
-          '<p class="font-serif text-xl font-semibold text-stone-900">' + esc(plan.name) + ' (' + plan.price + ' €)</p>' +
-          '<p class="mt-0.5 text-xs text-stone-500">' + esc(plan.tagline) + '</p>' +
+          '<p class="font-serif text-lg font-semibold leading-snug text-stone-900 sm:text-xl">' +
+            esc(plan.name) +
+            ' <span class="whitespace-nowrap">(' + plan.price + '&nbsp;€)</span>' +
+          '</p>' +
+          '<p class="mt-1 text-xs text-stone-500">' + esc(plan.tagline) + '</p>' +
           '<p class="mt-3 text-sm font-semibold leading-snug text-stone-800">' + esc(plan.summary) + '</p>' +
-          '<p class="mt-3 text-2xl font-bold text-stone-900">' + plan.price + ' €</p>' +
+          '<p class="mt-3 text-2xl font-bold tracking-tight text-stone-900 whitespace-nowrap">' + plan.price + '&nbsp;€</p>' +
           '<p class="mt-0.5 text-xs text-stone-500">IVA no incluido</p>' +
           '<p class="mt-1 text-xs text-stone-500">Web en propiedad · Sin permanencia</p>' +
-          '<p class="mt-3 inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-white px-2.5 py-1 text-[11px] font-medium text-stone-700">' +
+          '<p class="mt-3 inline-flex items-center gap-1.5 rounded-full border border-stone-200/90 bg-white px-2.5 py-1 text-[11px] font-medium text-stone-700">' +
             '<svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 5.5V8l2 1.2"/></svg>' +
             esc(plan.delivery) +
           '</p>' +
         '</button>' +
-        '<button type="button" data-create-features="' + esc(plan.id) + '" class="mt-3 flex w-full items-center justify-center gap-1 text-xs font-semibold text-stone-500">' +
+        '<button type="button" data-create-features="' + esc(plan.id) + '" class="mt-3 flex w-full items-center justify-center gap-1 text-xs font-semibold text-stone-500 hover:text-stone-700">' +
           (open ? 'Ocultar características' : 'Ver características') +
           '<span aria-hidden="true">' + (open ? '▴' : '▾') + '</span>' +
         '</button>' +
@@ -2051,8 +2115,8 @@
               }).join('') +
             '</ul>'
           : '') +
-        '<button type="button" data-create-plan="' + esc(plan.id) + '" class="mt-4 w-full rounded-full px-3 py-2.5 text-sm font-semibold ' +
-          (on ? 'bg-[#f59e0b] text-black' : 'border border-stone-300 bg-white text-stone-900') + '">' +
+        '<button type="button" data-create-plan="' + esc(plan.id) + '" class="mt-auto pt-4 w-full rounded-full px-3 py-2.5 text-sm font-semibold transition ' +
+          (on ? 'bg-[#f59e0b] text-black shadow-sm' : 'border border-stone-200 bg-white text-stone-900 hover:border-stone-300') + '">' +
           (on ? 'Seleccionado' : 'Elegir este') +
         '</button>' +
       '</article>'
@@ -2066,71 +2130,74 @@
     if (!modal || !modal.open) return;
     var people = assigneeOptions();
     var assigneeLocked = !isAdmin() && people.length <= 1;
+    var fieldClass = 'mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-base text-stone-900 outline-none transition focus:border-amber-400/70 focus:shadow-[0_0_0_3px_rgba(245,158,11,0.12)]';
+    var labelClass = 'block text-sm font-semibold text-stone-800';
     var root = document.createElement('div');
     root.id = 'create-restaurant-modal';
     root.innerHTML =
-      '<div class="fixed inset-0 z-[90] flex items-start justify-center overflow-y-auto bg-stone-900/40 px-4 py-6 sm:py-10">' +
-        '<div class="w-full max-w-5xl rounded-[28px] border border-stone-200 bg-[#FAF9F6] shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="create-restaurant-title">' +
-          '<div class="flex items-start justify-between gap-3 border-b border-stone-200 px-5 py-4 sm:px-6">' +
-            '<div>' +
-              '<h2 id="create-restaurant-title" class="font-serif text-2xl text-stone-900">Nuevo restaurante</h2>' +
-              '<p class="mt-1 text-sm text-stone-500">Crea el local, elige el plan y abre el editor.</p>' +
+      '<div id="create-modal-backdrop" class="fixed inset-0 z-[90] flex items-start justify-center overflow-y-auto bg-stone-900/45 px-3 py-5 backdrop-blur-[2px] sm:px-4 sm:py-10">' +
+        '<div class="my-auto w-full max-w-5xl overflow-hidden rounded-2xl border border-stone-200/80 bg-[#faf9f7] shadow-[0_24px_60px_rgba(28,25,23,0.18)] sm:rounded-3xl" role="dialog" aria-modal="true" aria-labelledby="create-restaurant-title">' +
+          '<div class="flex items-start justify-between gap-3 border-b border-stone-200/80 bg-[#f7f5f1] px-5 py-5 sm:px-7 sm:py-6">' +
+            '<div class="min-w-0">' +
+              '<h2 id="create-restaurant-title" class="font-serif text-2xl tracking-tight text-stone-900 sm:text-[1.65rem]">Nuevo restaurante</h2>' +
+              '<p class="mt-1.5 text-sm leading-relaxed text-stone-500">Crea el local, elige el plan y abre el editor.</p>' +
             '</div>' +
-            '<button type="button" id="create-modal-close" class="rounded-full px-3 py-2 text-sm font-semibold text-stone-500" aria-label="Cerrar">Cerrar</button>' +
+            '<button type="button" id="create-modal-close" class="shrink-0 rounded-full px-3 py-2 text-sm font-semibold text-stone-500 hover:bg-white/70 hover:text-stone-700" aria-label="Cerrar">Cerrar</button>' +
           '</div>' +
-          '<form id="create-restaurant-form" class="space-y-6 px-5 py-5 sm:px-6 sm:py-6">' +
-            (modal.error ? '<p class="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800">' + esc(modal.error) + '</p>' : '') +
-            '<div class="grid gap-4 sm:grid-cols-2">' +
-              '<label class="block text-sm font-semibold">Nombre del restaurante' +
-                '<input data-create="name" type="text" required value="' + esc(modal.name) + '" placeholder="Bar El Roble" class="mt-1 w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-base outline-none focus:border-stone-400">' +
+          '<form id="create-restaurant-form" class="space-y-7 px-5 py-6 sm:space-y-8 sm:px-7 sm:py-7">' +
+            (modal.error ? '<p class="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">' + esc(modal.error) + '</p>' : '') +
+            '<div class="grid gap-5 sm:grid-cols-2 sm:gap-6">' +
+              '<label class="' + labelClass + '">Nombre del restaurante' +
+                '<input data-create="name" type="text" required value="' + esc(modal.name) + '" placeholder="Bar El Roble" class="' + fieldClass + '">' +
               '</label>' +
-              '<label class="block text-sm font-semibold">Slug / Carpeta' +
-                '<span class="mt-1 flex overflow-hidden rounded-2xl border border-stone-200 bg-white focus-within:border-stone-400">' +
-                  '<span class="px-3 py-3 text-sm text-stone-400">/r/</span>' +
+              '<label class="' + labelClass + '">Slug / Carpeta' +
+                '<span class="mt-1.5 flex overflow-hidden rounded-xl border border-stone-200 bg-white transition focus-within:border-amber-400/70 focus-within:shadow-[0_0_0_3px_rgba(245,158,11,0.12)]">' +
+                  '<span class="select-none px-3 py-3 text-sm text-stone-400">/r/</span>' +
                   '<input data-create="slug" type="text" required value="' + esc(modal.slug) + '" placeholder="bar-el-roble" class="w-full bg-transparent py-3 pr-4 text-base outline-none">' +
                 '</span>' +
               '</label>' +
             '</div>' +
             '<div>' +
-              '<p class="text-sm font-semibold">Plan / Tipo de web</p>' +
-              '<div class="mt-3 grid gap-3 lg:grid-cols-3">' +
+              '<p class="' + labelClass + '">Plan / Tipo de web</p>' +
+              '<div class="mt-3.5 grid gap-3 sm:gap-4 lg:grid-cols-3">' +
                 PLANS.map(function (plan) { return createModalPlanCard(plan, modal.plan, modal.featuresOpen); }).join('') +
               '</div>' +
             '</div>' +
-            '<label class="block text-sm font-semibold">Asignado a' +
-              '<select data-create="assigneeId"' + (assigneeLocked ? ' disabled' : '') + ' class="mt-1 w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-base outline-none focus:border-stone-400">' +
+            '<label class="' + labelClass + '">Asignado a' +
+              '<select data-create="assigneeId"' + (assigneeLocked ? ' disabled' : '') + ' class="' + fieldClass + '">' +
                 people.map(function (person) {
                   return '<option value="' + esc(person.id) + '"' + (person.id === modal.assigneeId ? ' selected' : '') + '>' + esc(person.label) + (person.email && person.label.indexOf(person.email) < 0 ? ' · ' + esc(person.email) : '') + '</option>';
                 }).join('') +
               '</select>' +
             '</label>' +
-            '<section class="rounded-3xl border border-stone-200 bg-white p-4 sm:p-5">' +
+            '<section class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm sm:p-6">' +
               '<p class="text-sm font-semibold text-stone-900">Datos iniciales opcionales</p>' +
-              '<div class="mt-4 space-y-4">' +
-                '<label class="block text-sm font-semibold">Tipo de cocina / Estilo' +
-                  '<input data-create="cuisine" type="text" value="' + esc(modal.cuisine) + '" placeholder="Cervecería y raciones" class="mt-1 w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-base outline-none focus:border-stone-400">' +
+              '<p class="mt-1 text-xs text-stone-500">Puedes completarlos más tarde en el editor.</p>' +
+              '<div class="mt-5 space-y-5">' +
+                '<label class="' + labelClass + '">Tipo de cocina / Estilo' +
+                  '<input data-create="cuisine" type="text" value="' + esc(modal.cuisine) + '" placeholder="Cervecería y raciones" class="' + fieldClass + '">' +
                 '</label>' +
-                '<div class="grid gap-4 sm:grid-cols-2">' +
-                  '<label class="block text-sm font-semibold">Teléfono / WhatsApp' +
-                    '<input data-create="phone" type="tel" value="' + esc(modal.phone) + '" placeholder="34600000000" class="mt-1 w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-base outline-none focus:border-stone-400">' +
+                '<div class="grid gap-5 sm:grid-cols-2 sm:gap-6">' +
+                  '<label class="' + labelClass + '">Teléfono / WhatsApp' +
+                    '<input data-create="phone" type="tel" value="' + esc(modal.phone) + '" placeholder="34600000000" class="' + fieldClass + '">' +
                   '</label>' +
-                  '<label class="block text-sm font-semibold">Dirección' +
-                    '<input data-create="address" type="text" value="' + esc(modal.address) + '" placeholder="Calle, ciudad" class="mt-1 w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-base outline-none focus:border-stone-400">' +
+                  '<label class="' + labelClass + '">Dirección' +
+                    '<input data-create="address" type="text" value="' + esc(modal.address) + '" placeholder="Calle, ciudad" class="' + fieldClass + '">' +
                   '</label>' +
                 '</div>' +
-                '<button type="button" id="create-notes-toggle" class="rounded-full border border-dashed border-stone-300 px-4 py-2 text-sm font-semibold text-stone-700">' +
+                '<button type="button" id="create-notes-toggle" class="rounded-full border border-dashed border-stone-300 px-4 py-2.5 text-sm font-semibold text-stone-700 hover:border-stone-400 hover:bg-stone-50">' +
                   (modal.notesOpen ? '− Ocultar carta o notas' : '+ Añadir carta o notas iniciales') +
                 '</button>' +
                 (modal.notesOpen
-                  ? '<label class="block text-sm font-semibold">Carta o notas iniciales' +
-                      '<textarea data-create="notes" rows="4" placeholder="Entrantes, platos estrella, tono de la web…" class="mt-1 w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-base outline-none focus:border-stone-400">' + esc(modal.notes) + '</textarea>' +
+                  ? '<label class="' + labelClass + '">Carta o notas iniciales' +
+                      '<textarea data-create="notes" rows="4" placeholder="Entrantes, platos estrella, tono de la web…" class="' + fieldClass + ' resize-y">' + esc(modal.notes) + '</textarea>' +
                     '</label>'
                   : '') +
               '</div>' +
             '</section>' +
-            '<div class="flex flex-col-reverse gap-2 border-t border-stone-200 pt-4 sm:flex-row sm:justify-end">' +
-              '<button type="button" id="create-modal-cancel" class="rounded-full px-4 py-3 text-sm font-semibold text-stone-500">Cancelar</button>' +
-              '<button type="submit" class="rounded-full bg-[#f59e0b] px-5 py-3 text-sm font-semibold text-black"' + (modal.busy ? ' disabled' : '') + '>' +
+            '<div class="flex flex-col-reverse gap-2 border-t border-stone-200/80 pt-5 sm:flex-row sm:items-center sm:justify-end sm:gap-3">' +
+              '<button type="button" id="create-modal-cancel" class="rounded-full px-4 py-3 text-sm font-semibold text-stone-500 hover:bg-stone-100/80 hover:text-stone-700">Cancelar</button>' +
+              '<button type="submit" class="rounded-full bg-[#f59e0b] px-6 py-3 text-sm font-semibold text-black shadow-sm transition hover:bg-[#f4a312]"' + (modal.busy ? ' disabled' : '') + '>' +
                 (modal.busy ? 'Creando…' : 'Crear y abrir editor') +
               '</button>' +
             '</div>' +
@@ -2229,63 +2296,64 @@
     if (admin && state.adminTab === 'proposals') state.adminTab = 'people';
     if (admin && state.adminTab === 'people') {
       homeBody =
-        '<div class="mt-8 flex items-center justify-between gap-3">' +
-          '<h1 class="font-serif text-2xl">Personas y colaboradores</h1>' +
-          '<button type="button" id="new-restaurant" class="rounded-full bg-amber-500 px-4 py-2 text-sm font-semibold text-black">+ Nuevo Restaurante</button>' +
+        '<div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">' +
+          '<h1 class="font-serif text-2xl tracking-tight text-stone-900">Personas y colaboradores</h1>' +
+          '<button type="button" id="new-restaurant" class="rounded-full bg-amber-500 px-4 py-2.5 text-sm font-semibold text-black shadow-sm transition hover:bg-amber-400">+ Nuevo Restaurante</button>' +
         '</div>' +
-        '<div class="mt-4 grid gap-3">' +
+        '<div class="mt-5 grid gap-3.5">' +
           (state.adminPeople.length
             ? state.adminPeople.map(adminPersonCard).join('')
-            : '<p class="rounded-3xl border border-dashed border-stone-300 px-5 py-10 text-center text-sm text-stone-500">Todavía no hay colaboradores registrados.</p>') +
+            : '<p class="rounded-2xl border border-dashed border-stone-300 px-5 py-10 text-center text-sm text-stone-500">Todavía no hay colaboradores registrados.</p>') +
         '</div>';
     } else if (admin) {
       homeBody =
         '<div class="mt-6">' + agencySummary() + '</div>' +
-        '<div class="mt-8 flex items-center justify-between gap-3">' +
-          '<h1 class="font-serif text-2xl">Todos los restaurantes</h1>' +
-          '<button type="button" id="new-restaurant" class="rounded-full bg-amber-500 px-4 py-2 text-sm font-semibold text-black">+ Nuevo Restaurante</button>' +
+        '<div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">' +
+          '<h1 class="font-serif text-2xl tracking-tight text-stone-900">Todos los restaurantes</h1>' +
+          '<button type="button" id="new-restaurant" class="rounded-full bg-amber-500 px-4 py-2.5 text-sm font-semibold text-black shadow-sm transition hover:bg-amber-400">+ Nuevo Restaurante</button>' +
         '</div>' +
-        '<div class="mt-4 grid gap-3">' +
+        '<div class="mt-5 grid gap-3.5">' +
           (state.restaurants.length
             ? state.restaurants.map(restaurantCard).join('')
-            : '<p class="rounded-3xl border border-dashed border-stone-300 px-5 py-10 text-center text-sm text-stone-500">Todavía no hay restaurantes.</p>') +
+            : '<p class="rounded-2xl border border-dashed border-stone-300 px-5 py-10 text-center text-sm text-stone-500">Todavía no hay restaurantes.</p>') +
         '</div>';
     } else {
       homeBody =
         '<div class="mt-6">' + summary() + '</div>' +
-        '<div class="mt-8 flex items-center justify-between gap-3">' +
-          '<h1 class="font-serif text-2xl">Tus restaurantes</h1>' +
-          '<button type="button" id="new-restaurant" class="rounded-full bg-amber-500 px-4 py-2 text-sm font-semibold text-black">+ Nuevo Restaurante</button>' +
+        '<div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">' +
+          '<h1 class="font-serif text-2xl tracking-tight text-stone-900">Tus restaurantes</h1>' +
+          '<button type="button" id="new-restaurant" class="rounded-full bg-amber-500 px-4 py-2.5 text-sm font-semibold text-black shadow-sm transition hover:bg-amber-400">+ Nuevo Restaurante</button>' +
         '</div>' +
-        '<div class="mt-4 grid gap-3">' +
+        '<div class="mt-5 grid gap-3.5">' +
           (state.myProjects.length
             ? state.myProjects.map(projectCard).join('')
-            : '<p class="rounded-3xl border border-dashed border-stone-300 px-5 py-10 text-center text-sm text-stone-500">Todavía no hay restaurantes guardados.</p>') +
+            : '<p class="rounded-2xl border border-dashed border-stone-300 px-5 py-10 text-center text-sm text-stone-500">Todavía no hay restaurantes guardados.</p>') +
         '</div>';
     }
     app.innerHTML =
-      '<div class="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-10">' +
+      '<div class="mx-auto w-full max-w-3xl px-4 py-7 sm:px-6 sm:py-11">' +
         '<header class="flex items-start justify-between gap-4">' +
-          '<div>' +
-            '<p class="font-serif text-3xl">VisiWeb</p>' +
-            '<p class="mt-1 text-sm text-stone-500">' + (admin ? 'Administrador' : 'Colaborador') + ' · ' + esc(state.profile.email || state.session.user.email || '') + '</p>' +
+          '<div class="min-w-0">' +
+            '<p class="font-serif text-3xl tracking-tight text-stone-900">VisiWeb</p>' +
+            '<p class="mt-1.5 truncate text-sm text-stone-500">' + (admin ? 'Administrador' : 'Colaborador') + ' · ' + esc(state.profile.email || state.session.user.email || '') + '</p>' +
           '</div>' +
-          '<div class="flex items-center gap-2">' +
-            '<a href="/panel/preview/index.html" target="_blank" rel="noopener" class="rounded-full px-3 py-2 text-sm font-semibold text-stone-700 ring-1 ring-stone-200 hover:bg-stone-100">Plantilla</a>' +
-            '<button type="button" id="sign-out" class="rounded-full px-3 py-2 text-sm font-semibold text-stone-500">Salir</button>' +
+          '<div class="flex shrink-0 items-center gap-2">' +
+            '<a href="/panel/preview/index.html" target="_blank" rel="noopener" class="rounded-full px-3.5 py-2 text-sm font-semibold text-stone-700 shadow-sm ring-1 ring-stone-200/90 hover:bg-white">Plantilla</a>' +
+            '<button type="button" id="sign-out" class="rounded-full px-3.5 py-2 text-sm font-semibold text-stone-500 hover:bg-stone-100 hover:text-stone-700">Salir</button>' +
           '</div>' +
         '</header>' +
         (admin
-          ? '<div class="mt-6 flex gap-2 rounded-full bg-stone-100 p-1 text-sm font-semibold">' +
-              '<button type="button" data-admin-tab="people" class="flex-1 rounded-full px-3 py-2 ' + (state.adminTab === 'people' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500') + '">Personas</button>' +
-              '<button type="button" data-admin-tab="restaurants" class="flex-1 rounded-full px-3 py-2 ' + (state.adminTab === 'restaurants' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500') + '">Restaurantes</button>' +
+          ? '<div class="mt-7 flex gap-1 rounded-full bg-stone-100/90 p-1 text-sm font-semibold shadow-inner">' +
+              '<button type="button" data-admin-tab="people" class="flex-1 rounded-full px-3 py-2.5 transition ' + (state.adminTab === 'people' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-700') + '">Personas</button>' +
+              '<button type="button" data-admin-tab="restaurants" class="flex-1 rounded-full px-3 py-2.5 transition ' + (state.adminTab === 'restaurants' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-700') + '">Restaurantes</button>' +
             '</div>'
           : '') +
-        '<div class="mt-6 space-y-4">' + banner() + '</div>' +
+        '<div class="mt-6 space-y-3">' + banner() + '</div>' +
         homeBody +
       '</div>';
     renderGithubDrawer();
     renderCreateModal();
+    renderConfirmModal();
   }
 
   function field(label, control) {
@@ -2721,7 +2789,12 @@
     var row = (state.proposals || []).filter(function (item) { return item.id === id; })[0]
       || (state.myProjects || []).filter(function (item) { return item.id === id; })[0];
     var name = (row && (row.nombre_local || (row.restaurant_data && row.restaurant_data.name))) || 'este proyecto';
-    if (!window.confirm('¿Eliminar «' + name + '»?')) return;
+    var ok = await askConfirm({
+      title: '¿Eliminar proyecto?',
+      name: name,
+      detail: 'Se eliminará de forma permanente. Esta acción no se puede deshacer.'
+    });
+    if (!ok) return;
     var result = await supabase.from('propuestas_webs').delete().eq('id', id);
     if (result.error) {
       setError('No se ha podido eliminar el proyecto.');
@@ -3252,6 +3325,18 @@
   });
 
   window.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') {
+      if (state.confirmModal && state.confirmModal.open) {
+        event.preventDefault();
+        closeConfirmModal(false);
+        return;
+      }
+      if (state.createModal && state.createModal.open) {
+        event.preventDefault();
+        closeCreateModal();
+        return;
+      }
+    }
     if (!isAdmin()) return;
     if (!(event.ctrlKey || event.metaKey)) return;
     var key = String(event.key || '');
@@ -3312,8 +3397,24 @@
   });
 
   document.addEventListener('click', function (event) {
+    if (event.target && event.target.id === 'confirm-modal-backdrop') {
+      closeConfirmModal(false);
+      return;
+    }
+    if (event.target && event.target.id === 'create-modal-backdrop') {
+      closeCreateModal();
+      return;
+    }
     var button = event.target.closest('button');
     if (!button) return;
+    if (button.id === 'confirm-modal-cancel') {
+      closeConfirmModal(false);
+      return;
+    }
+    if (button.id === 'confirm-modal-ok') {
+      closeConfirmModal(true);
+      return;
+    }
     if (button.id === 'github-close') {
       state.githubOpen = false;
       renderGithubDrawer();
@@ -3346,9 +3447,6 @@
         : button.dataset.createFeatures;
       renderCreateModal();
       return;
-    }
-    if (event.target.matches && event.target.matches('#create-restaurant-modal > div')) {
-      closeCreateModal();
     }
   });
 
@@ -3587,11 +3685,18 @@
     if (button.dataset.delete) {
       var targetId = button.dataset.delete;
       var victim = state.restaurants.filter(function (row) { return row.id === targetId; })[0];
-      if (!victim || !window.confirm('¿Eliminar «' + victim.name + '» y su carta?')) return;
-      supabase.from('restaurants').delete().eq('id', targetId).then(function (result) {
-        if (result.error) setError('No se ha podido eliminar el restaurante.');
-        else setNotice('Restaurante eliminado.');
-        return refresh();
+      if (!victim) return;
+      askConfirm({
+        title: '¿Eliminar restaurante?',
+        name: victim.name,
+        detail: 'Se eliminará el restaurante y su carta. Esta acción no se puede deshacer.'
+      }).then(function (ok) {
+        if (!ok) return;
+        return supabase.from('restaurants').delete().eq('id', targetId).then(function (result) {
+          if (result.error) setError('No se ha podido eliminar el restaurante.');
+          else setNotice('Restaurante eliminado.');
+          return refresh();
+        });
       });
       return;
     }

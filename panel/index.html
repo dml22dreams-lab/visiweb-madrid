@@ -23,6 +23,12 @@
     };
   </script>
   <style>
+    html { scroll-behavior: smooth; }
+    body { background:
+      radial-gradient(1200px 500px at 10% -10%, rgba(245, 158, 11, 0.07), transparent 55%),
+      radial-gradient(900px 420px at 100% 0%, rgba(120, 113, 108, 0.06), transparent 50%),
+      #fafaf9;
+    }
     input, textarea, select {
       background-color: #fff !important;
       color: #1c1917 !important;
@@ -43,14 +49,22 @@
       box-shadow: 0 0 0 1000px #fff inset !important;
       transition: background-color 99999s ease-in-out 0s;
     }
+    #confirm-modal-backdrop,
+    #create-modal-backdrop {
+      animation: vw-fade-in 0.16s ease-out;
+    }
+    @keyframes vw-fade-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
   </style>
 </head>
-<body class="min-h-screen bg-stone-50 font-sans text-stone-900 antialiased">
+<body class="min-h-screen font-sans text-stone-900 antialiased">
   <div id="app"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/design.js?v=6"></script>
   <script src="/panel/preview/data.js"></script>
   <script src="/panel/canva.js?v=10"></script>
-  <script src="/panel/panel.js?v=23"></script>
+  <script src="/panel/panel.js?v=24"></script>
 </body>
 </html>
