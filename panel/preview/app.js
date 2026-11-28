@@ -412,7 +412,7 @@
       });
     };
     guard('#header-call, #footer-phone, #bar-call, #gbp-call', 'demoCallNote');
-    guard('#gbp-directions, #map-directions, #footer-map', 'demoRouteNote');
+    guard('#gbp-directions, #map-directions, #map-card-link, #footer-map', 'demoRouteNote');
     guard('#gbp-save', 'demoSaveNote');
   }
 
@@ -495,13 +495,13 @@
     $('#footer-phone-number').textContent = D.business.phoneDisplay;
 
     const mapsUrl = isDemoSite() ? '#' : mapsExternalUrl();
-    ['#map-directions', '#footer-map', '#gbp-directions'].forEach((sel) => {
+    ['#map-directions', '#map-card-link', '#footer-map', '#gbp-directions'].forEach((sel) => {
       const node = $(sel);
       if (!node) return;
       node.href = mapsUrl || '#';
       if (mapsUrl && mapsUrl !== '#') {
         node.target = '_blank';
-        node.rel = 'noopener';
+        node.rel = 'noopener noreferrer';
       } else {
         node.removeAttribute('target');
         node.removeAttribute('rel');

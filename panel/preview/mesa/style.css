@@ -1034,8 +1034,34 @@ body.is-searching { overflow: hidden; }
 .btn-clear svg { width: 16px; height: 16px; }
 .btn-close { flex: 1; border: 0; background: var(--ink); color: #fff; }
 
-.map-wrap { position: relative; height: 190px; background: #eee; }
+.map-wrap { position: relative; height: 190px; background: #eee; overflow: hidden; }
 .map-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 72%; display: block; }
+.map-wrap-link,
+.map-wrap-static {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.map-wrap-static { cursor: default; pointer-events: none; }
+.map-wrap-link {
+  transition: transform 0.22s ease;
+  transform-origin: center center;
+  will-change: transform;
+}
+.map-wrap-link:hover,
+.map-wrap-link:focus-visible {
+  transform: scale(1.01);
+  outline: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-wrap-link { transition: none; }
+  .map-wrap-link:hover,
+  .map-wrap-link:focus-visible { transform: none; }
+}
 .pin {
   position: absolute;
   left: 48%;
@@ -1045,6 +1071,7 @@ body.is-searching { overflow: hidden; }
   border-radius: 999px;
   background: var(--ink);
   transform: translate(-50%, -100%);
+  pointer-events: none;
 }
 .pin::after {
   content: "";
