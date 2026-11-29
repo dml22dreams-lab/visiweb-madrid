@@ -115,27 +115,41 @@
       margin: 0;
       padding: 0;
       border: 0;
-      background: transparent;
+      background: transparent !important;
+      background-color: transparent !important;
+      box-shadow: none !important;
+      outline: none !important;
       color: #57534e;
       font-size: 14px;
       font-weight: 600;
       line-height: 1;
       cursor: pointer;
-      border-radius: 999px;
+      border-radius: 0;
       -webkit-tap-highlight-color: transparent;
-      outline: none;
-      transition: background-color .15s ease, color .15s ease;
+      transition: color .15s ease;
     }
+    .demo-plan-switch button::before,
+    .demo-plan-switch button::after {
+      content: none !important;
+      display: none !important;
+      background: transparent !important;
+      background-color: transparent !important;
+      box-shadow: none !important;
+    }
+    .demo-plan-switch button:hover,
     .demo-plan-switch button:focus,
     .demo-plan-switch button:focus-visible,
     .demo-plan-switch button:active {
-      outline: none;
-      background: transparent;
-      box-shadow: none;
+      background: transparent !important;
+      background-color: transparent !important;
+      box-shadow: none !important;
+      outline: none !important;
+      border-radius: 0;
     }
     @media (hover: hover) {
       .demo-plan-switch button:hover {
-        background: #f5f5f4;
+        background: transparent !important;
+        background-color: transparent !important;
         color: #1c1917;
       }
     }
