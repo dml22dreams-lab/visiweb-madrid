@@ -392,6 +392,14 @@
     }
   }
 
+  function unloadFrame() {
+    clearTimeout(state.remountTimer);
+    state.remountTimer = 0;
+    stopWatch();
+    state.lastPreviewSrc = '';
+    state.isMutating = false;
+  }
+
   function mountIntoFrame() {
     var frame = state.frame;
     if (!frameDocReady(frame)) return;
@@ -411,10 +419,13 @@
   }
 
   function bindFrame(frame) {
+    if (state.frame === frame && frame.getAttribute('data-demo-guides-bound') === '1') return;
     state.frame = frame;
+    frame.setAttribute('data-demo-guides-bound', '1');
     frame.addEventListener('load', function () {
       clearTimeout(state.remountTimer);
       stopWatch();
+      if (!frameDocReady(frame)) return;
       mountIntoFrame();
       state.remountTimer = setTimeout(mountIntoFrame, 400);
     });
@@ -426,10 +437,12 @@
       opts = opts || {};
       if (opts.lang === 'en' || opts.lang === 'es') state.lang = opts.lang;
       if (opts.plan) FORCE_PLAN = normalizePlan(opts.plan);
-      state.mesa = !!opts.mesa;
+      if (Object.prototype.hasOwnProperty.call(opts, 'mesa')) state.mesa = !!opts.mesa;
       syncParentBanner();
+      if (opts.remount === false) return;
       if (frameDocReady(state.frame)) mountIntoFrame();
     },
+    unload: unloadFrame,
     bind: bindFrame,
     remount: mountIntoFrame,
     copy: function (key) { return t(key); }
