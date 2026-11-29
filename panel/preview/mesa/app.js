@@ -62,7 +62,7 @@
   const UI = {
     es: {
       excellent: 'Excelente', reviews: 'valoraciones', reviewsTitle: 'Valoraciones',
-      reviewsSample: 'Reseñas de ejemplo', infoK: 'Info',
+      reviewsSample: 'Reseñas de demostración', infoK: 'Info',
       infoS: 'Teléfono, Dirección y Redes sociales',       search: 'Buscar ...',
       searchLabel: 'Buscar platos', clearSearch: 'Cerrar búsqueda',
       empty: 'No se han encontrado platos con ese nombre.',
@@ -132,7 +132,7 @@
     },
     fr: {
       excellent: 'Excellent', reviews: 'avis', reviewsTitle: 'Avis',
-      reviewsSample: 'Avis d’exemple', infoK: 'Info',
+      reviewsSample: 'Avis de démonstration', infoK: 'Info',
       infoS: 'Téléphone, adresse et réseaux sociaux', search: 'Rechercher ...',
       searchLabel: 'Rechercher des plats', clearSearch: 'Fermer la recherche',
       empty: 'Aucun plat trouvé avec ce nom.',
@@ -168,13 +168,13 @@
   };
 
   const LEGAL = {
-    gluten: { es: 'Cereales con gluten', en: 'Cereals containing gluten', fr: 'Céréales contenant du gluten' },
+    gluten: { es: 'Cereales que contienen gluten', en: 'Cereals containing gluten', fr: 'Céréales contenant du gluten' },
     crustaceos: { es: 'Crustáceos', en: 'Crustaceans', fr: 'Crustacés' },
     huevos: { es: 'Huevos', en: 'Eggs', fr: 'Œufs' },
     pescado: { es: 'Pescado', en: 'Fish', fr: 'Poisson' },
     cacahuetes: { es: 'Cacahuetes', en: 'Peanuts', fr: 'Arachides' },
     soja: { es: 'Soja', en: 'Soybeans', fr: 'Soja' },
-    lacteos: { es: 'Leche (incluye lactosa)', en: 'Milk (including lactose)', fr: 'Lait (y compris lactose)' },
+    lacteos: { es: 'Leche y productos lácteos (incluida la lactosa)', en: 'Milk and dairy products (including lactose)', fr: 'Lait et produits laitiers (y compris le lactose)' },
     frutos_cascara: { es: 'Frutos de cáscara', en: 'Nuts', fr: 'Fruits à coque' },
     apio: { es: 'Apio', en: 'Celery', fr: 'Céleri' },
     mostaza: { es: 'Mostaza', en: 'Mustard', fr: 'Moutarde' },
@@ -216,11 +216,20 @@
     return planLangCodes().filter((code) => !!UI[code]);
   }
 
+  function readLang() {
+    try { return window.localStorage.getItem(STORE_LANG); } catch (e) { return null; }
+  }
+
   function initialLang() {
     if (PLAN === 'basico') return 'es';
     const allowed = allowedLangs();
     const fromUrl = new URLSearchParams(window.location.search).get('lang');
-    if (fromUrl && allowed.indexOf(fromUrl) >= 0) return fromUrl;
+    if (fromUrl && allowed.indexOf(fromUrl) >= 0) {
+      writeLang(fromUrl);
+      return fromUrl;
+    }
+    const fromStore = readLang();
+    if (fromStore && allowed.indexOf(fromStore) >= 0) return fromStore;
     return 'es';
   }
   lang = initialLang();
@@ -417,20 +426,20 @@
     }
     const glutenFree = {
       id: 'sin-gluten',
-      name: { es: 'Extra pan sin gluten', fr: 'Extra pan sin gluten', en: 'Extra gluten-free bread' },
+      name: { es: 'Extra pan sin gluten', fr: 'Supplément pain sans gluten', en: 'Extra gluten-free bread' },
       price: 1.3
     };
     return [
       {
         id: 'casa',
-        name: { es: 'De la casa', fr: 'De la casa', en: 'House specials' },
-        lead: { es: 'Lo que pedimos nosotros cuando nos sentamos.', fr: 'Lo que pedimos nosotros cuando nos sentamos.', en: 'What we order when we sit down.' },
+        name: { es: 'De la casa', fr: 'Spécialités de la maison', en: 'House specials' },
+        lead: { es: 'Lo que pedimos nosotros cuando nos sentamos.', fr: 'Ce que nous commandons quand nous nous asseyons.', en: 'What we order when we sit down.' },
         items: [
           fromMenu('costillas', { extras: [glutenFree] }),
           fromMenu('croquetas', {
             variants: [
-              { id: '6', name: { es: '6 unidades', fr: '6 unidades', en: '6 pieces' }, price: null },
-              { id: '12', name: { es: '12 unidades', fr: '12 unidades', en: '12 pieces' }, price: 14.5 }
+              { id: '6', name: { es: '6 unidades', fr: '6 pièces', en: '6 pieces' }, price: null },
+              { id: '12', name: { es: '12 unidades', fr: '12 pièces', en: '12 pieces' }, price: 14.5 }
             ]
           }),
           fromMenu('huevos-rotos'),
@@ -439,8 +448,8 @@
       },
       {
         id: 'raciones',
-        name: { es: 'Raciones', fr: 'Raciones', en: 'Sharing plates' },
-        lead: { es: 'Para el centro de la mesa. Como debe ser.', fr: 'Para el centro de la mesa. Como debe ser.', en: 'For the middle of the table, the way it should be.' },
+        name: { es: 'Raciones', fr: 'Raciones à partager', en: 'Sharing plates' },
+        lead: { es: 'Para el centro de la mesa. Como debe ser.', fr: 'Pour le centre de la table. Comme il se doit.', en: 'For the middle of the table, the way it should be.' },
         items: [
           fromMenu('calamares'),
           fromMenu('salmon'),
@@ -452,14 +461,14 @@
       },
       {
         id: 'ensaladas',
-        name: { es: 'Ensaladas', fr: 'Ensaladas', en: 'Salads' },
-        lead: { es: 'Aliñadas al momento, con el vinagre de Módena de la casa.', fr: 'Aliñadas al momento, con el vinagre de Módena de la casa.', en: 'Dressed to order, with the house balsamic.' },
+        name: { es: 'Ensaladas', fr: 'Salades', en: 'Salads' },
+        lead: { es: 'Aliñadas al momento, con el vinagre de Módena de la casa.', fr: 'Assaisonnées à la minute, avec le vinaigre balsamique de la maison.', en: 'Dressed to order, with the house balsamic.' },
         items: [
           dish({
             id: 'ensalada-atun',
-            name: { es: 'Ensalada de atún', fr: 'Ensalada de atún', en: 'Tuna salad' },
-            desc: { es: 'Lechuga, tomate, maíz, cebolla, atún y vinagre de Módena.', fr: 'Lechuga, tomate, maíz, cebolla, atún y vinagre de Módena.', en: 'Lettuce, tomato, sweetcorn, onion, tuna and balsamic vinegar.' },
-            long: { es: 'Lechuga, tomate, maíz, cebolla, atún en aceite y vinagre de Módena en crema. Se aliña al servir.', fr: 'Lechuga, tomate, maíz, cebolla, atún en aceite y vinagre de Módena en crema. Se aliña al servir.', en: 'Lettuce, tomato, sweetcorn, onion, oil-packed tuna and a balsamic cream. Dressed as it leaves the pass.' },
+            name: { es: 'Ensalada de atún', fr: 'Salade au thon', en: 'Tuna salad' },
+            desc: { es: 'Lechuga, tomate, maíz, cebolla, atún y vinagre de Módena.', fr: 'Laitue, tomate, maïs, oignon, thon et vinaigre balsamique.', en: 'Lettuce, tomato, sweetcorn, onion, tuna and balsamic vinegar.' },
+            long: { es: 'Lechuga, tomate, maíz, cebolla, atún en aceite y vinagre de Módena en crema. Se aliña al servir.', fr: 'Laitue, tomate, maïs, oignon, thon à l’huile et crème de balsamique. Assaisonnée au service.', en: 'Lettuce, tomato, sweetcorn, onion, oil-packed tuna and a balsamic cream. Dressed as it leaves the pass.' },
             price: 12,
             allergens: ['pescado'],
             image: 'assets/demo/primeros.webp'
@@ -467,17 +476,17 @@
           dish({
             id: 'cesar',
             name: { es: 'César El Norte', fr: 'César El Norte', en: 'El Norte Caesar' },
-            desc: { es: 'Lechuga, tomate, picatostes, pollo, queso y salsa césar.', fr: 'Lechuga, tomate, picatostes, pollo, queso y salsa césar.', en: 'Lettuce, tomato, croutons, chicken, cheese and Caesar dressing.' },
-            long: { es: 'Lechuga, tomate, picatostes de hogaza, pollo a la plancha, queso y salsa césar de la casa.', fr: 'Lechuga, tomate, picatostes de hogaza, pollo a la plancha, queso y salsa césar de la casa.', en: 'Lettuce, tomato, country-bread croutons, griddled chicken, cheese and our Caesar dressing.' },
+            desc: { es: 'Lechuga, tomate, picatostes, pollo, queso y salsa césar.', fr: 'Laitue, tomate, croûtons, poulet, fromage et sauce César.', en: 'Lettuce, tomato, croutons, chicken, cheese and Caesar dressing.' },
+            long: { es: 'Lechuga, tomate, picatostes de hogaza, pollo a la plancha, queso y salsa césar de la casa.', fr: 'Laitue, tomate, croûtons de pain de campagne, poulet à la plancha, fromage et sauce César maison.', en: 'Lettuce, tomato, country-bread croutons, griddled chicken, cheese and our Caesar dressing.' },
             price: 12,
             allergens: ['gluten', 'huevos', 'lacteos', 'pescado'],
             image: 'assets/demo/huevos.webp'
           }),
           dish({
             id: 'ensalada-casa',
-            name: { es: 'Ensalada de la casa', fr: 'Ensalada de la casa', en: 'House salad' },
-            desc: { es: 'Hojas verdes, tomate, cebolla tierna y vinagreta de Módena.', fr: 'Hojas verdes, tomate, cebolla tierna y vinagreta de Módena.', en: 'Leaves, tomato, spring onion and a balsamic dressing.' },
-            long: { es: 'Hojas verdes, tomate, cebolla tierna y vinagreta de Módena. Sin más adorno.', fr: 'Hojas verdes, tomate, cebolla tierna y vinagreta de Módena. Sin más adorno.', en: 'Leaves, tomato, spring onion and a balsamic dressing. Nothing else on it.' },
+            name: { es: 'Ensalada de la casa', fr: 'Salade de la maison', en: 'House salad' },
+            desc: { es: 'Hojas verdes, tomate, cebolla tierna y vinagreta de Módena.', fr: 'Feuilles vertes, tomate, oignon nouveau et vinaigrette balsamique.', en: 'Leaves, tomato, spring onion and a balsamic dressing.' },
+            long: { es: 'Hojas verdes, tomate, cebolla tierna y vinagreta de Módena. Sin más adorno.', fr: 'Feuilles vertes, tomate, oignon nouveau et vinaigrette balsamique. Rien de plus.', en: 'Leaves, tomato, spring onion and a balsamic dressing. Nothing else on it.' },
             price: 8.5,
             allergens: ['sulfitos'],
             image: 'assets/demo/parrillada.webp'
@@ -486,32 +495,32 @@
       },
       {
         id: 'postres',
-        name: { es: 'Postres', fr: 'Postres', en: 'Desserts' },
-        lead: { es: 'El cierre dulce. Hechos en casa, menos la fruta.', fr: 'El cierre dulce. Hechos en casa, menos la fruta.', en: 'The sweet ending. Made here, except the fruit.' },
+        name: { es: 'Postres', fr: 'Desserts', en: 'Desserts' },
+        lead: { es: 'El cierre dulce. Hechos en casa, menos la fruta.', fr: 'La note sucrée. Faits maison, sauf le fruit.', en: 'The sweet ending. Made here, except the fruit.' },
         items: [
           dish({
             id: 'flan',
-            name: { es: 'Flan de huevo', fr: 'Flan de huevo', en: 'Crème caramel' },
-            desc: { es: 'Flan de huevo casero, con el caramelo todavía líquido.', fr: 'Flan de huevo casero, con el caramelo todavía líquido.', en: 'Homemade crème caramel, with the caramel still runny.' },
-            long: { es: 'Flan de huevo casero, cuajado al baño maría, con el caramelo todavía líquido.', fr: 'Flan de huevo casero, cuajado al baño maría, con el caramelo todavía líquido.', en: 'Homemade egg custard, baked in a bain-marie, with the caramel still runny.' },
+            name: { es: 'Flan de huevo', fr: 'Flan aux œufs', en: 'Crème caramel' },
+            desc: { es: 'Flan de huevo casero, con el caramelo todavía líquido.', fr: 'Flan aux œufs maison, avec le caramel encore liquide.', en: 'Homemade crème caramel, with the caramel still runny.' },
+            long: { es: 'Flan de huevo casero, cuajado al baño maría, con el caramelo todavía líquido.', fr: 'Flan aux œufs maison, cuit au bain-marie, avec le caramel encore liquide.', en: 'Homemade egg custard, baked in a bain-marie, with the caramel still runny.' },
             price: 4.5,
             allergens: ['huevos', 'lacteos'],
             image: 'assets/demo/flan-huevo.webp'
           }),
           dish({
             id: 'arroz-leche',
-            name: { es: 'Arroz con leche', fr: 'Arroz con leche', en: 'Rice pudding' },
-            desc: { es: 'Arroz con leche, canela y piel de limón. Templado o frío.', fr: 'Arroz con leche, canela y piel de limón. Templado o frío.', en: 'Rice pudding with cinnamon and lemon zest. Warm or cold.' },
-            long: { es: 'Arroz con leche, canela en rama y piel de limón. Se puede pedir templado o de nevera.', fr: 'Arroz con leche, canela en rama y piel de limón. Se puede pedir templado o de nevera.', en: 'Rice pudding with a cinnamon stick and lemon zest. Ask for it warm or from the fridge.' },
+            name: { es: 'Arroz con leche', fr: 'Riz au lait', en: 'Rice pudding' },
+            desc: { es: 'Arroz con leche, canela y piel de limón. Templado o frío.', fr: 'Riz au lait, cannelle et zeste de citron. Tiède ou froid.', en: 'Rice pudding with cinnamon and lemon zest. Warm or cold.' },
+            long: { es: 'Arroz con leche, canela en rama y piel de limón. Se puede pedir templado o de nevera.', fr: 'Riz au lait, cannelle en bâton et zeste de citron. À demander tiède ou sorti du frigo.', en: 'Rice pudding with a cinnamon stick and lemon zest. Ask for it warm or from the fridge.' },
             price: 4.8,
             allergens: ['lacteos'],
             image: 'assets/demo/menu-postres.webp'
           }),
           dish({
             id: 'fruta',
-            name: { es: 'Fruta de temporada', fr: 'Fruta de temporada', en: 'Seasonal fruit' },
-            desc: { es: 'Pieza de fruta de temporada, pelada en cocina si hace falta.', fr: 'Pieza de fruta de temporada, pelada en cocina si hace falta.', en: 'A piece of seasonal fruit, peeled in the kitchen when it needs it.' },
-            long: { es: 'Pieza de fruta de temporada. Si hay que pelarla, se pela en cocina.', fr: 'Pieza de fruta de temporada. Si hay que pelarla, se pela en cocina.', en: 'A piece of seasonal fruit. If it needs peeling, the kitchen does it.' },
+            name: { es: 'Fruta de temporada', fr: 'Fruit de saison', en: 'Seasonal fruit' },
+            desc: { es: 'Pieza de fruta de temporada, pelada en cocina si hace falta.', fr: 'Fruit de saison, épluché en cuisine si besoin.', en: 'A piece of seasonal fruit, peeled in the kitchen when it needs it.' },
+            long: { es: 'Pieza de fruta de temporada. Si hay que pelarla, se pela en cocina.', fr: 'Fruit de saison. S’il faut l’éplucher, la cuisine s’en charge.', en: 'A piece of seasonal fruit. If it needs peeling, the kitchen does it.' },
             price: 3.5,
             allergens: [],
             image: 'assets/demo/postres.webp'
@@ -520,19 +529,19 @@
       },
       {
         id: 'bebidas',
-        name: { es: 'Bebidas', fr: 'Bebidas', en: 'Drinks' },
-        lead: { es: 'Tirador limpio cada mañana y la copa a su temperatura.', fr: 'Tirador limpio cada mañana y la copa a su temperatura.', en: 'Beer lines cleaned every morning, and wine at the right temperature.' },
+        name: { es: 'Bebidas', fr: 'Boissons', en: 'Drinks' },
+        lead: { es: 'Tirador limpio cada mañana y la copa a su temperatura.', fr: 'Tireuses nettoyées chaque matin et verre à la bonne température.', en: 'Beer lines cleaned every morning, and wine at the right temperature.' },
         items: [
           fromMenu('cana-doble', {
             variants: [
-              { id: 'cana', name: { es: 'Caña', fr: 'Caña', en: 'Small draught' }, price: 1.9 },
-              { id: 'doble', name: { es: 'Caña doble', fr: 'Caña doble', en: 'Double draught' }, price: null }
+              { id: 'cana', name: { es: 'Caña', fr: 'Demi pression', en: 'Small draught' }, price: 1.9 },
+              { id: 'doble', name: { es: 'Caña doble', fr: 'Double pression', en: 'Double draught' }, price: null }
             ]
           }),
           fromMenu('rioja', {
             variants: [
-              { id: 'copa', name: { es: 'Copa', fr: 'Copa', en: 'Glass' }, price: null },
-              { id: 'botella', name: { es: 'Botella', fr: 'Botella', en: 'Bottle' }, price: 16 }
+              { id: 'copa', name: { es: 'Copa', fr: 'Verre', en: 'Glass' }, price: null },
+              { id: 'botella', name: { es: 'Botella', fr: 'Bouteille', en: 'Bottle' }, price: 16 }
             ]
           }),
           fromMenu('ribera'),
@@ -722,6 +731,17 @@
     $('dock-rate-label').textContent = ui('rate');
     $('dock-rate-mini-label').textContent = ui('rateShort');
     $('dock-mine-label').textContent = ui('mine');
+    ['mesa-filter-backdrop', 'mesa-filter-close', 'legal-modal-backdrop', 'legal-modal-close'].forEach((id) => {
+      const node = $(id);
+      if (node) node.setAttribute('aria-label', ui('close'));
+    });
+    document.querySelectorAll('[data-close]').forEach((node) => {
+      node.setAttribute('aria-label', ui('close'));
+    });
+    const legalNav = document.querySelector('.mesa-legal');
+    if (legalNav) legalNav.setAttribute('aria-label', ui('legalNav'));
+    const infoSheet = document.querySelector('#info-root .sheet');
+    if (infoSheet) infoSheet.setAttribute('aria-label', ui('infoK'));
   }
 
   function renderMenu() {
@@ -1288,48 +1308,48 @@
   const SAMPLE_REVIEWS = [
     {
       name: 'Laura Benítez', color: '#7c4a2d', rating: 5,
-      when: { es: 'hace 4 días', fr: 'hace 4 días', en: '4 days ago' },
-      text: { es: 'He ido a comer con mi madre. Huevos rotos y media ración de croquetas, que al final nos hemos acabado entera. El huevo estaba líquido y el jamón no era la loncha gruesa de siempre. Con dos cañas nos hemos dejado 31 €. La cuenta nos la han traído cuando la hemos pedido, no a mitad del café.', fr: 'He ido a comer con mi madre. Huevos rotos y media ración de croquetas, que al final nos hemos acabado entera. El huevo estaba líquido y el jamón no era la loncha gruesa de siempre. Con dos cañas nos hemos dejado 31 €. La cuenta nos la han traído cuando la hemos pedido, no a mitad del café.', en: 'I went for lunch with my mother. Huevos rotos and half a portion of croquettes, which we finished. The yolk was still runny and the ham was cut thin, not the usual thick slab. Two beers and the bill was €31. They brought it when we asked, not halfway through the coffee.' }
+      when: { es: 'hace 4 días', fr: 'il y a 4 jours', en: '4 days ago' },
+      text: { es: 'He ido a comer con mi madre. Huevos rotos y media ración de croquetas, que al final nos hemos acabado entera. El huevo estaba líquido y el jamón no era la loncha gruesa de siempre. Con dos cañas nos hemos dejado 31 €. La cuenta nos la han traído cuando la hemos pedido, no a mitad del café.', fr: 'Je suis allée déjeuner avec ma mère. Huevos rotos et une demi-portion de croquettes, que nous avons finie. Le jaune était coulant et le jambon était fin, pas la tranche épaisse habituelle. Avec deux bières, 31 €. L’addition est arrivée quand nous l’avons demandée, pas au milieu du café.', en: 'I went for lunch with my mother. Huevos rotos and half a portion of croquettes, which we finished. The yolk was still runny and the ham was cut thin, not the usual thick slab. Two beers and the bill was €31. They brought it when we asked, not halfway through the coffee.' }
     },
     {
       name: 'Miguel Ángel R.', color: '#3f3f46', rating: 4,
-      when: { es: 'hace 2 semanas', fr: 'hace 2 semanas', en: '2 weeks ago' },
-      text: { es: 'La caña sale helada y eso en esta zona ya es mucho. El viernes a las dos había gente de pie en la barra y en la terraza tardaron un rato en tomarnos nota. Las bravas bien. El alioli, un poco fuerte para mi gusto. Entre semana se está más a gusto.', fr: 'La caña sale helada y eso en esta zona ya es mucho. El viernes a las dos había gente de pie en la barra y en la terraza tardaron un rato en tomarnos nota. Las bravas bien. El alioli, un poco fuerte para mi gusto. Entre semana se está más a gusto.', en: 'The beer arrives properly cold, which around here is already something. On Friday at two there were people standing at the bar, and they took a while to get to us on the terrace. The bravas were good. The aioli was a bit much for me. Weekdays are more comfortable.' }
+      when: { es: 'hace 2 semanas', fr: 'il y a 2 semaines', en: '2 weeks ago' },
+      text: { es: 'La caña sale helada y eso en esta zona ya es mucho. El viernes a las dos había gente de pie en la barra y en la terraza tardaron un rato en tomarnos nota. Las bravas bien. El alioli, un poco fuerte para mi gusto. Entre semana se está más a gusto.', fr: 'La bière arrive glacée, et dans ce quartier ce n’est déjà pas rien. Vendredi à deux heures, il y avait du monde debout au bar, et en terrasse ils ont mis un moment à prendre la commande. Les bravas étaient bonnes. L’aïoli, un peu trop fort pour moi. En semaine, on est plus à l’aise.', en: 'The beer arrives properly cold, which around here is already something. On Friday at two there were people standing at the bar, and they took a while to get to us on the terrace. The bravas were good. The aioli was a bit much for me. Weekdays are more comfortable.' }
     },
     {
       name: 'Sofía Romero', color: '#9a3412', rating: 5,
-      when: { es: 'hace un mes', fr: 'hace un mes', en: 'a month ago' },
-      text: { es: 'Cumpleaños de mi suegro, siete. Pedí mesa en el salón de atrás y nos la respetaron. El pan lo iban reponiendo sin tener que avisar. Lo que más gustó fueron el lomo de orza y los pimientos de Padrón. El pan va a 1,20 por persona y viene puesto en la carta, así que no te enteras al pagar.', fr: 'Cumpleaños de mi suegro, siete. Pedí mesa en el salón de atrás y nos la respetaron. El pan lo iban reponiendo sin tener que avisar. Lo que más gustó fueron el lomo de orza y los pimientos de Padrón. El pan va a 1,20 por persona y viene puesto en la carta, así que no te enteras al pagar.', en: 'My father-in-law’s birthday, seven of us. I asked for the back dining room and they kept the table. They refilled the bread without us having to wave. The confit pork and the Padrón peppers went first. Bread is €1.20 a head and it is on the menu, so it is not a surprise when you pay.' }
+      when: { es: 'hace un mes', fr: 'il y a un mois', en: 'a month ago' },
+      text: { es: 'Cumpleaños de mi suegro, siete. Pedí mesa en el salón de atrás y nos la respetaron. El pan lo iban reponiendo sin tener que avisar. Lo que más gustó fueron el lomo de orza y los pimientos de Padrón. El pan va a 1,20 por persona y viene puesto en la carta, así que no te enteras al pagar.', fr: 'Anniversaire de mon beau-père, à sept. J’avais demandé la salle du fond et ils ont tenu la table. Ils ont remis du pain sans qu’on ait à le demander. Ce qui a le plus plu : le lomo confit et les piments de Padrón. Le pain est à 1,20 € par personne et c’est indiqué sur la carte, donc pas de surprise à l’addition.', en: 'My father-in-law’s birthday, seven of us. I asked for the back dining room and they kept the table. They refilled the bread without us having to wave. The confit pork and the Padrón peppers went first. Bread is €1.20 a head and it is on the menu, so it is not a surprise when you pay.' }
     },
     {
       name: 'Pedro L.', color: '#44403c', rating: 3,
-      when: { es: 'hace 2 meses', fr: 'hace 2 meses', en: '2 months ago' },
-      text: { es: 'La comida no está mal. Lo que me echó para atrás fue la mesa: sábado a las nueve y media, justo en la puerta, y cada vez que entraba alguien nos caía el aire. El salmón venía en su punto. Las verduras, sosas. Si reserváis, pedid dentro.', fr: 'La comida no está mal. Lo que me echó para atrás fue la mesa: sábado a las nueve y media, justo en la puerta, y cada vez que entraba alguien nos caía el aire. El salmón venía en su punto. Las verduras, sosas. Si reserváis, pedid dentro.', en: 'The food is fine. What put me off was the table: Saturday at half past nine, right by the door, and every time someone came in we got a draught. The salmon was cooked properly. The vegetables needed salt. If you book, ask to sit inside.' }
+      when: { es: 'hace 2 meses', fr: 'il y a 2 mois', en: '2 months ago' },
+      text: { es: 'La comida no está mal. Lo que me echó para atrás fue la mesa: sábado a las nueve y media, justo en la puerta, y cada vez que entraba alguien nos caía el aire. El salmón venía en su punto. Las verduras, sosas. Si reserváis, pedid dentro.', fr: 'La cuisine n’est pas mauvaise. Ce qui m’a gâché le moment, c’est la table : samedi à vingt et une heures trente, juste à la porte, et à chaque entrée on prenait un courant d’air. Le saumon était à point. Les légumes, fades. Si vous réservez, demandez à l’intérieur.', en: 'The food is fine. What put me off was the table: Saturday at half past nine, right by the door, and every time someone came in we got a draught. The salmon was cooked properly. The vegetables needed salt. If you book, ask to sit inside.' }
     },
     {
       name: 'Ana Castillo', color: '#57534e', rating: 5,
-      when: { es: 'ayer', fr: 'ayer', en: 'yesterday' },
-      text: { es: 'Bajo casi todos los martes al menú porque trabajo aquí al lado, en Valdavia. Hoy lentejas y merluza, café incluido, 13,50. No es un sitio para impresionar a nadie. Es el sitio al que traes a alguien y comes bien sin mirar el móvil para ver la cuenta.', fr: 'Bajo casi todos los martes al menú porque trabajo aquí al lado, en Valdavia. Hoy lentejas y merluza, café incluido, 13,50. No es un sitio para impresionar a nadie. Es el sitio al que traes a alguien y comes bien sin mirar el móvil para ver la cuenta.', en: 'I come most Tuesdays for the set menu because I work next door, in Valdavia. Today it was lentils and hake, coffee included, €13.50. This is not a place you take someone to impress them. It is the place you take someone when you want to eat well and not check the bill on your phone.' }
+      when: { es: 'ayer', fr: 'hier', en: 'yesterday' },
+      text: { es: 'Bajo casi todos los martes al menú porque trabajo aquí al lado, en Valdavia. Hoy lentejas y merluza, café incluido, 13,50. No es un sitio para impresionar a nadie. Es el sitio al que traes a alguien y comes bien sin mirar el móvil para ver la cuenta.', fr: 'Je descends presque tous les mardis pour le menu du jour : je travaille juste à côté, à Valdavia. Aujourd’hui lentilles et merlu, café compris, 13,50 €. Ce n’est pas un endroit pour impressionner. C’est celui où l’on amène quelqu’un pour bien manger sans regarder la note sur le téléphone.', en: 'I come most Tuesdays for the set menu because I work next door, in Valdavia. Today it was lentils and hake, coffee included, €13.50. This is not a place you take someone to impress them. It is the place you take someone when you want to eat well and not check the bill on your phone.' }
     },
     {
       name: 'Iker M.', color: '#1c1917', rating: 5,
-      when: { es: 'hace 6 días', fr: 'hace 6 días', en: '6 days ago' },
-      text: { es: 'Vermut de grifo, naranja, aceituna y una tosta de gulas en la barra. Veinte minutos y nadie me ha dado conversación de más. El chico apunta en papel, que se agradece. Las gulas llevaban ajo de verdad, no de bote dulce.', fr: 'Vermut de grifo, naranja, aceituna y una tosta de gulas en la barra. Veinte minutos y nadie me ha dado conversación de más. El chico apunta en papel, que se agradece. Las gulas llevaban ajo de verdad, no de bote dulce.', en: 'Vermouth on tap, orange, an olive, and garlic baby-eel toast at the bar. Twenty minutes and nobody tried to make conversation. The guy writes the order on paper, which I like. Real garlic, not the sweet jar kind.' }
+      when: { es: 'hace 6 días', fr: 'il y a 6 jours', en: '6 days ago' },
+      text: { es: 'Vermut de grifo, naranja, aceituna y una tosta de gulas en la barra. Veinte minutos y nadie me ha dado conversación de más. El chico apunta en papel, que se agradece. Las gulas llevaban ajo de verdad, no de bote dulce.', fr: 'Vermouth au fût, orange, olive et un toast de gulas au bar. Vingt minutes, et personne ne m’a forcé la conversation. Le garçon note sur papier, ce qui fait plaisir. Les gulas avaient de l’ail vrai, pas celui du bocal sucré.', en: 'Vermouth on tap, orange, an olive, and garlic baby-eel toast at the bar. Twenty minutes and nobody tried to make conversation. The guy writes the order on paper, which I like. Real garlic, not the sweet jar kind.' }
     },
     {
       name: 'Beatriz N.', color: '#78716c', rating: 4,
-      when: { es: 'hace 3 semanas', fr: 'hace 3 semanas', en: '3 weeks ago' },
-      text: { es: 'Fuimos con nuestra hija de ocho años. La tortilla se la pusieron sin cebolla y no pusieron mala cara. Las costillas bien, con el glaseado justo, no esa salsa que empacha. El baño de hombres pedía una limpieza. Lo demás, correcto.', fr: 'Fuimos con nuestra hija de ocho años. La tortilla se la pusieron sin cebolla y no pusieron mala cara. Las costillas bien, con el glaseado justo, no esa salsa que empacha. El baño de hombres pedía una limpieza. Lo demás, correcto.', en: 'We went with our eight-year-old. They made the tortilla without onion and did not make a fuss. The ribs were good, glazed but not sticky. The men’s toilet needed a clean. Everything else was fine.' }
+      when: { es: 'hace 3 semanas', fr: 'il y a 3 semaines', en: '3 weeks ago' },
+      text: { es: 'Fuimos con nuestra hija de ocho años. La tortilla se la pusieron sin cebolla y no pusieron mala cara. Las costillas bien, con el glaseado justo, no esa salsa que empacha. El baño de hombres pedía una limpieza. Lo demás, correcto.', fr: 'Nous sommes venus avec notre fille de huit ans. Ils ont fait la tortilla sans oignon, sans faire la tête. Les travers étaient bons, avec un glaçage juste, pas cette sauce trop lourde. Les toilettes des hommes auraient mérité un coup de propre. Pour le reste, correct.', en: 'We went with our eight-year-old. They made the tortilla without onion and did not make a fuss. The ribs were good, glazed but not sticky. The men’s toilet needed a clean. Everything else was fine.' }
     },
     {
       name: 'Jorge Salas', color: '#92400e', rating: 5,
-      when: { es: 'hace 5 días', fr: 'hace 5 días', en: '5 days ago' },
-      text: { es: 'Calamares nada más abrir, sobre las ocho menos veinte. El aceite no sabía a usado y el limón venía en un gajo aparte. Para lo que hay abierto en Alcobendas a esa hora, me quedo con este.', fr: 'Calamares nada más abrir, sobre las ocho menos veinte. El aceite no sabía a usado y el limón venía en un gajo aparte. Para lo que hay abierto en Alcobendas a esa hora, me quedo con este.', en: 'Squid just after they opened, around twenty to eight. The oil did not taste used and the lemon came on the side. For what is open in Alcobendas at that hour, this is the one I come back to.' }
+      when: { es: 'hace 5 días', fr: 'il y a 5 jours', en: '5 days ago' },
+      text: { es: 'Calamares nada más abrir, sobre las ocho menos veinte. El aceite no sabía a usado y el limón venía en un gajo aparte. Para lo que hay abierto en Alcobendas a esa hora, me quedo con este.', fr: 'Des calamars juste à l’ouverture, vers vingt heures moins vingt. L’huile ne goûtait pas le recyclé et le citron arrivait en quartier à part. Pour ce qui est ouvert à Alcobendas à cette heure-là, je reviens ici.', en: 'Squid just after they opened, around twenty to eight. The oil did not taste used and the lemon came on the side. For what is open in Alcobendas at that hour, this is the one I come back to.' }
     },
     {
       name: 'Rosa D.', color: '#a16207', rating: 5,
-      when: { es: 'hace 3 días', fr: 'hace 3 días', en: '3 days ago' },
-      text: { es: 'Caña doble y bravas. Igual que la última vez. Para mí con eso basta.', fr: 'Caña doble y bravas. Igual que la última vez. Para mí con eso basta.', en: 'A double beer and bravas. Same as last time. That is enough for me.' }
+      when: { es: 'hace 3 días', fr: 'il y a 3 jours', en: '3 days ago' },
+      text: { es: 'Caña doble y bravas. Igual que la última vez. Para mí con eso basta.', fr: 'Double pression et bravas. Pareil que la dernière fois. Pour moi, ça suffit.', en: 'A double beer and bravas. Same as last time. That is enough for me.' }
     }
   ];
 
@@ -1350,7 +1370,11 @@
     dialog.innerHTML =
       '<div class="rev-bar"><button type="button" class="back" data-close="review" aria-label="' + esc(ui('back')) + '">←</button><h2 id="rev-title">' + esc(ui('reviewsTitle')) + '</h2><span style="width:40px"></span></div>' +
       '<div class="rev-sum"><strong>' + esc(score) + '</strong>' + starRow(5) +
-      '<p>' + esc(ui('excellent')) + ' · ' + D.reviews.count + ' ' + esc(ui('reviews')) + '</p></div>' +
+      '<p>' + esc(ui('excellent')) + ' · ' + D.reviews.count + ' ' + esc(ui('reviews')) + '</p>' +
+      (isDemoSite() && !window.VISIWEB_RESTAURANT_SLUG
+        ? '<p class="rev-sample">' + esc(ui('reviewsSample')) + '</p>'
+        : '') +
+      '</div>' +
       '<div class="rev-feed">' + (window.VISIWEB_RESTAURANT_SLUG ? [] : SAMPLE_REVIEWS).map((item) => (
         '<article class="rev-item"><div class="rev-who"><span class="avatar" style="background:' + item.color + '">' + esc(item.name.trim().charAt(0)) + '</span><div><strong>' + esc(item.name) + '</strong><span class="rev-meta">' + starRow(item.rating) + '<time>' + esc(item.when[lang] || item.when.es) + '</time></span></div></div><p>' + esc(item.text[lang] || item.text.es) + '</p></article>'
       )).join('') + '</div>';

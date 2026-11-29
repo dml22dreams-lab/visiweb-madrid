@@ -43,7 +43,7 @@
 
   <link rel="preload" href="./assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css?v=sticky16">
+  <link rel="stylesheet" href="./style.css?v=i18n2">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"></noscript>
   <style>
@@ -2404,7 +2404,7 @@
         </a>
 
         <div class="flex shrink-0 items-center gap-4">
-          <a id="header-call" href="#" class="header-call" aria-label="Llamar al restaurante">
+          <a id="header-call" href="#" class="header-call" data-i18n-aria-label="callLong" aria-label="Llamar al restaurante">
             <span class="call-icon">
               <svg class="call-phone h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.6 10.8a12.8 12.8 0 0 0 5.6 5.6l2-2a1 1 0 0 1 1-.2 9.6 9.6 0 0 0 3.5.6 1 1 0 0 1 1 1V19a1 1 0 0 1-1 1A17 17 0 0 1 4 6a1 1 0 0 1 1-1h3.2a1 1 0 0 1 1 1 9.6 9.6 0 0 0 .6 3.5 1 1 0 0 1-.2 1l-2 2z"/></svg>
               <span class="call-waves" aria-hidden="true"><span></span><span></span><span></span></span>
@@ -2541,9 +2541,9 @@
         </div>
       </div>
       <div id="allergen-filter-root" class="allergen-filter-root" hidden>
-        <button type="button" id="allergen-filter-backdrop" class="allergen-filter-backdrop" aria-label="Cerrar"></button>
+        <button type="button" id="allergen-filter-backdrop" class="allergen-filter-backdrop" data-i18n-aria-label="close" aria-label="Cerrar"></button>
         <div id="allergen-filter-panel" class="allergen-filter-panel" role="dialog" aria-modal="true" aria-labelledby="allergen-filter-title">
-          <button type="button" id="allergen-filter-close" class="allergen-filter-close" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <button type="button" id="allergen-filter-close" class="allergen-filter-close" data-i18n-aria-label="close" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
           <p id="allergen-filter-title" class="allergen-filter-title" data-i18n="allergenFilterTitle">Filtro de alérgenos</p>
           <div id="allergen-filters" class="allergen-filter-list"></div>
           <button type="button" id="clear-allergen-filters" class="text-xs font-medium text-slate-600 underline underline-offset-4 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100" hidden data-i18n="allergenFilterClear">Quitar filtros</button>
@@ -2603,7 +2603,7 @@
           <article class="mx-auto mt-8 max-w-xl select-none rounded-2xl border border-stone-200 bg-white p-4 font-sans antialiased shadow-sm dark:border-stone-800 dark:bg-[#202124] sm:p-5" style="padding-top:0.5rem">
 
             <!-- 1. PESTAÑAS OFICIALES GOOGLE (CON SEPARACIÓN REAL) -->
-            <div class="no-scrollbar -mx-4 mb-4 flex items-center gap-5 overflow-x-auto whitespace-nowrap border-b border-stone-200/60 px-4 pb-2 text-xs font-medium dark:border-stone-700 sm:-mx-5 sm:px-5 sm:text-sm" role="tablist" aria-label="Ficha de Google">
+            <div class="no-scrollbar -mx-4 mb-4 flex items-center gap-5 overflow-x-auto whitespace-nowrap border-b border-stone-200/60 px-4 pb-2 text-xs font-medium dark:border-stone-700 sm:-mx-5 sm:px-5 sm:text-sm" role="tablist" data-i18n-aria-label="gbpTitle" aria-label="Ficha de Google">
               <button type="button" role="tab" id="gbp-tab-overview" data-gbp-tab="overview" aria-selected="true" aria-controls="gbp-panel-overview" class="relative shrink-0 whitespace-nowrap font-semibold text-[#1a73e8] after:absolute after:-bottom-2 after:left-0 after:h-[3px] after:w-full after:rounded-full after:bg-[#1a73e8] after:content-[''] dark:text-[#8ab4f8] dark:after:bg-[#8ab4f8]" data-i18n="gbpTabOverview">Resumen</button>
               <button type="button" role="tab" id="gbp-tab-menu" data-gbp-tab="menu" aria-selected="false" aria-controls="gbp-panel-menu" class="shrink-0 whitespace-nowrap text-stone-500 hover:text-stone-700 dark:text-stone-400" data-i18n="gbpTabMenu">Carta</button>
               <button type="button" role="tab" id="gbp-tab-reviews" data-gbp-tab="reviews" aria-selected="false" aria-controls="gbp-panel-reviews" class="shrink-0 whitespace-nowrap text-stone-500 hover:text-stone-700 dark:text-stone-400" data-i18n="gbpTabReviews">Opiniones</button>
@@ -2818,7 +2818,7 @@
                   <div class="time-hour-item" data-val="23" role="option">23</div>
                   <div class="time-hour-item" data-val="00" role="option">00</div>
                 </div>
-                <div id="wheel-minutes" class="book-wheel-col no-scrollbar" role="listbox" aria-label="Minutos">
+                <div id="wheel-minutes" class="book-wheel-col no-scrollbar" role="listbox" data-i18n-aria-label="bookMinutes" aria-label="Minutos">
                   <div class="time-minute-item" data-val="00" role="option">00</div>
                   <div class="time-minute-item" data-val="15" role="option">15</div>
                   <div class="time-minute-item" data-val="30" role="option">30</div>
@@ -3111,12 +3111,12 @@
   <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
   <script src="/design.js?v=6"></script>
   <script src="/restaurant-loader.js?v=7"></script>
-  <script src="./data.js?v=sticky16"></script>
+  <script src="./data.js?v=i18n2"></script>
   <script>
     if (window.VisiwebRestaurant && window.VisiwebRestaurant.dynamic === 'web') {
       window.VisiwebRestaurant.start('web');
     } else {
-      document.write('<script src="./app.js?v=sticky16"><\/script>');
+      document.write('<script src="./app.js?v=i18n2"><\/script>');
     }
   </script>
   <script>

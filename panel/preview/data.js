@@ -168,7 +168,7 @@ window.VISIWEB_DEMO = (function () {
     gluten: {
       short: 'GLU',
       kind: 'intolerance',
-      name: { es: 'Gluten', fr: 'Gluten', en: 'Gluten' },
+      name: { es: 'Cereales que contienen gluten', fr: 'Céréales contenant du gluten', en: 'Cereals containing gluten' },
       icon: '<path d="M12 21v-8"/><path d="M12 13c-2.2 0-3.6-1.5-3.6-3.8 2.2 0 3.6 1.5 3.6 3.8Zm0 0c2.2 0 3.6-1.5 3.6-3.8-2.2 0-3.6 1.5-3.6 3.8Z"/><path d="M12 8.6c-2.2 0-3.6-1.5-3.6-3.8 2.2 0 3.6 1.5 3.6 3.8Zm0 0c2.2 0 3.6-1.5 3.6-3.8-2.2 0-3.6 1.5-3.6 3.8Z"/>'
     },
     crustaceos: {
@@ -198,12 +198,12 @@ window.VISIWEB_DEMO = (function () {
     },
     lacteos: {
       short: 'LAC',
-      name: { es: 'Leche y derivados', fr: 'Lait et dérivés', en: 'Milk and dairy' },
+      name: { es: 'Leche y productos lácteos (incluida la lactosa)', fr: 'Lait et produits laitiers (y compris le lactose)', en: 'Milk and dairy products (including lactose)' },
       icon: '<path d="M9 3h6l-.8 3.2L17 10v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9l2.8-3.8Z"/><path d="M7 13h10"/>'
     },
     frutos_cascara: {
       short: 'FRU',
-      name: { es: 'Frutos de cáscara', fr: 'Fruits à coque', en: 'Tree nuts' },
+      name: { es: 'Frutos de cáscara', fr: 'Fruits à coque', en: 'Nuts' },
       icon: '<path d="M12 3c4.4 0 8 3.4 8 7.8 0 5-3.8 10.2-8 10.2S4 15.8 4 10.8C4 6.4 7.6 3 12 3Z"/><path d="M12 6v12M9 9.5l6 5M15 9.5l-6 5"/>'
     },
     apio: {
@@ -362,6 +362,7 @@ window.VISIWEB_DEMO = (function () {
           desc: { es: 'Sopa castellana con huevo, lentejas estofadas, ensalada de la casa o macarrones a la boloñesa.', fr: 'Soupe castillane à l’œuf, lentilles mijotées, salade maison ou macaronis bolognaise.', en: 'Castilian garlic soup with egg, stewed lentils, house salad or macaroni bolognese.' },
           price: 'Incluido',
           priceEn: 'Included',
+          priceFr: 'Inclus',
           allergens: ['gluten', 'huevos', 'apio', 'lacteos'],
           tags: [],
           image: photo('menu-primeros.webp')
@@ -372,6 +373,7 @@ window.VISIWEB_DEMO = (function () {
           desc: { es: 'Merluza a la plancha, pollo asado al limón, estofado de ternera o tortilla de patatas.', fr: 'Merlu à la plancha, poulet rôti au citron, ragoût de bœuf ou tortilla de pommes de terre.', en: 'Griddled hake, roast lemon chicken, beef stew or Spanish potato omelette.' },
           price: 'Incluido',
           priceEn: 'Included',
+          priceFr: 'Inclus',
           allergens: ['pescado', 'huevos', 'gluten', 'apio'],
           tags: [],
           image: photo('menu-segundos.webp')
@@ -382,6 +384,7 @@ window.VISIWEB_DEMO = (function () {
           desc: { es: 'Flan de huevo, arroz con leche, natillas o fruta de temporada.', fr: 'Flan aux œufs, riz au lait, crème catalane ou fruit de saison.', en: 'Crème caramel, rice pudding, custard or seasonal fruit.' },
           price: 'Incluido',
           priceEn: 'Included',
+          priceFr: 'Inclus',
           allergens: ['lacteos', 'huevos'],
           tags: ['vegetariano'],
           isVegetarian: true,
@@ -773,6 +776,7 @@ window.VISIWEB_DEMO = (function () {
       bookGuestsPlaceholder: 'Elegir comensales',
       bookPhonePlaceholder: 'Número de teléfono',
       bookPick: 'Seleccionar',
+      bookMinutes: 'Minutos',
       allergenChip: 'Alérgenos',
       allergenFilterTitle: 'Filtro de alérgenos',
       mapSearchHint: 'En la web del local, este mapa abre la ruta.',
@@ -998,10 +1002,11 @@ window.VISIWEB_DEMO = (function () {
       bookGuestsPlaceholder: 'Choose guests',
       bookPhonePlaceholder: 'Phone number',
       bookPick: 'Select',
+      bookMinutes: 'Minutes',
       allergenChip: 'Allergens',
       allergenFilterTitle: 'Allergen filter',
       mapSearchHint: 'On the real site, this map opens the route.',
-      backHome: 'Back to top',
+      backHome: 'Back to home',
       bookGuestsPick: 'Select',
       bookGuestOne: '1 guest',
       bookGuestMany: '{n} guests',
@@ -1080,7 +1085,7 @@ window.VISIWEB_DEMO = (function () {
       allergensAndIntolerances: 'Allergens and intolerances',
       intolerance: 'Intolerance',
       noAllergens: 'No allergens that must be declared',
-      allergenKey: 'Allergen key',
+      allergenKey: 'Allergen legend',
       allergenTableLink: 'View the full table',
       allergenTableTitle: 'Allergen table by dish',
       allergenInfoHint: 'Tap a code (GLU, LAC...) to see its name',
@@ -1223,10 +1228,11 @@ window.VISIWEB_DEMO = (function () {
       bookGuestsPlaceholder: 'Choisir les convives',
       bookPhonePlaceholder: 'Numéro de téléphone',
       bookPick: 'Sélectionner',
+      bookMinutes: 'Minutes',
       allergenChip: 'Allergènes',
       allergenFilterTitle: 'Filtre d’allergènes',
       mapSearchHint: 'Sur le site du restaurant, cette carte ouvre l’itinéraire.',
-      backHome: 'Retour en haut',
+      backHome: 'Retour à l’accueil',
       bookGuestsPick: 'Sélectionner',
       bookGuestOne: '1 personne',
       bookGuestMany: '{n} personnes',

@@ -285,7 +285,12 @@
   function initialLang() {
     const allowed = planLangCodes(PLAN);
     const fromUrl = new URLSearchParams(window.location.search).get('lang');
-    if (fromUrl && D.i18n[fromUrl] && allowed.indexOf(fromUrl) >= 0) return fromUrl;
+    if (fromUrl && D.i18n[fromUrl] && allowed.indexOf(fromUrl) >= 0) {
+      writeStore(STORE_LANG, fromUrl);
+      return fromUrl;
+    }
+    const fromStore = readStore(STORE_LANG);
+    if (fromStore && D.i18n[fromStore] && allowed.indexOf(fromStore) >= 0) return fromStore;
     return 'es';
   }
 
@@ -300,6 +305,12 @@
     return out;
   };
   const L = (obj) => (obj && (obj[lang] || obj.es)) || '';
+  function itemPrice(item) {
+    if (!item) return '';
+    if (lang === 'en') return item.priceEn || item.price || '';
+    if (lang === 'fr') return item.priceFr || item.price || '';
+    return item.price || '';
+  }
 
   /* -------------------------------- Horarios ------------------------------- */
   const toMin = (hhmm) => {
@@ -480,7 +491,7 @@
     const menuDay = (D.menu.find((c) => c.id === 'menu-del-dia') || { items: [] })
       .items.filter((i) => i.id === 'menu-completo')[0];
     if (menuDay) {
-      const price = lang === 'en' ? menuDay.priceEn : menuDay.price;
+      const price = itemPrice(menuDay);
       const badge = $('#info-menu-badge');
       if (badge) badge.textContent = price;
     }
@@ -590,7 +601,7 @@
     const heading = el('div', 'flex items-baseline justify-between gap-3');
     const title = el('h3', 'text-sm font-bold leading-tight text-stone-900 dark:text-stone-100 sm:text-base');
     title.textContent = L(item.name);
-    heading.append(title, priceNode(lang === 'en' ? item.priceEn : item.price));
+    heading.append(title, priceNode(itemPrice(item)));
     const desc = el('p', 'mt-0.5 text-xs leading-snug text-stone-500 dark:text-stone-400 sm:text-sm');
     desc.textContent = L(item.desc);
     text.append(heading, desc);
@@ -1068,7 +1079,7 @@
       const name = el('p', 'text-[15px] font-semibold leading-snug text-slate-900 group-hover:text-slate-700 dark:text-slate-100');
       name.style.whiteSpace = 'pre-line';
       name.textContent = L(item.name).replace(' con jamón', '\ncon jamón');
-      const price = priceNode(lang === 'en' ? item.priceEn : item.price);
+      const price = priceNode(itemPrice(item));
       const lowPrice = id === 'croquetas' || id === 'bravas';
       price.classList.add(lowPrice ? 'mt-3' : 'mt-1', 'block');
       if (lowPrice) price.classList.add('is-low');
@@ -1823,7 +1834,7 @@
       desc.textContent = L(item.desc);
       body.append(name, desc);
       const price = el('span', 'shrink-0 text-xs font-medium text-stone-700 dark:text-stone-300');
-      price.textContent = lang === 'en' ? item.priceEn : item.price;
+      price.textContent = itemPrice(item);
       li.append(body, price);
       list.appendChild(li);
     });
@@ -2467,8 +2478,15 @@
     starRow.setAttribute('role', 'img');
     starRow.setAttribute('aria-label', t('ratingOf', { rating: D.reviews.score }));
     const summary = el('span', 'text-sm font-normal text-stone-500');
-    summary.textContent = '· ' + D.reviews.count + (lang === 'en' ? ' reviews' : ' opiniones');
+    summary.textContent = isDemoSite()
+      ? t('reviewsScore', { count: D.reviews.count })
+      : ('· ' + D.reviews.count + ' ' + t('gbpReviews'));
     scoreEl.append(scoreText, starRow, summary);
+    if (isDemoSite()) {
+      const demo = el('span', 'mt-1 w-full text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-400');
+      demo.textContent = t('reviewsDemo');
+      scoreEl.appendChild(demo);
+    }
 
     const list = $('#reviews-list');
     list.textContent = '';
