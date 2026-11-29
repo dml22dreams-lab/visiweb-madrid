@@ -166,8 +166,12 @@
       overscroll-behavior-x: contain;
     }
     #servicios-slider > article {
-      max-width: min(320px, 100%);
       box-sizing: border-box;
+    }
+    @media (max-width: 767px) {
+      #servicios-slider > article {
+        max-width: min(320px, 100%);
+      }
     }
     #planes > article,
     #maint-planes > article {
