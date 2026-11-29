@@ -3974,6 +3974,8 @@
     let pastDishes = false;
     let pastCats = false;
     let frame = 0;
+    const HIDE_PAD = 1;
+    const SHOW_PAD = 52;
 
     function apply() {
       const hideCats = pastCats || (pastDishes && PLAN === 'basico');
@@ -3998,11 +4000,26 @@
         return;
       }
       const edge = bar.getBoundingClientRect().bottom || (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--site-nav-h')) || 0) + 48;
-      pastDishes = dishesEnd.getBoundingClientRect().top <= edge + 1;
+      const dishesTop = dishesEnd.getBoundingClientRect().top;
+      if (pastDishes) {
+        if (dishesTop > edge + SHOW_PAD) pastDishes = false;
+      } else if (dishesTop <= edge + HIDE_PAD) {
+        pastDishes = true;
+      }
       if (isLaidOut(reviews)) {
-        pastCats = reviews.getBoundingClientRect().top <= edge + 8;
+        const reviewsTop = reviews.getBoundingClientRect().top;
+        if (pastCats) {
+          if (reviewsTop > edge + SHOW_PAD) pastCats = false;
+        } else if (reviewsTop <= edge + 8) {
+          pastCats = true;
+        }
       } else if (isLaidOut(leyenda)) {
-        pastCats = leyenda.getBoundingClientRect().bottom <= edge + 8;
+        const leyendaBottom = leyenda.getBoundingClientRect().bottom;
+        if (pastCats) {
+          if (leyendaBottom > edge + SHOW_PAD) pastCats = false;
+        } else if (leyendaBottom <= edge + 8) {
+          pastCats = true;
+        }
       } else {
         pastCats = pastDishes;
       }
