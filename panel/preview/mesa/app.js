@@ -1467,13 +1467,14 @@
     if (window.VisiwebDesign && window.VisiwebDesign.markElements) window.VisiwebDesign.markElements();
   }
 
-  function setLang(next) {
+  function setLang(next, opts) {
     const code = String(next || '').toLowerCase();
     const allowed = allowedLangs();
+    const fromParent = !!(opts && (opts.fromParent || opts.silent));
     if (!code || code === lang || allowed.indexOf(code) < 0) return;
     lang = code;
     writeLang(code);
-    notifyParentLang(code);
+    if (!fromParent) notifyParentLang(code);
     const q = $('q').value;
     const searchOpen = !$('search-root').hidden;
     paint();
@@ -1536,11 +1537,12 @@
   }
 
   function actualizarBotonIdioma() {
-    if (langAnimating) return;
     const btnText = $('lang-text');
-    if (!btnText) return;
-    btnText.textContent = lang.toUpperCase();
-    btnText.classList.remove('slide-out-up', 'slide-in-bottom');
+    if (btnText && !langAnimating) {
+      // Solo el código de idioma; el chevrón (#lang-caret) es hermano y no se toca
+      btnText.textContent = lang.toUpperCase();
+      btnText.classList.remove('slide-out-up', 'slide-in-bottom');
+    }
     syncLangSwitchMode();
   }
 
@@ -1575,6 +1577,7 @@
           void textEl.offsetWidth;
           textEl.classList.remove('slide-in-bottom');
           langAnimating = false;
+          syncLangSwitchMode();
         }, 200);
       }, 700);
     }, 200);
@@ -1942,7 +1945,7 @@
     var data = event.data;
     if (!data || typeof data !== 'object' || data.type !== 'visiweb:set-lang') return;
     var code = String(data.lang || '').toLowerCase();
-    if (code) setLang(code);
+    if (code) setLang(code, { fromParent: true });
   });
 
   if (document.documentElement.classList.contains('vw-editor') && window.parent !== window) {

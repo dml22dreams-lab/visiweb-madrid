@@ -3777,9 +3777,9 @@
   }
 
   function actualizarBotonIdioma() {
-    if (isLangAnimating) return;
     const btnText = document.getElementById('lang-text');
-    if (btnText) {
+    if (btnText && !isLangAnimating) {
+      // Solo el código de idioma; el chevrón (#lang-caret) es hermano y no se toca
       btnText.textContent = lang.toUpperCase();
       btnText.classList.remove('slide-out-up', 'slide-in-bottom');
     }
@@ -3828,6 +3828,7 @@
           void textEl.offsetWidth;
           textEl.classList.remove('slide-in-bottom');
           isLangAnimating = false;
+          syncLangSwitchMode();
         }, 200);
       }, 700);
     }, 200);
@@ -3885,14 +3886,15 @@
     }
   }
 
-  function setLang(next) {
+  function setLang(next, opts) {
     const code = String(next || '').toLowerCase();
     const allowed = planLangCodes(PLAN);
+    const fromParent = !!(opts && (opts.fromParent || opts.silent));
     if (!D.i18n[code] || code === lang || allowed.indexOf(code) < 0) return;
     const y = window.scrollY;
     lang = code;
     writeStore(STORE_LANG, code);
-    notifyParentLang(code);
+    if (!fromParent) notifyParentLang(code);
     renderAll();
     applyHash({ quiet: true });
     window.scrollTo(0, y);
@@ -4388,7 +4390,7 @@
     var data = event.data;
     if (data && typeof data === 'object' && data.type === 'visiweb:set-lang') {
       var code = String(data.lang || '').toLowerCase();
-      if (code) setLang(code);
+      if (code) setLang(code, { fromParent: true });
       return;
     }
     if (window.parent === window) return;
