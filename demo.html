@@ -122,15 +122,22 @@
       line-height: 1;
       cursor: pointer;
       border-radius: 999px;
+      -webkit-tap-highlight-color: transparent;
+      outline: none;
       transition: background-color .15s ease, color .15s ease;
     }
-    .demo-plan-switch button:hover {
-      background: #f5f5f4;
-      color: #1c1917;
+    .demo-plan-switch button:focus,
+    .demo-plan-switch button:focus-visible,
+    .demo-plan-switch button:active {
+      outline: none;
+      background: transparent;
+      box-shadow: none;
     }
-    .demo-plan-switch button:focus-visible {
-      outline: 2px solid #a8a29e;
-      outline-offset: 1px;
+    @media (hover: hover) {
+      .demo-plan-switch button:hover {
+        background: #f5f5f4;
+        color: #1c1917;
+      }
     }
     .demo-plan-switch button.is-hidden {
       visibility: hidden;
@@ -460,8 +467,14 @@
         if (activePlan !== 'digitalizacion-total') return;
         setMode('mesa', true);
       });
-      btnPrev.addEventListener('click', function () { shiftPlan(-1); });
-      btnNext.addEventListener('click', function () { shiftPlan(1); });
+      btnPrev.addEventListener('click', function () {
+        shiftPlan(-1);
+        btnPrev.blur();
+      });
+      btnNext.addEventListener('click', function () {
+        shiftPlan(1);
+        btnNext.blur();
+      });
     })();
   </script>
 </body>
