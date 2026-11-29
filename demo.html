@@ -42,6 +42,46 @@
       min-height: 1.85rem;
       position: relative;
     }
+    @media (max-width: 639px) {
+      #demo-sales-banner > div {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        justify-content: initial;
+        align-items: center;
+      }
+      #demo-sales-banner .demo-banner-copy {
+        grid-column: 1;
+        grid-row: 1;
+        justify-self: start;
+        min-width: 0;
+        max-width: 100%;
+      }
+      .demo-view-switch {
+        grid-column: 1;
+        grid-row: 1;
+        justify-self: start;
+      }
+      #demo-sales-banner:has(.demo-view-switch.is-visible) .demo-banner-copy {
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .demo-plan-switch {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: center;
+        max-width: min(100%, 11.5rem);
+      }
+      #sales-whatsapp {
+        grid-column: 3;
+        grid-row: 1;
+        justify-self: end;
+      }
+      #plan-menu {
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+      }
+    }
     #demo-sales-banner .demo-banner-copy {
       min-width: 0;
       margin: 0;
@@ -367,7 +407,7 @@
       } catch (e) { /* ignore */ }
     })();
   </script>
-  <script src="./demo-guides.js?v=langsync1"></script>
+  <script src="./demo-guides.js?v=langsync2"></script>
 </head>
 <body>
   <div id="demo-sales-banner">
@@ -500,6 +540,9 @@
       }
 
       var lang = normalizeLangCode(params.get('lang')) || readStoredLang() || 'es';
+      var currentDemoLang = lang;
+      var langSyncLockUntil = 0;
+      var LANG_SYNC_DEBOUNCE_MS = 160;
       persistLang(lang);
       var activePlan = normalizePlan(window.FORCE_PLAN || params.get('plan'));
       var mesaMode = window.FORCE_QR_MESA === true || params.get('qr') === '1' || params.get('modo') === 'qr';
@@ -562,11 +605,29 @@
         }
       }
 
+      function postLangToOtherFrames(code, sourceWin) {
+        code = normalizeLangCode(code);
+        if (!code) return;
+        Object.keys(stages).forEach(function (key) {
+          var entry = stages[key];
+          if (!entry || !entry.frame || !entry.frame.contentWindow) return;
+          if (sourceWin && entry.frame.contentWindow === sourceWin) return;
+          if (!entry.loaded && !entry.loading) return;
+          try {
+            entry.frame.contentWindow.postMessage({ type: 'visiweb:set-lang', lang: code }, location.origin);
+          } catch (e) { /* ignore */ }
+        });
+      }
+
       function syncLangIntoStage(entry) {
         if (!entry || !entry.frame) return;
         if (entry.loaded) {
-          if (readStageLang(entry) === lang) return;
-          if (guides && typeof guides.applyLang === 'function' && guides.applyLang(entry.frame, lang)) {
+          if (readStageLang(entry) === currentDemoLang) return;
+          try {
+            entry.frame.contentWindow.postMessage({ type: 'visiweb:set-lang', lang: currentDemoLang }, location.origin);
+            return;
+          } catch (e) { /* fall through */ }
+          if (guides && typeof guides.applyLang === 'function' && guides.applyLang(entry.frame, currentDemoLang)) {
             return;
           }
         }
@@ -585,7 +646,7 @@
         }
 
         if (entry.loaded && absCur && absNext && absCur.split('#')[0] === absNext.split('#')[0]) {
-          if (readStageLang(entry) === lang) return;
+          if (readStageLang(entry) === currentDemoLang) return;
         }
 
         entry.loaded = false;
@@ -594,11 +655,14 @@
         entry.frame.src = nextSrc;
       }
 
-      function propagateLangToOtherStages() {
+      function propagateLangToOtherStages(sourceWin) {
+        postLangToOtherFrames(currentDemoLang, sourceWin || null);
         Object.keys(stages).forEach(function (key) {
           if (key === activeKey) return;
           var entry = stages[key];
           if (!entry || (!entry.loaded && !entry.loading)) return;
+          if (sourceWin && entry.frame && entry.frame.contentWindow === sourceWin) return;
+          if (entry.loaded) return;
           syncLangIntoStage(entry);
         });
       }
@@ -606,24 +670,34 @@
       function ensureActiveStageLang() {
         var entry = stages[activeKey];
         if (!entry || !entry.loaded) return;
-        if (readStageLang(entry) === lang) return;
+        if (readStageLang(entry) === currentDemoLang) return;
         syncLangIntoStage(entry);
       }
 
-      function syncShellFromFrame(nextLang) {
+      function syncShellFromFrame(nextLang, sourceWin) {
         var code = normalizeLangCode(nextLang);
         if (!code) return;
-        if (code === lang) {
+        if (code === currentDemoLang) {
           persistLang(code);
-          applyI18n();
           return;
         }
+        var now = Date.now();
+        if (now < langSyncLockUntil) return;
+        langSyncLockUntil = now + LANG_SYNC_DEBOUNCE_MS;
         syncingFromFrame = true;
+        currentDemoLang = code;
         lang = code;
         persistLang(code);
         applyI18n();
         syncPageUrl();
-        propagateLangToOtherStages();
+        if (guides && typeof guides.configure === 'function') {
+          guides.configure({ lang: code, remount: false });
+        }
+        if (!sourceWin) {
+          var active = stages[activeKey];
+          if (active && active.frame) sourceWin = active.frame.contentWindow;
+        }
+        postLangToOtherFrames(code, sourceWin || null);
         syncingFromFrame = false;
       }
 
@@ -948,9 +1022,12 @@
         if (event.origin !== location.origin) return;
         var data = event.data;
         if (!data || typeof data !== 'object') return;
-        if (data.type !== 'visiweb-lang') return;
+        if (data.type !== 'visiweb:lang-change' && data.type !== 'visiweb-lang') return;
         if (syncingFromFrame) return;
-        syncShellFromFrame(data.lang);
+        var code = normalizeLangCode(data.lang);
+        if (!code || code === currentDemoLang) return;
+        if (Date.now() < langSyncLockUntil) return;
+        syncShellFromFrame(code, event.source);
       });
     })();
   </script>

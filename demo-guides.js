@@ -194,10 +194,13 @@
       return true;
     }
     installLangBridge(win, doc);
+    writeFrameLangStore(win, code);
+    persistSharedLang(code);
     try {
-      win.postMessage({ type: 'visiweb-set-lang', lang: code }, location.origin);
+      win.postMessage({ type: 'visiweb:set-lang', lang: code }, location.origin);
     } catch (e) { /* ignore */ }
-    return forceLangInDoc(doc, win, code);
+    /* No force-click del menú de idioma: congela móvil. El preview aplica visiweb:set-lang. */
+    return readFrameLang(doc) === code;
   }
 
   function installLangBridge(win, doc) {
@@ -207,10 +210,15 @@
     win.addEventListener('message', function (event) {
       if (event.origin !== location.origin) return;
       var data = event.data;
-      if (!data || typeof data !== 'object' || data.type !== 'visiweb-set-lang') return;
+      if (!data || typeof data !== 'object' || data.type !== 'visiweb:set-lang') return;
       var code = normalizeLang(data.lang);
       if (!code || state.applyingLang) return;
-      forceLangInDoc(doc, win, code);
+      if (readFrameLang(doc) === code) {
+        persistSharedLang(code);
+        return;
+      }
+      writeFrameLangStore(win, code);
+      persistSharedLang(code);
     });
 
     if (doc.documentElement.getAttribute('data-demo-lang-bridge') !== '1') {
