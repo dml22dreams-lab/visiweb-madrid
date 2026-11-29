@@ -282,9 +282,17 @@
   }
 
   /* --------------------------------- Idioma -------------------------------- */
+  function notifyParentLang(code) {
+    if (window.parent === window) return;
+    try {
+      window.parent.postMessage({ type: 'visiweb:lang-change', lang: code }, '*');
+    } catch (e) { /* ignore */ }
+  }
+
   function initialLang() {
     const allowed = planLangCodes(PLAN);
-    const fromUrl = new URLSearchParams(window.location.search).get('lang');
+    const fromUrlRaw = new URLSearchParams(window.location.search).get('lang');
+    const fromUrl = fromUrlRaw ? String(fromUrlRaw).toLowerCase() : null;
     if (fromUrl && D.i18n[fromUrl] && allowed.indexOf(fromUrl) >= 0) {
       writeStore(STORE_LANG, fromUrl);
       return fromUrl;
@@ -3878,11 +3886,13 @@
   }
 
   function setLang(next) {
+    const code = String(next || '').toLowerCase();
     const allowed = planLangCodes(PLAN);
-    if (!D.i18n[next] || next === lang || allowed.indexOf(next) < 0) return;
+    if (!D.i18n[code] || code === lang || allowed.indexOf(code) < 0) return;
     const y = window.scrollY;
-    lang = next;
-    writeStore(STORE_LANG, next);
+    lang = code;
+    writeStore(STORE_LANG, code);
+    notifyParentLang(code);
     renderAll();
     applyHash({ quiet: true });
     window.scrollTo(0, y);
@@ -4374,14 +4384,19 @@
     return null;
   }
 
-  if (window.parent !== window) {
-    window.addEventListener('message', function (event) {
-      if (event.origin !== location.origin) return;
-      var payload = readRestaurantPayload(event.data);
-      if (!payload) return;
-      applyRestaurantData(payload);
-    });
-  }
+  window.addEventListener('message', function (event) {
+    var data = event.data;
+    if (data && typeof data === 'object' && data.type === 'visiweb:set-lang') {
+      var code = String(data.lang || '').toLowerCase();
+      if (code) setLang(code);
+      return;
+    }
+    if (window.parent === window) return;
+    if (event.origin !== location.origin) return;
+    var payload = readRestaurantPayload(data);
+    if (!payload) return;
+    applyRestaurantData(payload);
+  });
 
   window.visiwebApplyRestaurantData = applyRestaurantData;
 

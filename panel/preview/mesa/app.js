@@ -220,10 +220,18 @@
     try { return window.localStorage.getItem(STORE_LANG); } catch (e) { return null; }
   }
 
+  function notifyParentLang(code) {
+    if (window.parent === window) return;
+    try {
+      window.parent.postMessage({ type: 'visiweb:lang-change', lang: code }, '*');
+    } catch (e) { /* ignore */ }
+  }
+
   function initialLang() {
     if (PLAN === 'basico') return 'es';
     const allowed = allowedLangs();
-    const fromUrl = new URLSearchParams(window.location.search).get('lang');
+    const fromUrlRaw = new URLSearchParams(window.location.search).get('lang');
+    const fromUrl = fromUrlRaw ? String(fromUrlRaw).toLowerCase() : null;
     if (fromUrl && allowed.indexOf(fromUrl) >= 0) {
       writeLang(fromUrl);
       return fromUrl;
@@ -1460,10 +1468,12 @@
   }
 
   function setLang(next) {
+    const code = String(next || '').toLowerCase();
     const allowed = allowedLangs();
-    if (!next || next === lang || allowed.indexOf(next) < 0) return;
-    lang = next;
-    writeLang(next);
+    if (!code || code === lang || allowed.indexOf(code) < 0) return;
+    lang = code;
+    writeLang(code);
+    notifyParentLang(code);
     const q = $('q').value;
     const searchOpen = !$('search-root').hidden;
     paint();
@@ -1927,6 +1937,14 @@
   paint();
   onSpy();
   window.visiwebRepaintMesa = paint;
+
+  window.addEventListener('message', function (event) {
+    var data = event.data;
+    if (!data || typeof data !== 'object' || data.type !== 'visiweb:set-lang') return;
+    var code = String(data.lang || '').toLowerCase();
+    if (code) setLang(code);
+  });
+
   if (document.documentElement.classList.contains('vw-editor') && window.parent !== window) {
     if (window.VisiwebDesign) window.VisiwebDesign.markTargets();
     window.parent.postMessage({ type: 'visiweb-ready', page: 'mesa' }, location.origin);
