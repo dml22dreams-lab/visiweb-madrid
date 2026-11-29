@@ -2,7 +2,7 @@
 <html lang="es" class="scroll-pt-20 overflow-x-clip">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
   <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
   <title>VisiWeb Madrid | Digitalización y Webs para Bares y Restaurantes</title>
   <meta name="description" content="VisiWeb Madrid: cartas digitales, códigos QR y el enlace de la carta en la ficha de Google para bares y restaurantes en Alcobendas y Madrid.">
@@ -149,6 +149,48 @@
     }
     [data-wizard-step].is-active { animation: wizard-in .28s ease; }
     [data-wizard-step].is-back { animation: wizard-back .28s ease; }
+    #interest-modal {
+      z-index: 100;
+      overscroll-behavior: contain;
+      padding-top: max(1rem, env(safe-area-inset-top, 0px));
+      padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+      overflow: hidden;
+    }
+    #interest-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: auto;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    #interest-form {
+      position: relative;
+      z-index: 2;
+      pointer-events: auto;
+      max-height: min(90dvh, calc(100dvh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: max(1.25rem, calc(1rem + env(safe-area-inset-bottom, 0px)));
+    }
+    #interest-form button,
+    #interest-form label,
+    #interest-form [data-billing],
+    #interest-form [data-extra-chip] {
+      position: relative;
+      z-index: 2;
+      pointer-events: auto;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      cursor: pointer;
+    }
+    #interest-modal::before,
+    #interest-modal::after,
+    #interest-form::before,
+    #interest-form::after {
+      pointer-events: none;
+    }
     @media (max-width: 639px) {
       #interest-form.is-raised {
         transform: translateY(-2.5rem);
@@ -1378,9 +1420,9 @@
     </div>
   </dialog>
 
-  <div id="interest-modal" class="pointer-events-none fixed inset-0 z-[90] hidden min-h-screen items-center justify-center overflow-y-auto overscroll-contain px-4 pt-4 pb-4" aria-hidden="true">
-    <button type="button" id="interest-backdrop" class="absolute inset-0 bg-stone-950/60 opacity-0 transition-opacity duration-300" aria-label="Cerrar"></button>
-    <form id="interest-form" novalidate role="dialog" aria-modal="true" aria-labelledby="interest-title" class="relative max-h-[90dvh] w-full max-w-md transform overflow-y-auto overscroll-contain rounded-2xl border border-stone-200 bg-white p-5 opacity-0 shadow-lg transition-transform duration-300 ease-out dark:border-stone-800 dark:bg-stone-950 sm:p-6 sm:translate-y-0">
+  <div id="interest-modal" class="pointer-events-none fixed inset-0 z-[100] hidden min-h-screen items-center justify-center overflow-hidden overscroll-contain px-4" aria-hidden="true">
+    <button type="button" id="interest-backdrop" class="absolute inset-0 z-0 bg-stone-950/60 opacity-0 transition-opacity duration-300" aria-label="Cerrar" tabindex="-1"></button>
+    <form id="interest-form" novalidate role="dialog" aria-modal="true" aria-labelledby="interest-title" class="relative z-[2] max-h-[90dvh] w-full max-w-md transform overflow-y-auto overscroll-contain rounded-2xl border border-stone-200 bg-white p-5 opacity-0 shadow-lg transition-transform duration-300 ease-out dark:border-stone-800 dark:bg-stone-950 sm:p-6 sm:translate-y-0">
       <div class="mb-2 flex items-center gap-2">
         <button type="button" id="interest-back" class="hidden shrink-0 text-xs font-medium text-stone-500 transition-colors hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100">← Volver</button>
         <span id="interest-back-sep" class="hidden h-3 w-px shrink-0 self-center bg-stone-300 dark:bg-stone-600" aria-hidden="true"></span>
@@ -2190,7 +2232,9 @@
         closeInterest();
         document.getElementById('seccion-mantenimiento')?.scrollIntoView({ behavior: 'smooth' });
       });
-      backdrop.addEventListener('click', closeInterest);
+      backdrop.addEventListener('click', function (event) {
+        if (event.target === backdrop) closeInterest();
+      });
       document.addEventListener('keydown', function (event) {
         if (event.key === 'Escape' && modal.getAttribute('aria-hidden') === 'false') closeInterest();
       });
