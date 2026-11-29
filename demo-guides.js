@@ -564,10 +564,12 @@
   }
 
   function bindFrame(frame) {
-    if (state.frame === frame && frame.getAttribute('data-demo-guides-bound') === '1') return;
+    if (!frame) return;
     state.frame = frame;
+    if (frame.getAttribute('data-demo-guides-bound') === '1') return;
     frame.setAttribute('data-demo-guides-bound', '1');
     frame.addEventListener('load', function () {
+      if (state.frame !== frame) return;
       clearTimeout(state.remountTimer);
       stopWatch();
       stopLangWatch();

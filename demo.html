@@ -24,6 +24,8 @@
       flex-direction: column;
     }
     #demo-sales-banner {
+      position: relative;
+      z-index: 50;
       flex: none;
       width: 100%;
       border-bottom: 1px solid #e7e5e4;
@@ -92,70 +94,44 @@
       color: #fff;
     }
     .demo-plan-switch {
+      position: relative;
       display: inline-flex;
       flex: none;
       align-items: center;
-      gap: 0;
       max-width: 100%;
-      border: 1px solid #e7e5e4;
-      border-radius: 999px;
-      background: #fff;
-      padding: 0;
-      line-height: 1.25;
-      color: #44403c;
+      z-index: 40;
       -webkit-tap-highlight-color: transparent;
     }
-    .demo-plan-switch button {
+    #plan-toggle {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      flex: none;
-      width: 1.35rem;
-      height: 1.35rem;
+      gap: 0.2rem;
+      box-sizing: border-box;
+      max-width: 100%;
+      height: calc(1.35rem + 2px);
       margin: 0;
-      padding: 0;
-      border: 0;
-      background: transparent !important;
-      background-color: transparent !important;
-      box-shadow: none !important;
-      outline: none !important;
-      color: #57534e;
-      font-size: 14px;
-      font-weight: 600;
-      line-height: 1;
+      padding: 0 0.45rem 0 0.55rem;
+      border: 1px solid #e7e5e4;
+      border-radius: 999px;
+      background: #fff;
+      box-shadow: none;
+      outline: none;
+      color: #44403c;
+      font: inherit;
+      line-height: 1.25;
       cursor: pointer;
-      border-radius: 0;
       -webkit-tap-highlight-color: transparent;
-      transition: color .15s ease;
+      -webkit-appearance: none;
+      appearance: none;
     }
-    .demo-plan-switch button::before,
-    .demo-plan-switch button::after {
-      content: none !important;
-      display: none !important;
-      background: transparent !important;
-      background-color: transparent !important;
-      box-shadow: none !important;
-    }
-    .demo-plan-switch button:hover,
-    .demo-plan-switch button:focus,
-    .demo-plan-switch button:focus-visible,
-    .demo-plan-switch button:active {
-      background: transparent !important;
-      background-color: transparent !important;
-      box-shadow: none !important;
-      outline: none !important;
-      border-radius: 0;
-    }
-    @media (hover: hover) {
-      .demo-plan-switch button:hover {
-        background: transparent !important;
-        background-color: transparent !important;
-        color: #1c1917;
-      }
-    }
-    .demo-plan-switch button.is-hidden {
-      visibility: hidden;
-      pointer-events: none;
+    #plan-toggle:hover,
+    #plan-toggle:focus,
+    #plan-toggle:focus-visible,
+    #plan-toggle:active {
+      background: #fff;
+      box-shadow: none;
+      outline: none;
     }
     #plan-label {
       display: inline-block;
@@ -164,7 +140,6 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      padding: 0.1rem 0.15rem;
       font-size: 9px;
       font-weight: 700;
       letter-spacing: 0.03em;
@@ -172,17 +147,95 @@
       text-align: center;
       color: #44403c;
     }
+    #plan-caret {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      width: 0.55rem;
+      height: 0.55rem;
+      color: #78716c;
+      transform: translateY(-0.5px) rotate(-90deg);
+      transition: transform .18s ease;
+    }
+    #plan-caret svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #plan-toggle[aria-expanded="true"] #plan-caret {
+      transform: translateY(-0.5px) rotate(0deg);
+    }
+    #plan-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      z-index: 80;
+      min-width: 12.5rem;
+      max-width: min(18rem, calc(100vw - 1rem));
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid rgba(231, 229, 228, 0.95);
+      background: rgba(255, 255, 255, 0.98);
+      box-shadow: 0 10px 28px -14px rgba(28, 25, 23, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    #plan-menu[hidden] { display: none !important; }
+    .plan-menu-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      width: 100%;
+      margin: 0;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      padding: 0.55rem 0.65rem;
+      text-align: left;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 550;
+      letter-spacing: 0.02em;
+      color: #44403c;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .plan-menu-option:hover,
+    .plan-menu-option:focus-visible {
+      background: #f5f5f4;
+      outline: none;
+    }
+    .plan-menu-option:active {
+      background: #f5f5f4;
+    }
+    .plan-menu-option[aria-selected="true"] {
+      background: #f5f5f4;
+      color: #1c1917;
+      font-weight: 650;
+    }
+    .plan-menu-option .plan-check {
+      font-size: 11px;
+      color: #78716c;
+      opacity: 0;
+    }
+    .plan-menu-option[aria-selected="true"] .plan-check {
+      opacity: 1;
+    }
     @media (min-width: 640px) {
       #plan-label {
         max-width: none;
         font-size: 10px;
         letter-spacing: 0.04em;
-        padding: 0.1rem 0.25rem;
       }
     }
     @media (max-width: 379px) {
       #demo-sales-banner .demo-banner-copy { display: none; }
       #plan-label { max-width: 7.2rem; }
+      #plan-menu { min-width: 11rem; }
     }
     #sales-whatsapp {
       display: inline-flex;
@@ -211,12 +264,24 @@
       width: 100%;
       background: #fff;
     }
-    #demo-stage {
+    #demo-stage-wrap iframe.demo-stage {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       border: 0;
       display: block;
       background: #fff;
+    }
+    #demo-stage-wrap iframe.demo-stage:not(.is-active) {
+      visibility: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+    #demo-stage-wrap iframe.demo-stage.is-active {
+      visibility: visible;
+      pointer-events: auto;
+      z-index: 1;
     }
     #demo-stage-loader {
       position: absolute;
@@ -282,10 +347,12 @@
         <a href="./demo.html?plan=digitalizacion-total" id="demo-view-web" data-i18n="viewWeb" aria-current="page">Web</a>
         <a href="./demo.html?qr=1&plan=digitalizacion-total" id="demo-view-mesa" data-i18n="viewMesa">QR Mesa</a>
       </div>
-      <div class="demo-plan-switch" role="group" aria-label="Plan de la demo">
-        <button type="button" id="plan-prev" aria-label="Plan anterior">‹</button>
-        <span id="plan-label">PLAN GASTRO PREMIUM</span>
-        <button type="button" id="plan-next" aria-label="Plan siguiente">›</button>
+      <div class="demo-plan-switch">
+        <button type="button" id="plan-toggle" aria-label="Plan de la demo" aria-haspopup="listbox" aria-expanded="false" aria-controls="plan-menu">
+          <span id="plan-label">PLAN GASTRO PREMIUM</span>
+          <span id="plan-caret" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+        </button>
+        <div id="plan-menu" class="plan-menu" role="listbox" hidden></div>
       </div>
       <a id="sales-whatsapp" href="./index.html#plan-gastro-premium">
         <span data-i18n="salesBarCta">Pide la tuya</span>
@@ -294,7 +361,6 @@
   </div>
   <div id="demo-stage-wrap">
     <div id="demo-stage-loader" aria-hidden="true"><span></span></div>
-    <iframe id="demo-stage" title="Demo VisiWeb Madrid" allow="fullscreen"></iframe>
   </div>
   <script>
     (function () {
@@ -302,22 +368,22 @@
 
       var PLANS = [
         {
-          id: 'basico',
-          labelEs: 'PLAN BÁSICO',
-          labelEn: 'BASIC PLAN',
-          labelFr: 'PLAN BASIQUE'
+          id: 'digitalizacion-total',
+          labelEs: 'Plan Digitalización Total',
+          labelEn: 'Total Digitalization Plan',
+          labelFr: 'Plan Digitalisation Totale'
         },
         {
           id: 'gastro-premium',
-          labelEs: 'PLAN GASTRO PREMIUM',
-          labelEn: 'GASTRO PREMIUM PLAN',
-          labelFr: 'PLAN GASTRO PREMIUM'
+          labelEs: 'Plan Gastro Premium',
+          labelEn: 'Gastro Premium Plan',
+          labelFr: 'Plan Gastro Premium'
         },
         {
-          id: 'digitalizacion-total',
-          labelEs: 'PLAN DIGITALIZACIÓN TOTAL',
-          labelEn: 'TOTAL DIGITALIZATION PLAN',
-          labelFr: 'PLAN DIGITALISATION TOTALE'
+          id: 'basico',
+          labelEs: 'Plan Básico',
+          labelEn: 'Basic Plan',
+          labelFr: 'Plan Basique'
         }
       ];
 
@@ -330,8 +396,6 @@
           viewMesa: 'QR Mesa',
           viewSwitch: 'Vista de la demo',
           planSwitch: 'Plan de la demo',
-          planPrev: 'Plan anterior',
-          planNext: 'Plan siguiente',
           frameTitle: 'Demo VisiWeb Madrid'
         },
         en: {
@@ -342,8 +406,6 @@
           viewMesa: 'QR Mesa',
           viewSwitch: 'Demo view',
           planSwitch: 'Demo plan',
-          planPrev: 'Previous plan',
-          planNext: 'Next plan',
           frameTitle: 'VisiWeb Madrid demo'
         },
         fr: {
@@ -354,8 +416,6 @@
           viewMesa: 'QR Table',
           viewSwitch: 'Vue de la démo',
           planSwitch: 'Plan de la démo',
-          planPrev: 'Plan précédent',
-          planNext: 'Plan suivant',
           frameTitle: 'Démo VisiWeb Madrid'
         }
       };
@@ -380,21 +440,24 @@
       var lang = langParam === 'en' || langParam === 'fr' ? langParam : 'es';
       var activePlan = normalizePlan(window.FORCE_PLAN || params.get('plan'));
       var mesaMode = window.FORCE_QR_MESA === true || params.get('qr') === '1' || params.get('modo') === 'qr';
-      var frame = document.getElementById('demo-stage');
+      var stageWrap = document.getElementById('demo-stage-wrap');
+      var frame = null;
       var loader = document.getElementById('demo-stage-loader');
       var btnWeb = document.getElementById('demo-view-web');
       var btnMesa = document.getElementById('demo-view-mesa');
       var switcher = document.querySelector('.demo-view-switch');
       var planSwitcher = document.querySelector('.demo-plan-switch');
+      var planToggle = document.getElementById('plan-toggle');
       var planLabel = document.getElementById('plan-label');
-      var btnPrev = document.getElementById('plan-prev');
-      var btnNext = document.getElementById('plan-next');
+      var planMenu = document.getElementById('plan-menu');
       var salesCta = document.getElementById('sales-whatsapp');
       var guides = window.VisiwebDemoGuides;
+      var stages = Object.create(null);
+      var activeKey = '';
       var loadedKey = '';
       var pendingKey = '';
-      var loadToken = 0;
       var syncingFromFrame = false;
+      var planMenuOpen = false;
 
       window.FORCE_PLAN = activePlan;
 
@@ -417,7 +480,7 @@
       }
 
       function stageKey(mode) {
-        return activePlan + '|' + (mode === 'mesa' ? 'mesa' : 'web') + '|' + lang;
+        return activePlan + '|' + (mode === 'mesa' ? 'mesa' : 'web');
       }
 
       function writeLangParam(url) {
@@ -436,8 +499,6 @@
         lang = code;
         applyI18n();
         syncPageUrl();
-        if (loadedKey) loadedKey = stageKey(mesaMode ? 'mesa' : 'web');
-        if (pendingKey) pendingKey = stageKey(mesaMode ? 'mesa' : 'web');
         syncingFromFrame = false;
       }
 
@@ -450,16 +511,17 @@
       function applyI18n() {
         document.documentElement.lang = lang;
         document.title = copy('frameTitle');
-        frame.setAttribute('title', copy('frameTitle'));
+        Object.keys(stages).forEach(function (key) {
+          stages[key].frame.setAttribute('title', copy('frameTitle'));
+        });
         if (switcher) switcher.setAttribute('aria-label', copy('viewSwitch'));
-        if (planSwitcher) planSwitcher.setAttribute('aria-label', copy('planSwitch'));
-        if (btnPrev) btnPrev.setAttribute('aria-label', copy('planPrev'));
-        if (btnNext) btnNext.setAttribute('aria-label', copy('planNext'));
+        if (planToggle) planToggle.setAttribute('aria-label', copy('planSwitch'));
         document.querySelectorAll('[data-i18n]').forEach(function (node) {
           var value = copy(node.getAttribute('data-i18n'));
           if (value) node.textContent = value;
         });
         if (planLabel) planLabel.textContent = planLabelText(activePlan);
+        renderPlanMenu();
       }
 
       function withParams(url, mode) {
@@ -494,10 +556,55 @@
         } catch (e) { /* ignore */ }
       }
 
-      function updatePlanArrows() {
-        var index = planIndex(activePlan);
-        if (btnPrev) btnPrev.classList.toggle('is-hidden', index <= 0);
-        if (btnNext) btnNext.classList.toggle('is-hidden', index >= PLANS.length - 1);
+      function setPlanMenuOpen(open) {
+        planMenuOpen = !!open;
+        if (planToggle) planToggle.setAttribute('aria-expanded', planMenuOpen ? 'true' : 'false');
+        if (planMenu) {
+          if (planMenuOpen) planMenu.removeAttribute('hidden');
+          else planMenu.setAttribute('hidden', '');
+        }
+      }
+
+      function closePlanMenu() {
+        if (!planMenuOpen) return;
+        setPlanMenuOpen(false);
+        if (planToggle) planToggle.blur();
+      }
+
+      function renderPlanMenu() {
+        if (!planMenu) return;
+        planMenu.innerHTML = '';
+        PLANS.forEach(function (item) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'plan-menu-option';
+          btn.setAttribute('role', 'option');
+          btn.setAttribute('data-plan', item.id);
+          btn.setAttribute('aria-selected', item.id === activePlan ? 'true' : 'false');
+          var label = document.createElement('span');
+          label.textContent = planLabelText(item.id);
+          var check = document.createElement('span');
+          check.className = 'plan-check';
+          check.setAttribute('aria-hidden', 'true');
+          check.textContent = '✓';
+          btn.appendChild(label);
+          btn.appendChild(check);
+          btn.addEventListener('click', function () {
+            setPlan(item.id, true);
+            closePlanMenu();
+            if (planToggle) planToggle.blur();
+          });
+          planMenu.appendChild(btn);
+        });
+      }
+
+      function syncPlanMenuSelection() {
+        if (!planMenu) return;
+        var options = planMenu.querySelectorAll('.plan-menu-option');
+        for (var i = 0; i < options.length; i++) {
+          var option = options[i];
+          option.setAttribute('aria-selected', option.getAttribute('data-plan') === activePlan ? 'true' : 'false');
+        }
       }
 
       function updateViewSwitcher() {
@@ -523,38 +630,92 @@
         }
       }
 
-      function unloadStage() {
-        if (guides && guides.unload) guides.unload();
-        loadedKey = '';
-        try {
-          if (frame.contentWindow) frame.contentWindow.stop();
-        } catch (e) { /* ignore */ }
-        frame.removeAttribute('src');
-        try { frame.src = 'about:blank'; } catch (err) { /* ignore */ }
+      function hideInactiveStages(activeFrame) {
+        Object.keys(stages).forEach(function (key) {
+          var entry = stages[key];
+          var on = entry.frame === activeFrame;
+          entry.frame.classList.toggle('is-active', on);
+          entry.frame.toggleAttribute('hidden', !on);
+          entry.frame.setAttribute('aria-hidden', on ? 'false' : 'true');
+        });
       }
 
-      function loadStage(mode) {
-        var key = stageKey(mode);
-        var src = srcFor(mode);
-        var token = ++loadToken;
-        pendingKey = key;
-        setLoader(true);
-        unloadStage();
-
-        if (guides && guides.configure) {
+      function attachGuides(target, mode, remount) {
+        if (!guides) return;
+        if (guides.bind) guides.bind(target);
+        if (guides.configure) {
           guides.configure({
             lang: lang,
             mesa: mode === 'mesa',
             plan: activePlan,
-            remount: false,
+            remount: remount !== false,
             onLangChange: syncShellFromFrame
           });
         }
+      }
 
-        window.setTimeout(function () {
-          if (token !== loadToken) return;
-          frame.src = src;
-        }, 0);
+      function createStageFrame(key) {
+        var el = document.createElement('iframe');
+        el.className = 'demo-stage';
+        el.title = copy('frameTitle');
+        el.allow = 'fullscreen';
+        el.setAttribute('data-stage-key', key);
+        el.setAttribute('hidden', '');
+        el.setAttribute('aria-hidden', 'true');
+        el.addEventListener('load', function () {
+          var entry = stages[key];
+          if (!entry || entry.frame !== el) return;
+          var href = '';
+          try { href = String(el.contentWindow && el.contentWindow.location.href || ''); } catch (e) { href = ''; }
+          if (!href || href === 'about:blank') return;
+          entry.loaded = true;
+          entry.loading = false;
+          if (activeKey === key) {
+            loadedKey = key;
+            pendingKey = '';
+            setLoader(false);
+            attachGuides(el, entry.mode, true);
+          }
+        });
+        stageWrap.appendChild(el);
+        return el;
+      }
+
+      function showStage(mode) {
+        var key = stageKey(mode);
+        var entry = stages[key];
+
+        if (!entry) {
+          entry = {
+            frame: createStageFrame(key),
+            mode: mode === 'mesa' ? 'mesa' : 'web',
+            loaded: false,
+            loading: false
+          };
+          stages[key] = entry;
+        }
+
+        frame = entry.frame;
+        activeKey = key;
+        hideInactiveStages(entry.frame);
+
+        if (entry.loaded) {
+          loadedKey = key;
+          pendingKey = '';
+          setLoader(false);
+          attachGuides(entry.frame, entry.mode, true);
+          return;
+        }
+
+        pendingKey = key;
+        loadedKey = '';
+        setLoader(true);
+        attachGuides(entry.frame, entry.mode, false);
+
+        if (entry.loading) return;
+
+        entry.loading = true;
+        entry.frame.src = srcFor(entry.mode);
       }
 
       function setMode(mode, syncUrl) {
@@ -567,26 +728,12 @@
         window.FORCE_PLAN = activePlan;
 
         updateViewSwitcher();
-        updatePlanArrows();
         syncSalesCta();
         if (planLabel) planLabel.textContent = planLabelText(activePlan);
+        syncPlanMenuSelection();
         if (syncUrl) syncPageUrl();
 
-        var key = stageKey(mesaMode ? 'mesa' : 'web');
-        if (key === loadedKey || key === pendingKey) {
-          if (guides && guides.configure) {
-            guides.configure({
-              lang: lang,
-              mesa: mesaMode,
-              plan: activePlan,
-              remount: false,
-              onLangChange: syncShellFromFrame
-            });
-          }
-          return;
-        }
-
-        loadStage(mesaMode ? 'mesa' : 'web');
+        showStage(mesaMode ? 'mesa' : 'web');
       }
 
       function setPlan(planId, syncUrl) {
@@ -600,35 +747,27 @@
         setMode(mesaMode ? 'mesa' : 'web', syncUrl);
       }
 
-      function shiftPlan(delta) {
-        var index = planIndex(activePlan);
-        var next = index + delta;
-        if (next < 0 || next >= PLANS.length) return;
-        setPlan(PLANS[next].id, true);
-      }
-
-      if (guides && guides.bind) guides.bind(frame);
-
-      frame.addEventListener('load', function () {
-        var href = '';
-        try { href = String(frame.contentWindow && frame.contentWindow.location.href || ''); } catch (e) { href = ''; }
-        if (!href || href === 'about:blank') return;
-        loadedKey = pendingKey || stageKey(mesaMode ? 'mesa' : 'web');
-        pendingKey = '';
-        setLoader(false);
-      });
-
       applyI18n();
-      if (guides && guides.configure) {
-        guides.configure({
-          lang: lang,
-          mesa: mesaMode,
-          plan: activePlan,
-          remount: false,
-          onLangChange: syncShellFromFrame
+      setPlan(activePlan, true);
+
+      if (planToggle) {
+        planToggle.addEventListener('click', function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+          setPlanMenuOpen(!planMenuOpen);
+          if (!planMenuOpen) planToggle.blur();
         });
       }
-      setPlan(activePlan, true);
+
+      document.addEventListener('click', function (event) {
+        if (!planMenuOpen || !planSwitcher) return;
+        if (planSwitcher.contains(event.target)) return;
+        closePlanMenu();
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') closePlanMenu();
+      });
 
       btnWeb.addEventListener('click', function (event) {
         event.preventDefault();
@@ -639,14 +778,6 @@
         event.preventDefault();
         if (activePlan !== 'digitalizacion-total') return;
         setMode('mesa', true);
-      });
-      btnPrev.addEventListener('click', function () {
-        shiftPlan(-1);
-        btnPrev.blur();
-      });
-      btnNext.addEventListener('click', function () {
-        shiftPlan(1);
-        btnNext.blur();
       });
     })();
   </script>
