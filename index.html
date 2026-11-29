@@ -1942,15 +1942,6 @@
         }, 280);
       }
 
-      function setPicked(card, on) {
-        var btn = card.querySelector('[data-select-web], [data-select-maint]');
-        if (!btn) return;
-        card.classList.toggle('is-picked', on);
-        btn.classList.toggle('is-picked-btn', on);
-        btn.textContent = on ? '✓ Seleccionado' : 'Elegir este';
-        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      }
-
       function money(card) {
         if (!card) return { name: '', price: 0 };
         return {
@@ -2165,10 +2156,8 @@
         button.addEventListener('click', function () {
           var card = button.closest('[data-web]');
           if (!card) return;
-          document.querySelectorAll('#planes [data-web]').forEach(function (other) {
-            setPicked(other, other === card);
-          });
           selectedWeb = card;
+          highlightPlanCard(card);
           var name = card.getAttribute('data-name') || 'este plan';
           openInterest(name);
         });
@@ -2442,7 +2431,6 @@
         var card = planesEl && planesEl.querySelector('[data-web="' + webId + '"]');
         if (!card) return;
         card.classList.add('is-in', 'settled');
-        webCards.forEach(function (other) { setPicked(other, other === card); });
         selectedWeb = card;
         var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var intro = document.getElementById('planes-intro');
