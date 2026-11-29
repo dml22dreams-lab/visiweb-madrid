@@ -49,7 +49,7 @@
       price: 790,
       tagline: 'Digitalización completa del local',
       summary: 'Web completa + Eventos + 3 idiomas + QR Mesa',
-      delivery: 'Entrega en 15 a 18 días laborables',
+      delivery: 'Entrega en 12 a 15 días laborables',
       features: [
         'Diseño y arquitectura web a medida',
         'Fotos de platos y local optimizadas',
