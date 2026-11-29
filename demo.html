@@ -367,7 +367,7 @@
       } catch (e) { /* ignore */ }
     })();
   </script>
-  <script src="./demo-guides.js?v=i18nplan2"></script>
+  <script src="./demo-guides.js?v=langsync1"></script>
 </head>
 <body>
   <div id="demo-sales-banner">
@@ -471,9 +471,36 @@
         return 1;
       }
 
+      var STORE_LANG = 'visiweb-demo-lang';
       var params = new URLSearchParams(window.location.search || '');
-      var langParam = String(params.get('lang') || '').toLowerCase();
-      var lang = langParam === 'en' || langParam === 'fr' ? langParam : 'es';
+
+      function normalizeLangCode(raw) {
+        var code = String(raw || '').toLowerCase();
+        if (code === 'en' || code === 'fr' || code === 'es') return code;
+        return '';
+      }
+
+      function readStoredLang() {
+        try {
+          var fromSession = normalizeLangCode(window.sessionStorage.getItem(STORE_LANG));
+          if (fromSession) return fromSession;
+        } catch (e) { /* ignore */ }
+        try {
+          var fromLocal = normalizeLangCode(window.localStorage.getItem(STORE_LANG));
+          if (fromLocal) return fromLocal;
+        } catch (e2) { /* ignore */ }
+        return '';
+      }
+
+      function persistLang(code) {
+        code = normalizeLangCode(code);
+        if (!code) return;
+        try { window.sessionStorage.setItem(STORE_LANG, code); } catch (e) { /* ignore */ }
+        try { window.localStorage.setItem(STORE_LANG, code); } catch (e2) { /* ignore */ }
+      }
+
+      var lang = normalizeLangCode(params.get('lang')) || readStoredLang() || 'es';
+      persistLang(lang);
       var activePlan = normalizePlan(window.FORCE_PLAN || params.get('plan'));
       var mesaMode = window.FORCE_QR_MESA === true || params.get('qr') === '1' || params.get('modo') === 'qr';
       var stageWrap = document.getElementById('demo-stage-wrap');
@@ -524,17 +551,79 @@
         else url.searchParams.delete('lang');
       }
 
+      function readStageLang(entry) {
+        if (!entry || !entry.frame) return '';
+        try {
+          var doc = entry.frame.contentDocument;
+          if (!doc || !doc.documentElement) return '';
+          return normalizeLangCode(doc.documentElement.lang || doc.documentElement.getAttribute('lang'));
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function syncLangIntoStage(entry) {
+        if (!entry || !entry.frame) return;
+        if (entry.loaded) {
+          if (readStageLang(entry) === lang) return;
+          if (guides && typeof guides.applyLang === 'function' && guides.applyLang(entry.frame, lang)) {
+            return;
+          }
+        }
+        if (!entry.loaded && !entry.loading) return;
+
+        var nextSrc = srcFor(entry.mode);
+        var absNext = '';
+        var absCur = '';
+        try { absNext = new URL(nextSrc, window.location.href).href; } catch (e) { absNext = nextSrc; }
+        try {
+          absCur = entry.frame.contentWindow && entry.frame.contentWindow.location
+            ? String(entry.frame.contentWindow.location.href || '')
+            : String(entry.frame.getAttribute('src') || '');
+        } catch (e2) {
+          absCur = String(entry.frame.getAttribute('src') || '');
+        }
+
+        if (entry.loaded && absCur && absNext && absCur.split('#')[0] === absNext.split('#')[0]) {
+          if (readStageLang(entry) === lang) return;
+        }
+
+        entry.loaded = false;
+        entry.loading = true;
+        if (activeKey === stageKey(entry.mode)) setLoader(true);
+        entry.frame.src = nextSrc;
+      }
+
+      function propagateLangToOtherStages() {
+        Object.keys(stages).forEach(function (key) {
+          if (key === activeKey) return;
+          var entry = stages[key];
+          if (!entry || (!entry.loaded && !entry.loading)) return;
+          syncLangIntoStage(entry);
+        });
+      }
+
+      function ensureActiveStageLang() {
+        var entry = stages[activeKey];
+        if (!entry || !entry.loaded) return;
+        if (readStageLang(entry) === lang) return;
+        syncLangIntoStage(entry);
+      }
+
       function syncShellFromFrame(nextLang) {
-        var code = String(nextLang || '').toLowerCase();
-        if (code !== 'es' && code !== 'en' && code !== 'fr') return;
+        var code = normalizeLangCode(nextLang);
+        if (!code) return;
         if (code === lang) {
+          persistLang(code);
           applyI18n();
           return;
         }
         syncingFromFrame = true;
         lang = code;
+        persistLang(code);
         applyI18n();
         syncPageUrl();
+        propagateLangToOtherStages();
         syncingFromFrame = false;
       }
 
@@ -744,6 +833,7 @@
           pendingKey = '';
           setLoader(false);
           attachGuides(entry.frame, entry.mode, true);
+          ensureActiveStageLang();
           return;
         }
 
@@ -852,6 +942,15 @@
         event.preventDefault();
         if (activePlan !== 'digitalizacion-total') return;
         setMode('mesa', true);
+      });
+
+      window.addEventListener('message', function (event) {
+        if (event.origin !== location.origin) return;
+        var data = event.data;
+        if (!data || typeof data !== 'object') return;
+        if (data.type !== 'visiweb-lang') return;
+        if (syncingFromFrame) return;
+        syncShellFromFrame(data.lang);
       });
     })();
   </script>

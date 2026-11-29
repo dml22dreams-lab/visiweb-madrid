@@ -99,6 +99,8 @@
     }
   };
 
+  var STORE_LANG = 'visiweb-demo-lang';
+
   var state = {
     lang: 'es',
     mesa: false,
@@ -110,13 +112,114 @@
     isMutating: false,
     lastPreviewSrc: '',
     onLangChange: null,
-    syncingLang: false
+    syncingLang: false,
+    applyingLang: false
   };
 
   function normalizeLang(value) {
     var raw = String(value || '').toLowerCase().slice(0, 2);
     if (raw === 'en' || raw === 'fr' || raw === 'es') return raw;
     return '';
+  }
+
+  function persistSharedLang(code) {
+    code = normalizeLang(code);
+    if (!code) return;
+    try { window.sessionStorage.setItem(STORE_LANG, code); } catch (e) { /* ignore */ }
+    try { window.localStorage.setItem(STORE_LANG, code); } catch (e) { /* ignore */ }
+  }
+
+  function writeFrameLangStore(win, code) {
+    code = normalizeLang(code);
+    if (!win || !code) return;
+    try { win.localStorage.setItem(STORE_LANG, code); } catch (e) { /* ignore */ }
+    try { win.sessionStorage.setItem(STORE_LANG, code); } catch (e) { /* ignore */ }
+  }
+
+  function notifyParentLang(win, doc) {
+    var code = readFrameLang(doc);
+    if (!code || !win || !win.parent || win.parent === win) return;
+    try {
+      win.parent.postMessage({
+        type: 'visiweb-lang',
+        lang: code,
+        page: state.mesa ? 'mesa' : 'web'
+      }, location.origin);
+    } catch (e) { /* ignore */ }
+  }
+
+  function forceLangInDoc(doc, win, code) {
+    code = normalizeLang(code);
+    if (!code || !doc || !win) return false;
+    if (readFrameLang(doc) === code) return true;
+
+    writeFrameLangStore(win, code);
+    persistSharedLang(code);
+
+    var btn = doc.getElementById('btn-lang-toggle') || doc.getElementById('btn-lang');
+    var menu = doc.getElementById('lang-menu');
+    if (!btn) return false;
+
+    var dropdown = btn.classList.contains('has-menu') || btn.getAttribute('aria-haspopup') === 'listbox';
+    if (dropdown && menu) {
+      var wasHidden = !!menu.hidden;
+      if (wasHidden) {
+        try { btn.click(); } catch (e) { return false; }
+      }
+      var option = menu.querySelector('[data-lang="' + code + '"]');
+      if (option) {
+        state.applyingLang = true;
+        try { option.click(); } catch (e2) { /* ignore */ }
+        state.applyingLang = false;
+        return readFrameLang(doc) === code;
+      }
+      if (wasHidden && !menu.hidden) {
+        try { doc.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true })); } catch (e3) { /* ignore */ }
+        try { doc.dispatchEvent(new MouseEvent('click', { bubbles: true })); } catch (e4) { /* ignore */ }
+      }
+      return false;
+    }
+
+    /* Toggle de 2 idiomas: el ciclo es animado; el shell recarga con ?lang=. */
+    return false;
+  }
+
+  function applyLangToFrame(frame, code) {
+    code = normalizeLang(code);
+    if (!code || !frameDocReady(frame)) return false;
+    var win = frame.contentWindow;
+    var doc = frame.contentDocument;
+    if (readFrameLang(doc) === code) {
+      persistSharedLang(code);
+      return true;
+    }
+    installLangBridge(win, doc);
+    try {
+      win.postMessage({ type: 'visiweb-set-lang', lang: code }, location.origin);
+    } catch (e) { /* ignore */ }
+    return forceLangInDoc(doc, win, code);
+  }
+
+  function installLangBridge(win, doc) {
+    if (!win || !doc || win.__visiwebDemoLangBridge) return;
+    win.__visiwebDemoLangBridge = true;
+
+    win.addEventListener('message', function (event) {
+      if (event.origin !== location.origin) return;
+      var data = event.data;
+      if (!data || typeof data !== 'object' || data.type !== 'visiweb-set-lang') return;
+      var code = normalizeLang(data.lang);
+      if (!code || state.applyingLang) return;
+      forceLangInDoc(doc, win, code);
+    });
+
+    if (doc.documentElement.getAttribute('data-demo-lang-bridge') !== '1') {
+      doc.documentElement.setAttribute('data-demo-lang-bridge', '1');
+      doc.documentElement.addEventListener('langchange', function () {
+        if (state.applyingLang || state.syncingLang) return;
+        notifyParentLang(win, doc);
+      });
+    }
   }
 
   function t(key) {
@@ -213,8 +316,9 @@
     var code = normalizeLang(next);
     if (!code || code === state.lang) return false;
     state.lang = code;
+    persistSharedLang(code);
     syncParentBanner();
-    if (fromFrame && typeof state.onLangChange === 'function') {
+    if (fromFrame && !state.applyingLang && typeof state.onLangChange === 'function') {
       state.syncingLang = true;
       try { state.onLangChange(code); } finally { state.syncingLang = false; }
     }
@@ -251,6 +355,8 @@
   function watchLang(doc) {
     stopLangWatch();
     if (!doc || !doc.documentElement) return;
+    var win = state.frame && state.frame.contentWindow;
+    if (win) installLangBridge(win, doc);
     var root = doc.documentElement;
     if (root.getAttribute('data-demo-lang-watch') !== '1') {
       root.setAttribute('data-demo-lang-watch', '1');
@@ -552,8 +658,15 @@
     ensureStyle(doc);
     guardLegalNavigation(doc, win);
 
+    var wantedLang = normalizeLang(state.lang);
     var frameLang = readFrameLang(doc);
-    if (frameLang) state.lang = frameLang;
+    if (wantedLang && frameLang !== wantedLang && !state.syncingLang) {
+      applyLangToFrame(frame, wantedLang);
+      frameLang = readFrameLang(doc);
+    }
+    if (wantedLang) state.lang = wantedLang;
+    else if (frameLang) state.lang = frameLang;
+    persistSharedLang(state.lang);
 
     if (state.mesa) injectMesa(doc);
     else injectWeb(doc);
@@ -588,9 +701,18 @@
       if (opts.plan) FORCE_PLAN = normalizePlan(opts.plan);
       if (Object.prototype.hasOwnProperty.call(opts, 'mesa')) state.mesa = !!opts.mesa;
       if (typeof opts.onLangChange === 'function') state.onLangChange = opts.onLangChange;
+      if (nextLang) persistSharedLang(nextLang);
       syncParentBanner();
       if (opts.remount === false) return;
-      if (frameDocReady(state.frame)) mountIntoFrame();
+      if (frameDocReady(state.frame)) {
+        mountIntoFrame();
+        if (nextLang && readFrameLang(state.frame.contentDocument) !== nextLang) {
+          applyLangToFrame(state.frame, nextLang);
+        }
+      }
+    },
+    applyLang: function (frame, code) {
+      return applyLangToFrame(frame || state.frame, code);
     },
     unload: unloadFrame,
     bind: bindFrame,
