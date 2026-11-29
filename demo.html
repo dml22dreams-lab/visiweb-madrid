@@ -218,14 +218,17 @@
     }
     .plan-menu-option:hover,
     .plan-menu-option:focus-visible {
-      background: #f5f5f4;
+      background: transparent;
+      background-color: transparent;
       outline: none;
     }
     .plan-menu-option:active {
-      background: #f5f5f4;
+      background: transparent;
+      background-color: transparent;
     }
     .plan-menu-option[aria-selected="true"] {
-      background: #f5f5f4;
+      background: transparent;
+      background-color: transparent;
       color: #1c1917;
       font-weight: 650;
     }
@@ -789,11 +792,45 @@
         });
       }
 
-      document.addEventListener('click', function (event) {
-        if (!planMenuOpen || !planSwitcher) return;
-        if (planSwitcher.contains(event.target)) return;
+      function eventHitsPlanControls(event) {
+        var path = typeof event.composedPath === 'function' ? event.composedPath() : null;
+        var nodes = path && path.length ? path : [event.target];
+        for (var i = 0; i < nodes.length; i++) {
+          var node = nodes[i];
+          if (!node || node === document || node === window) continue;
+          if (planToggle && (node === planToggle || (planToggle.contains && planToggle.contains(node)))) return true;
+          if (planMenu && (node === planMenu || (planMenu.contains && planMenu.contains(node)))) return true;
+          if (planSwitcher && (node === planSwitcher || (planSwitcher.contains && planSwitcher.contains(node)))) return true;
+        }
+        return false;
+      }
+
+      function onOutsidePlanPointer(event) {
+        if (!planMenuOpen) return;
+        if (eventHitsPlanControls(event)) return;
         closePlanMenu();
+      }
+
+      document.addEventListener('pointerdown', onOutsidePlanPointer, { passive: true, capture: true });
+      document.addEventListener('mousedown', onOutsidePlanPointer, { passive: true, capture: true });
+      document.addEventListener('touchstart', onOutsidePlanPointer, { passive: true, capture: true });
+
+      window.addEventListener('blur', function () {
+        if (!planMenuOpen) return;
+        window.setTimeout(function () {
+          var active = document.activeElement;
+          if (active && active.tagName === 'IFRAME') closePlanMenu();
+        }, 0);
       });
+
+      if (stageWrap) {
+        stageWrap.addEventListener('pointerdown', function () {
+          if (planMenuOpen) closePlanMenu();
+        }, { passive: true });
+        stageWrap.addEventListener('focusin', function () {
+          if (planMenuOpen) closePlanMenu();
+        });
+      }
 
       document.addEventListener('keydown', function (event) {
         if (event.key === 'Escape') closePlanMenu();
