@@ -130,12 +130,19 @@ body.is-searching { overflow: hidden; }
   padding-right: 7px;
 }
 .tool.lang .lang-caret {
-  display: inline-block;
-  font-size: 9px;
-  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 8px;
+  height: 8px;
   color: #78716c;
   transform: translateY(-0.5px) rotate(-90deg);
   transition: transform 0.18s ease;
+}
+.tool.lang .lang-caret svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 .tool.lang[aria-expanded="true"] .lang-caret {
   transform: translateY(-0.5px) rotate(0deg);
