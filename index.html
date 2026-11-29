@@ -518,15 +518,18 @@
     @keyframes plan-attention {
       0% {
         opacity: 0;
+        border-color: rgba(217, 119, 6, 0);
         box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
       }
-      12%, 55% {
+      14%, 42% {
         opacity: 1;
-        box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.7), 0 0 28px 4px rgba(245, 158, 11, 0.4);
+        border-color: rgba(217, 119, 6, 0.95);
+        box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.78), 0 0 32px 6px rgba(245, 158, 11, 0.48);
       }
       100% {
-        opacity: 0;
-        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+        opacity: 1;
+        border-color: rgba(217, 119, 6, 0.58);
+        box-shadow: 0 0 0 1.5px rgba(217, 119, 6, 0.42), 0 0 10px 1px rgba(245, 158, 11, 0.2);
       }
     }
     #planes article.plan-attention { position: relative; z-index: 1; }
@@ -534,11 +537,13 @@
       content: "";
       position: absolute;
       z-index: 2;
-      inset: -3px;
+      inset: -2px;
       border-radius: inherit;
       pointer-events: none;
-      border: 2px solid rgba(217, 119, 6, 0.9);
-      animation: plan-attention 2.6s ease-in-out 1 forwards;
+      border: 1.75px solid rgba(217, 119, 6, 0.58);
+      box-shadow: 0 0 0 1.5px rgba(217, 119, 6, 0.42), 0 0 10px 1px rgba(245, 158, 11, 0.2);
+      opacity: 1;
+      animation: plan-attention 1.5s ease-out 1 forwards;
     }
 
     .svc-stack {
@@ -562,7 +567,13 @@
     #beneficios:hover .svc-der { transform: translateX(calc(100% + 4rem)); }
 
     @media (prefers-reduced-motion: reduce) {
-      .fade-in-up, .scale-in, .reveal.is-in, #planes article.plan-attention::before { animation: none !important; }
+      .fade-in-up, .scale-in, .reveal.is-in { animation: none !important; }
+      #planes article.plan-attention::before {
+        animation: none !important;
+        opacity: 1;
+        border-color: rgba(217, 119, 6, 0.58);
+        box-shadow: 0 0 0 1.5px rgba(217, 119, 6, 0.42), 0 0 10px 1px rgba(245, 158, 11, 0.2);
+      }
       .reveal { opacity: 1; transform: none; }
       .svc-card.svc-izq, .svc-card.svc-der { transition: none; }
     }
@@ -1940,6 +1951,9 @@
             modal.classList.remove('flex');
           }
         }, 280);
+        if ((mode === 'plan' || mode === 'pack') && selectedWeb && typeof highlightPlanCard === 'function') {
+          highlightPlanCard(selectedWeb);
+        }
       }
 
       function money(card) {
@@ -2393,8 +2407,6 @@
         'digitalizacion-total': 'vip',
         vip: 'vip'
       };
-      var planAttentionTimer = 0;
-
       function webIdFromPlanRef(raw) {
         var key = String(raw || '').replace(/^#/, '').toLowerCase().trim();
         if (!key) return null;
@@ -2416,13 +2428,9 @@
 
       function highlightPlanCard(card) {
         if (!card) return;
-        clearTimeout(planAttentionTimer);
         webCards.forEach(function (node) { node.classList.remove('plan-attention'); });
         void card.offsetWidth;
         card.classList.add('plan-attention');
-        planAttentionTimer = window.setTimeout(function () {
-          card.classList.remove('plan-attention');
-        }, 2800);
       }
 
       function focusPlanFromDeepLink(webId) {
