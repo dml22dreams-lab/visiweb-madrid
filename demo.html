@@ -240,7 +240,7 @@
         <span id="plan-label">PLAN GASTRO PREMIUM</span>
         <button type="button" id="plan-next" aria-label="Plan siguiente">›</button>
       </div>
-      <a id="sales-whatsapp" href="https://wa.me/34608975906?text=Hola%2C%20he%20visto%20la%20demo%20y%20quiero%20una%20as%C3%AD%20para%20mi%20local." target="_blank" rel="noopener">
+      <a id="sales-whatsapp" href="./index.html#plan-gastro-premium">
         <span data-i18n="salesBarCta">Pide la tuya</span>
       </a>
     </div>
@@ -322,9 +322,17 @@
       var planLabel = document.getElementById('plan-label');
       var btnPrev = document.getElementById('plan-prev');
       var btnNext = document.getElementById('plan-next');
+      var salesCta = document.getElementById('sales-whatsapp');
       var guides = window.VisiwebDemoGuides;
 
       window.FORCE_PLAN = activePlan;
+
+      function syncSalesCta() {
+        if (!salesCta) return;
+        salesCta.href = './index.html#plan-' + activePlan;
+        salesCta.removeAttribute('target');
+        salesCta.removeAttribute('rel');
+      }
 
       function copy(key) {
         return (I18N[lang] && I18N[lang][key]) || I18N.es[key] || '';
@@ -428,6 +436,7 @@
 
         updateViewSwitcher();
         updatePlanArrows();
+        syncSalesCta();
         frame.src = srcFor(mesaMode ? 'mesa' : 'web');
         if (planLabel) planLabel.textContent = planLabelText(activePlan);
         if (syncUrl) syncPageUrl();

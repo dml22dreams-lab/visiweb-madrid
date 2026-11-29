@@ -508,18 +508,29 @@
     }
 
     @keyframes plan-attention {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(68, 64, 60, 0); }
-      45% { box-shadow: 0 0 0 2px rgba(68, 64, 60, .4); }
+      0% {
+        opacity: 0;
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+      }
+      12%, 55% {
+        opacity: 1;
+        box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.7), 0 0 28px 4px rgba(245, 158, 11, 0.4);
+      }
+      100% {
+        opacity: 0;
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+      }
     }
-    #planes article.plan-attention { position: relative; }
+    #planes article.plan-attention { position: relative; z-index: 1; }
     #planes article.plan-attention::before {
       content: "";
       position: absolute;
       z-index: 2;
-      inset: -2px;
+      inset: -3px;
       border-radius: inherit;
       pointer-events: none;
-      animation: plan-attention 1.05s ease-in-out 2;
+      border: 2px solid rgba(217, 119, 6, 0.9);
+      animation: plan-attention 2.6s ease-in-out 1 forwards;
     }
 
     .svc-stack {
@@ -895,7 +906,7 @@
     </div>
 
     <div id="planes" class="stagger mx-auto grid max-w-6xl scroll-mt-28 grid-cols-1 items-start gap-6 pt-1 md:grid-cols-3 md:gap-y-0 md:pt-4">
-      <article data-web="basico" data-name="Básico" data-price="120" data-plazo="Entrega lista en 3 días laborables" data-active="25" data-idle="border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900" class="reveal mb-8 hidden h-auto w-full min-w-0 flex flex-col rounded-2xl border border-stone-200 bg-white p-6 opacity-0 shadow-sm hover:shadow-md dark:border-stone-800 dark:bg-stone-900 sm:p-8 md:flex">
+      <article id="plan-basico" data-web="basico" data-name="Básico" data-price="120" data-plazo="Entrega lista en 3 días laborables" data-active="25" data-idle="border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900" class="reveal mb-8 hidden h-auto w-full min-w-0 scroll-mt-28 flex flex-col rounded-2xl border border-stone-200 bg-white p-6 opacity-0 shadow-sm hover:shadow-md dark:border-stone-800 dark:bg-stone-900 sm:p-8 md:flex">
         <header>
           <h3 class="text-lg font-extrabold tracking-tight text-stone-900 dark:text-stone-100">Básico</h3>
           <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">Cervecerías y bares de tapas</p>
@@ -927,7 +938,7 @@
         </div>
       </article>
 
-      <article id="gastro-premium" data-web="gastro" data-name="Gastro Premium" data-price="390" data-plazo="Entrega en 7 a 10 días laborables" data-active="85" data-idle="border border-[#8B5E34] dark:border-[#C4A484] bg-white dark:bg-stone-900" class="reveal relative mb-8 block h-auto w-full min-w-0 scroll-mt-28 flex flex-col rounded-2xl border border-[#8B5E34] bg-white p-6 opacity-100 shadow-sm transition-opacity duration-200 ease-in-out hover:shadow-md dark:border-[#C4A484] dark:bg-stone-900 sm:p-8 md:flex">
+      <article id="plan-gastro-premium" data-web="gastro" data-name="Gastro Premium" data-price="390" data-plazo="Entrega en 7 a 10 días laborables" data-active="85" data-idle="border border-[#8B5E34] dark:border-[#C4A484] bg-white dark:bg-stone-900" class="reveal relative mb-8 block h-auto w-full min-w-0 scroll-mt-28 flex flex-col rounded-2xl border border-[#8B5E34] bg-white p-6 opacity-100 shadow-sm transition-opacity duration-200 ease-in-out hover:shadow-md dark:border-[#C4A484] dark:bg-stone-900 sm:p-8 md:flex">
         <span class="plan-badge absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-[#E6D5C3] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-stone-900">Recomendado</span>
         <header class="pt-2">
           <h3 class="text-lg font-extrabold tracking-tight text-stone-900 dark:text-stone-100">Gastro Premium</h3>
@@ -963,7 +974,7 @@
         </div>
       </article>
 
-      <article data-web="vip" data-name="Digitalización Total" data-price="790" data-plazo="Entrega en 15 a 18 días laborables" data-active="85" data-idle="border border-stone-900 dark:border-stone-100 bg-white dark:bg-stone-900" class="reveal relative mb-8 hidden h-auto w-full min-w-0 flex flex-col rounded-2xl border border-stone-900 bg-white p-6 opacity-0 shadow-sm hover:shadow-md dark:border-stone-100 dark:bg-stone-900 sm:p-8 md:flex">
+      <article id="plan-digitalizacion-total" data-web="vip" data-name="Digitalización Total" data-price="790" data-plazo="Entrega en 15 a 18 días laborables" data-active="85" data-idle="border border-stone-900 dark:border-stone-100 bg-white dark:bg-stone-900" class="reveal relative mb-8 hidden h-auto w-full min-w-0 scroll-mt-28 flex flex-col rounded-2xl border border-stone-900 bg-white p-6 opacity-0 shadow-sm hover:shadow-md dark:border-stone-100 dark:bg-stone-900 sm:p-8 md:flex">
         <span class="plan-badge absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-stone-900 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white dark:bg-stone-100 dark:text-stone-900">Más completo</span>
         <header class="pt-2">
           <h3 class="text-lg font-extrabold tracking-tight text-stone-900 dark:text-stone-100">Digitalización Total</h3>
@@ -2133,6 +2144,10 @@
         button.addEventListener('click', function () {
           var card = button.closest('[data-web]');
           if (!card) return;
+          document.querySelectorAll('#planes [data-web]').forEach(function (other) {
+            setPicked(other, other === card);
+          });
+          selectedWeb = card;
           var name = card.getAttribute('data-name') || 'este plan';
           openInterest(name);
         });
@@ -2358,6 +2373,71 @@
         showCards(planesEl, webCards, 'data-web', id);
       }
 
+      var planHashToWeb = {
+        'plan-basico': 'basico',
+        'plan-gastro-premium': 'gastro',
+        'plan-digitalizacion-total': 'vip',
+        basico: 'basico',
+        'gastro-premium': 'gastro',
+        gastro: 'gastro',
+        'digitalizacion-total': 'vip',
+        vip: 'vip'
+      };
+      var planAttentionTimer = 0;
+
+      function webIdFromPlanRef(raw) {
+        var key = String(raw || '').replace(/^#/, '').toLowerCase().trim();
+        if (!key) return null;
+        if (planHashToWeb[key]) return planHashToWeb[key];
+        if (key.indexOf('plan-') !== 0 && planHashToWeb['plan-' + key]) return planHashToWeb['plan-' + key];
+        return null;
+      }
+
+      function resolveDeepPlan() {
+        var fromHash = webIdFromPlanRef(window.location.hash);
+        if (fromHash) return fromHash;
+        try {
+          var params = new URLSearchParams(window.location.search || '');
+          return webIdFromPlanRef(params.get('plan'));
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function highlightPlanCard(card) {
+        if (!card) return;
+        clearTimeout(planAttentionTimer);
+        webCards.forEach(function (node) { node.classList.remove('plan-attention'); });
+        void card.offsetWidth;
+        card.classList.add('plan-attention');
+        planAttentionTimer = window.setTimeout(function () {
+          card.classList.remove('plan-attention');
+        }, 2800);
+      }
+
+      function focusPlanFromDeepLink(webId) {
+        if (!webId) return;
+        showPlanTab(webId);
+        var card = planesEl && planesEl.querySelector('[data-web="' + webId + '"]');
+        if (!card) return;
+        card.classList.add('is-in', 'settled');
+        webCards.forEach(function (other) { setPicked(other, other === card); });
+        selectedWeb = card;
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var margin = parseFloat(getComputedStyle(card).scrollMarginTop) || 112;
+        var top = card.getBoundingClientRect().top + window.scrollY - margin;
+        window.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' });
+        highlightPlanCard(card);
+      }
+
+      function applyDeepPlan() {
+        var webId = resolveDeepPlan();
+        if (!webId) return;
+        window.setTimeout(function () {
+          focusPlanFromDeepLink(webId);
+        }, 60);
+      }
+
       planTabs.forEach(function (tab) {
         tab.addEventListener('click', function () {
           showPlanTab(tab.getAttribute('data-plan-tab'));
@@ -2369,6 +2449,9 @@
           showPlanTab(dot.getAttribute('data-web-dot'));
         });
       });
+
+      applyDeepPlan();
+      window.addEventListener('hashchange', applyDeepPlan);
 
       var maintTabs = document.querySelectorAll('[data-maint-tab]');
       var maintCards = document.querySelectorAll('[data-maint-plan]');
