@@ -252,7 +252,7 @@
       } catch (e) { /* ignore */ }
     })();
   </script>
-  <script src="./demo-guides.js?v=lazyplan1"></script>
+  <script src="./demo-guides.js?v=i18nplan2"></script>
 </head>
 <body>
   <div id="demo-sales-banner">
@@ -290,17 +290,20 @@
         {
           id: 'basico',
           labelEs: 'PLAN BÁSICO',
-          labelEn: 'BASIC PLAN'
+          labelEn: 'BASIC PLAN',
+          labelFr: 'PLAN BASIQUE'
         },
         {
           id: 'gastro-premium',
           labelEs: 'PLAN GASTRO PREMIUM',
-          labelEn: 'GASTRO PREMIUM PLAN'
+          labelEn: 'GASTRO PREMIUM PLAN',
+          labelFr: 'PLAN GASTRO PREMIUM'
         },
         {
           id: 'digitalizacion-total',
           labelEs: 'PLAN DIGITALIZACIÓN TOTAL',
-          labelEn: 'DIGITALIZACIÓN TOTAL PLAN'
+          labelEn: 'TOTAL DIGITALIZATION PLAN',
+          labelFr: 'PLAN DIGITALISATION TOTALE'
         }
       ];
 
@@ -328,6 +331,18 @@
           planPrev: 'Previous plan',
           planNext: 'Next plan',
           frameTitle: 'VisiWeb Madrid demo'
+        },
+        fr: {
+          salesBar: 'Démo VisiWeb Madrid',
+          salesBarShort: 'Démo VisiWeb',
+          salesBarCta: 'Demandez la vôtre',
+          viewWeb: 'Web',
+          viewMesa: 'QR Table',
+          viewSwitch: 'Vue de la démo',
+          planSwitch: 'Plan de la démo',
+          planPrev: 'Plan précédent',
+          planNext: 'Plan suivant',
+          frameTitle: 'Démo VisiWeb Madrid'
         }
       };
 
@@ -347,7 +362,8 @@
       }
 
       var params = new URLSearchParams(window.location.search || '');
-      var lang = params.get('lang') === 'en' ? 'en' : 'es';
+      var langParam = String(params.get('lang') || '').toLowerCase();
+      var lang = langParam === 'en' || langParam === 'fr' ? langParam : 'es';
       var activePlan = normalizePlan(window.FORCE_PLAN || params.get('plan'));
       var mesaMode = window.FORCE_QR_MESA === true || params.get('qr') === '1' || params.get('modo') === 'qr';
       var frame = document.getElementById('demo-stage');
@@ -364,6 +380,7 @@
       var loadedKey = '';
       var pendingKey = '';
       var loadToken = 0;
+      var syncingFromFrame = false;
 
       window.FORCE_PLAN = activePlan;
 
@@ -380,11 +397,34 @@
 
       function planLabelText(planId) {
         var item = PLANS[planIndex(planId)];
-        return lang === 'en' ? item.labelEn : item.labelEs;
+        if (lang === 'en') return item.labelEn;
+        if (lang === 'fr') return item.labelFr;
+        return item.labelEs;
       }
 
       function stageKey(mode) {
         return activePlan + '|' + (mode === 'mesa' ? 'mesa' : 'web') + '|' + lang;
+      }
+
+      function writeLangParam(url) {
+        if (lang === 'en' || lang === 'fr') url.searchParams.set('lang', lang);
+        else url.searchParams.delete('lang');
+      }
+
+      function syncShellFromFrame(nextLang) {
+        var code = String(nextLang || '').toLowerCase();
+        if (code !== 'es' && code !== 'en' && code !== 'fr') return;
+        if (code === lang) {
+          applyI18n();
+          return;
+        }
+        syncingFromFrame = true;
+        lang = code;
+        applyI18n();
+        syncPageUrl();
+        if (loadedKey) loadedKey = stageKey(mesaMode ? 'mesa' : 'web');
+        if (pendingKey) pendingKey = stageKey(mesaMode ? 'mesa' : 'web');
+        syncingFromFrame = false;
       }
 
       function setLoader(on) {
@@ -411,8 +451,7 @@
       function withParams(url, mode) {
         var next = new URL(url, window.location.href);
         next.searchParams.set('plan', activePlan);
-        if (lang === 'en') next.searchParams.set('lang', 'en');
-        else next.searchParams.delete('lang');
+        writeLangParam(next);
         if (mode === 'mesa') {
           next.searchParams.set('qr', '1');
         } else {
@@ -436,8 +475,7 @@
           if (mesaMode && activePlan === 'digitalizacion-total') url.searchParams.set('qr', '1');
           else url.searchParams.delete('qr');
           url.searchParams.delete('modo');
-          if (lang === 'en') url.searchParams.set('lang', 'en');
-          else url.searchParams.delete('lang');
+          writeLangParam(url);
           history.replaceState(null, '', url.pathname + url.search);
         } catch (e) { /* ignore */ }
       }
@@ -490,7 +528,13 @@
         unloadStage();
 
         if (guides && guides.configure) {
-          guides.configure({ lang: lang, mesa: mode === 'mesa', plan: activePlan, remount: false });
+          guides.configure({
+            lang: lang,
+            mesa: mode === 'mesa',
+            plan: activePlan,
+            remount: false,
+            onLangChange: syncShellFromFrame
+          });
         }
 
         window.setTimeout(function () {
@@ -517,7 +561,13 @@
         var key = stageKey(mesaMode ? 'mesa' : 'web');
         if (key === loadedKey || key === pendingKey) {
           if (guides && guides.configure) {
-            guides.configure({ lang: lang, mesa: mesaMode, plan: activePlan, remount: false });
+            guides.configure({
+              lang: lang,
+              mesa: mesaMode,
+              plan: activePlan,
+              remount: false,
+              onLangChange: syncShellFromFrame
+            });
           }
           return;
         }
@@ -556,7 +606,13 @@
 
       applyI18n();
       if (guides && guides.configure) {
-        guides.configure({ lang: lang, mesa: mesaMode, plan: activePlan, remount: false });
+        guides.configure({
+          lang: lang,
+          mesa: mesaMode,
+          plan: activePlan,
+          remount: false,
+          onLangChange: syncShellFromFrame
+        });
       }
       setPlan(activePlan, true);
 

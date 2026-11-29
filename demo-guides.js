@@ -20,9 +20,7 @@
       demoSaveNote: 'Vista previa. En la ficha real, esto guarda el local en Google.',
       demoNotice: 'Maqueta de ejemplo de VisiWeb Madrid. El negocio, los precios, los horarios y las reseñas son ficticios.',
       demoCreditLead: 'Web demo desarrollada por',
-      demoCreditPlan: '· Realizada con el Plan Digitalización Total',
-      demoRibbon: 'Web de demostración',
-      planBadge: 'Plan Digitalización Total'
+      demoRibbon: 'Web de demostración'
     },
     en: {
       salesBannerDetail: 'This is how your place would look. This demo is interactive.',
@@ -37,9 +35,67 @@
       demoSaveNote: 'Preview. On the real listing, this saves the place in Google.',
       demoNotice: 'Sample website by VisiWeb Madrid. The business, prices, opening hours and reviews are fictional.',
       demoCreditLead: 'Demo website built by',
-      demoCreditPlan: '· Built with the Digitalización Total Plan',
-      demoRibbon: 'Demo website',
-      planBadge: 'Digitalización Total Plan'
+      demoRibbon: 'Demo website'
+    },
+    fr: {
+      salesBannerDetail: 'Voici à quoi ressemblerait votre établissement. Cette démo est interactive.',
+      reviewsDemo: 'Avis de démonstration',
+      gbpDemo: 'Aperçu',
+      gbpSubtitle: 'Aperçu d’exemple. Le téléphone, l’adresse et les avis sont fictifs.',
+      mapSearchHint: 'Sur le site du restaurant, cette carte ouvre l’itinéraire.',
+      bookDemoNote: 'Aperçu. Le message ne part que si vous ouvrez WhatsApp.',
+      reserveCallHint: 'Dans cette démo, le numéro est un exemple.',
+      demoCallNote: 'Numéro d’exemple. Sur le site du restaurant, ce bouton passe vraiment l’appel.',
+      demoRouteNote: 'Adresse d’exemple. Sur le site du restaurant, cela ouvre l’itinéraire.',
+      demoSaveNote: 'Aperçu. Sur la fiche réelle, cela enregistre le lieu dans Google.',
+      demoNotice: 'Maquette d’exemple de VisiWeb Madrid. Le commerce, les prix, les horaires et les avis sont fictifs.',
+      demoCreditLead: 'Site démo développé par',
+      demoRibbon: 'Site de démonstration'
+    }
+  };
+
+  var PLAN_COPY = {
+    basico: {
+      es: {
+        demoCreditPlan: '· Realizada con el Plan Básico',
+        planBadge: 'Plan Básico'
+      },
+      en: {
+        demoCreditPlan: '· Built with the Basic Plan',
+        planBadge: 'Basic Plan'
+      },
+      fr: {
+        demoCreditPlan: '· Réalisé avec le Plan Basique',
+        planBadge: 'Plan Basique'
+      }
+    },
+    'gastro-premium': {
+      es: {
+        demoCreditPlan: '· Realizada con el Plan Gastro Premium',
+        planBadge: 'Plan Gastro Premium'
+      },
+      en: {
+        demoCreditPlan: '· Built with the Gastro Premium Plan',
+        planBadge: 'Gastro Premium Plan'
+      },
+      fr: {
+        demoCreditPlan: '· Réalisé avec le Plan Gastro Premium',
+        planBadge: 'Plan Gastro Premium'
+      }
+    },
+    'digitalizacion-total': {
+      es: {
+        demoCreditPlan: '· Realizada con el Plan Digitalización Total',
+        planBadge: 'Plan Digitalización Total'
+      },
+      en: {
+        demoCreditPlan: '· Built with the Total Digitalization Plan',
+        planBadge: 'Total Digitalization Plan'
+      },
+      fr: {
+        demoCreditPlan: '· Réalisé avec le Plan Digitalisation Totale',
+        planBadge: 'Plan Digitalisation Totale'
+      }
     }
   };
 
@@ -50,11 +106,24 @@
     noteTimer: 0,
     remountTimer: 0,
     observer: null,
+    langObserver: null,
     isMutating: false,
-    lastPreviewSrc: ''
+    lastPreviewSrc: '',
+    onLangChange: null,
+    syncingLang: false
   };
 
+  function normalizeLang(value) {
+    var raw = String(value || '').toLowerCase().slice(0, 2);
+    if (raw === 'en' || raw === 'fr' || raw === 'es') return raw;
+    return '';
+  }
+
   function t(key) {
+    var planPack = PLAN_COPY[FORCE_PLAN] && PLAN_COPY[FORCE_PLAN][state.lang];
+    if (planPack && planPack[key]) return planPack[key];
+    var planEs = PLAN_COPY[FORCE_PLAN] && PLAN_COPY[FORCE_PLAN].es;
+    if (planEs && planEs[key]) return planEs[key];
     return (COPY[state.lang] && COPY[state.lang][key]) || COPY.es[key] || '';
   }
 
@@ -70,6 +139,12 @@
     if (!state.observer) return;
     try { state.observer.disconnect(); } catch (e) { /* ignore */ }
     state.observer = null;
+  }
+
+  function stopLangWatch() {
+    if (!state.langObserver) return;
+    try { state.langObserver.disconnect(); } catch (e) { /* ignore */ }
+    state.langObserver = null;
   }
 
   function applyPlanAttrs(doc, plan) {
@@ -127,6 +202,70 @@
       attributes: true,
       attributeFilter: ['data-plan', 'class']
     });
+  }
+
+  function readFrameLang(doc) {
+    if (!doc || !doc.documentElement) return '';
+    return normalizeLang(doc.documentElement.lang || doc.documentElement.getAttribute('lang'));
+  }
+
+  function applyFrameLang(next, fromFrame) {
+    var code = normalizeLang(next);
+    if (!code || code === state.lang) return false;
+    state.lang = code;
+    syncParentBanner();
+    if (fromFrame && typeof state.onLangChange === 'function') {
+      state.syncingLang = true;
+      try { state.onLangChange(code); } finally { state.syncingLang = false; }
+    }
+    return true;
+  }
+
+  function refreshInjectedTexts(doc) {
+    if (!doc) return;
+    var keys = [
+      'reviewsDemo', 'gbpDemo', 'gbpSubtitle', 'mapSearchHint', 'bookDemoNote',
+      'bookDemoNoteEventos', 'reserveCallHint', 'demoNotice', 'demoCreditPlan'
+    ];
+    var i;
+    for (i = 0; i < keys.length; i++) {
+      var key = keys[i];
+      var text = key === 'bookDemoNoteEventos' ? t('bookDemoNote') : t(key);
+      setGuideText(doc, key, text);
+    }
+    var credit = doc.querySelector('footer [data-i18n="developedBy"]');
+    if (credit) credit.textContent = t('demoCreditLead');
+  }
+
+  function onFrameLangSignal(doc) {
+    var code = readFrameLang(doc);
+    if (!code) return;
+    if (!applyFrameLang(code, true)) {
+      refreshInjectedTexts(doc);
+      return;
+    }
+    if (state.mesa) injectMesa(doc);
+    else injectWeb(doc);
+  }
+
+  function watchLang(doc) {
+    stopLangWatch();
+    if (!doc || !doc.documentElement) return;
+    var root = doc.documentElement;
+    if (root.getAttribute('data-demo-lang-watch') !== '1') {
+      root.setAttribute('data-demo-lang-watch', '1');
+      root.addEventListener('langchange', function () {
+        onFrameLangSignal(doc);
+      });
+    }
+    state.langObserver = new MutationObserver(function () {
+      onFrameLangSignal(doc);
+    });
+    state.langObserver.observe(root, {
+      attributes: true,
+      attributeFilter: ['lang']
+    });
+    onFrameLangSignal(doc);
   }
 
   function frameDocReady(frame) {
@@ -388,7 +527,7 @@
     var badge = document.querySelector('#plan-gastro-link, [data-i18n="planBadge"]');
     if (badge) {
       badge.textContent = t('planBadge');
-      badge.setAttribute('href', 'https://visiwebmadrid.com/#digitalizacion-total');
+      badge.setAttribute('href', 'https://visiwebmadrid.com/#plan-' + FORCE_PLAN);
     }
   }
 
@@ -396,6 +535,7 @@
     clearTimeout(state.remountTimer);
     state.remountTimer = 0;
     stopWatch();
+    stopLangWatch();
     state.lastPreviewSrc = '';
     state.isMutating = false;
   }
@@ -407,14 +547,19 @@
     var doc = frame.contentDocument;
 
     stopWatch();
+    stopLangWatch();
     lockPlan(win, doc);
     ensureStyle(doc);
     guardLegalNavigation(doc, win);
+
+    var frameLang = readFrameLang(doc);
+    if (frameLang) state.lang = frameLang;
 
     if (state.mesa) injectMesa(doc);
     else injectWeb(doc);
 
     watchPlan(doc);
+    watchLang(doc);
     syncParentBanner();
   }
 
@@ -425,6 +570,7 @@
     frame.addEventListener('load', function () {
       clearTimeout(state.remountTimer);
       stopWatch();
+      stopLangWatch();
       if (!frameDocReady(frame)) return;
       mountIntoFrame();
       state.remountTimer = setTimeout(mountIntoFrame, 400);
@@ -435,9 +581,11 @@
     get FORCE_PLAN() { return FORCE_PLAN; },
     configure: function (opts) {
       opts = opts || {};
-      if (opts.lang === 'en' || opts.lang === 'es') state.lang = opts.lang;
+      var nextLang = normalizeLang(opts.lang);
+      if (nextLang && !state.syncingLang) state.lang = nextLang;
       if (opts.plan) FORCE_PLAN = normalizePlan(opts.plan);
       if (Object.prototype.hasOwnProperty.call(opts, 'mesa')) state.mesa = !!opts.mesa;
+      if (typeof opts.onLangChange === 'function') state.onLangChange = opts.onLangChange;
       syncParentBanner();
       if (opts.remount === false) return;
       if (frameDocReady(state.frame)) mountIntoFrame();
