@@ -216,21 +216,24 @@
     .plan-menu-option[data-plan="basico"] {
       border-color: #e7e5e4; /* border-stone-200 / Básico */
     }
-    .plan-menu-option:hover,
-    .plan-menu-option:focus-visible {
-      background: transparent;
-      background-color: transparent;
-      outline: none;
-    }
+    .plan-menu-option:focus,
+    .plan-menu-option:focus-visible,
     .plan-menu-option:active {
       background: transparent;
       background-color: transparent;
+      outline: none;
     }
     .plan-menu-option[aria-selected="true"] {
       background: transparent;
       background-color: transparent;
       color: #1c1917;
       font-weight: 650;
+    }
+    @media (hover: hover) {
+      .plan-menu-option:hover {
+        background: rgba(0, 0, 0, 0.04);
+        background-color: rgba(0, 0, 0, 0.04);
+      }
     }
     .plan-menu-option[data-plan="digitalizacion-total"]:hover,
     .plan-menu-option[data-plan="digitalizacion-total"]:focus-visible,
@@ -625,7 +628,11 @@
           btn.addEventListener('click', function () {
             setPlan(item.id, true);
             closePlanMenu();
+            btn.blur();
             if (planToggle) planToggle.blur();
+            if (document.activeElement && document.activeElement.blur) {
+              document.activeElement.blur();
+            }
           });
           planMenu.appendChild(btn);
         });
