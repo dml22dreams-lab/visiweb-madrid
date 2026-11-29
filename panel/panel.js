@@ -181,8 +181,8 @@
     }
     var tones = {
       basico: 'bg-stone-100 text-stone-800 ring-stone-200',
-      'gastro-premium': 'bg-amber-50 text-amber-950 ring-amber-200',
-      'digitalizacion-total': 'bg-stone-900 text-white ring-stone-900'
+      'gastro-premium': 'bg-[#f2ece3] text-[#7c4a27] ring-[#dfd6c7]',
+      'digitalizacion-total': 'bg-[#7c4a27] text-white ring-[#7c4a27]'
     };
     return '<span class="inline-flex shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ' +
       (tones[plan.id] || tones.basico) +
@@ -250,7 +250,7 @@
     return '<fieldset class="mt-6"><legend class="text-sm font-semibold">Plan contratado</legend><div class="mt-2 grid gap-2">' +
       PLANS.map(function (plan) {
         var on = current === plan.id;
-        return '<label class="block cursor-pointer rounded-2xl px-4 py-3 text-left transition ' + (on ? 'border-[1.5px] border-amber-400/80 bg-[#fffdf8] shadow-sm' : 'border border-stone-200 bg-white') + '">' +
+        return '<label class="block cursor-pointer rounded-2xl px-4 py-3 text-left transition ' + (on ? 'border-[1.5px] border-[#7c4a27] bg-[#f2ece3] shadow-sm' : 'border border-stone-200 bg-white') + '">' +
           '<input class="sr-only" type="radio" name="plan-tier" data-plan="' + plan.id + '" value="' + plan.id + '"' + (on ? ' checked' : '') + '>' +
           '<span class="flex items-baseline justify-between gap-3"><span class="font-semibold text-stone-900">' + esc(plan.name) + ' <span class="whitespace-nowrap">(' + plan.price + '&nbsp;€)</span></span></span>' +
           '<span class="mt-1 block text-sm font-normal leading-snug text-stone-600">' + esc(plan.summary) + '</span></label>';
@@ -288,7 +288,7 @@
             '<p class="text-sm font-semibold text-stone-800">Vídeo del hero</p>' +
             '<div class="grid grid-cols-3 gap-2">' + videos.map(function (item) {
               var active = ev.tipoVideo === item[0];
-              return '<button type="button" data-eventos-video="' + item[0] + '" aria-pressed="' + (active ? 'true' : 'false') + '" class="rounded-2xl px-2 py-3 text-xs font-semibold ring-1 ' + (active ? 'bg-stone-900 text-white ring-stone-900' : 'bg-stone-50 text-stone-700 ring-stone-200') + '">' + item[1] + '</button>';
+              return '<button type="button" data-eventos-video="' + item[0] + '" aria-pressed="' + (active ? 'true' : 'false') + '" class="rounded-2xl px-2 py-3 text-xs font-semibold ring-1 ' + (active ? 'bg-[#7c4a27] text-white ring-[#7c4a27]' : 'bg-stone-50 text-stone-700 ring-stone-200') + '">' + item[1] + '</button>';
             }).join('') + '</div>' +
             '<label class="block text-sm font-semibold">Eyebrow<input data-eventos="eyebrow" value="' + esc(ev.eyebrow || '') + '" class="mt-1 w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-base outline-none focus:border-stone-300" placeholder="Celebraciones y grupos"></label>' +
             '<label class="block text-sm font-semibold">Título<input data-eventos="title" value="' + esc(ev.title || '') + '" class="mt-1 w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-base outline-none focus:border-stone-300" placeholder="Eventos"></label>' +
@@ -347,7 +347,7 @@
 
   function statusClass(id) {
     if (id === 'activo') return 'bg-emerald-50 text-emerald-800 ring-emerald-200';
-    if (id === 'pendiente_pago') return 'bg-amber-50 text-amber-900 ring-amber-200';
+    if (id === 'pendiente_pago') return 'bg-[#f2ece3] text-[#7c4a27] ring-[#dfd6c7]';
     return 'bg-stone-100 text-stone-600 ring-stone-200';
   }
 
@@ -1195,7 +1195,7 @@
     var mine = message.role === 'user';
     var tone = message.role === 'system'
       ? 'bg-stone-100 text-stone-600'
-      : (mine ? 'bg-stone-900 text-white ml-8' : 'bg-white text-stone-800 ring-1 ring-stone-200 mr-8');
+      : (mine ? 'bg-[#7c4a27] text-white ml-8' : 'bg-white text-stone-800 ring-1 ring-stone-200 mr-8');
     return '<div class="rounded-2xl px-3 py-2 text-sm leading-snug ' + tone + '">' + esc(message.text) + '</div>';
   }
 
@@ -1281,7 +1281,7 @@
         '<header class="flex h-12 shrink-0 items-center gap-2 border-b border-stone-200 bg-white px-3">' +
           '<button type="button" id="close-editor" class="h-10 rounded-md px-2 text-base font-semibold text-black">← Panel</button>' +
           '<p id="collab-title" class="truncate text-sm font-semibold text-stone-900">' + esc(editor.name || 'Nuevo restaurante') + '</p>' +
-          '<span class="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900">Colaborador · sin descarga</span>' +
+          '<span class="rounded-full bg-[#f2ece3] px-2 py-0.5 text-[11px] font-semibold text-[#7c4a27]">Colaborador · sin descarga</span>' +
           '<div class="ml-auto flex h-8 items-center rounded-md bg-stone-100 p-0.5">' +
             '<button type="button" data-collab-preview="web" class="h-7 rounded px-2 text-xs font-medium">Web</button>' +
             '<button type="button" data-collab-preview="mesa" class="h-7 rounded px-2 text-xs font-medium">QR Mesa</button>' +
@@ -1310,7 +1310,7 @@
               '<label class="sr-only" for="collab-chat-input">Mensaje</label>' +
               '<textarea id="collab-chat-input" rows="3" class="w-full resize-none rounded-2xl border border-stone-200 px-3 py-2 text-sm outline-none focus:border-stone-400" placeholder="Escribe un cambio y pulsa Enter · Shift+Enter para salto de línea"></textarea>' +
               '<button type="submit" class="sr-only">Aplicar</button>' +
-              '<button type="button" id="send-proposal" class="mt-2 w-full rounded-full bg-amber-500 px-4 py-3 text-sm font-semibold text-black"' + (state.busy ? ' disabled' : '') + '>' + (state.busy ? 'Enviando…' : 'Enviar propuesta al administrador') + '</button>' +
+              '<button type="button" id="send-proposal" class="mt-2 w-full rounded-full bg-[#7c4a27] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#653b1e]"' + (state.busy ? ' disabled' : '') + '>' + (state.busy ? 'Enviando…' : 'Enviar propuesta al administrador') + '</button>' +
             '</form>' +
           '</section>' +
         '</div>' +
@@ -1616,7 +1616,7 @@
   function proposalStatusClass(estado) {
     if (estado === 'publicada' || estado === 'aprobada') return 'bg-emerald-50 text-emerald-800 ring-emerald-200';
     if (estado === 'rechazada') return 'bg-red-50 text-red-800 ring-red-200';
-    return 'bg-amber-50 text-amber-900 ring-amber-200';
+    return 'bg-[#f2ece3] text-[#7c4a27] ring-[#dfd6c7]';
   }
 
   function formatProposalDate(value) {
@@ -1635,7 +1635,7 @@
             var on = row.id === state.selectedProposalId;
             return (
               '<button type="button" data-proposal="' + esc(row.id) + '" class="w-full rounded-2xl px-3 py-3 text-left ring-1 ' +
-                (on ? 'bg-stone-900 text-white ring-stone-900' : 'bg-white text-stone-800 ring-stone-200') + '">' +
+                (on ? 'bg-[#7c4a27] text-white ring-[#7c4a27]' : 'bg-white text-stone-800 ring-stone-200') + '">' +
                 '<span class="block truncate text-sm font-semibold">' + esc(row.nombre_local || 'Sin nombre') + '</span>' +
                 '<span class="mt-1 block truncate text-xs ' + (on ? 'text-stone-300' : 'text-stone-500') + '">' + esc(row.correo_colaborador || '') + '</span>' +
                 '<span class="mt-2 flex items-center justify-between gap-2">' +
@@ -1700,8 +1700,8 @@
                 '<button type="button" data-proposal-viewport="mobile" class="h-7 rounded px-2 text-xs font-medium">Móvil · 390px</button>' +
                 '<button type="button" data-proposal-viewport="desktop" class="h-7 rounded px-2 text-xs font-medium">Escritorio · 100%</button>' +
               '</div>' +
-              '<button type="button" id="download-data-js" class="ml-auto rounded-full bg-stone-900 px-4 py-2 text-xs font-semibold text-white">Descargar data.js</button>' +
-              '<button type="button" id="approve-proposal" class="rounded-full bg-amber-500 px-4 py-2 text-xs font-semibold text-black">Aprobada / Publicada</button>' +
+              '<button type="button" id="download-data-js" class="ml-auto rounded-full bg-[#7c4a27] px-4 py-2 text-xs font-semibold text-white">Descargar data.js</button>' +
+              '<button type="button" id="approve-proposal" class="rounded-full bg-[#7c4a27] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#653b1e]">Aprobada / Publicada</button>' +
             '</div>' +
             '<div class="relative flex min-h-0 flex-1 justify-center overflow-auto bg-stone-100 p-4">' +
               '<p id="proposal-empty" class="absolute inset-0 grid place-items-center text-sm text-stone-500">Selecciona una propuesta para revisarla.</p>' +
@@ -1782,7 +1782,7 @@
           '<label class="block text-sm font-semibold">Contraseña' +
             '<input id="login-password" name="password" type="password" autocomplete="current-password" required class="mt-1 w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-base outline-none focus:border-stone-300">' +
           '</label>' +
-          '<button type="submit" class="w-full rounded-full bg-stone-900 px-4 py-3 text-sm font-semibold text-white"' + (state.busy ? ' disabled' : '') + '>' + (state.busy ? 'Entrando…' : 'Entrar') + '</button>' +
+          '<button type="submit" class="w-full rounded-full bg-[#7c4a27] px-4 py-3 text-sm font-semibold text-white"' + (state.busy ? ' disabled' : '') + '>' + (state.busy ? 'Entrando…' : 'Entrar') + '</button>' +
         '</form>' +
       '</main>';
   }
@@ -1797,7 +1797,7 @@
           '<p class="mt-2 font-serif text-4xl tracking-tight">' + closed.length + '</p>' +
           '<p class="mt-1 text-sm text-stone-500">Locales activos · ' + esc(euros(sales)) + '</p>' +
         '</article>' +
-        '<article class="rounded-2xl bg-stone-900 p-5 text-white shadow-sm">' +
+        '<article class="rounded-2xl bg-[#7c4a27] p-5 text-white shadow-sm">' +
           '<p class="text-xs font-semibold uppercase tracking-[0.14em] text-stone-300">Comisión estimada 25 %</p>' +
           '<p class="mt-2 font-serif text-4xl tracking-tight">' + esc(euros(sales * 0.25)) + '</p>' +
           '<p class="mt-1 text-sm text-stone-300">Sobre los planes de los locales activos</p>' +
@@ -1815,7 +1815,7 @@
           '<p class="text-xs font-semibold uppercase tracking-[0.14em] text-stone-500">Total de restaurantes activos</p>' +
           '<p class="mt-2 font-serif text-4xl tracking-tight">' + active.length + '</p>' +
         '</article>' +
-        '<article class="rounded-2xl bg-stone-900 p-5 text-white shadow-sm">' +
+        '<article class="rounded-2xl bg-[#7c4a27] p-5 text-white shadow-sm">' +
           '<p class="text-xs font-semibold uppercase tracking-[0.14em] text-stone-300">Ingresos totales cerrados</p>' +
           '<p class="mt-2 font-serif text-4xl tracking-tight">' + esc(euros(revenue)) + '</p>' +
         '</article>' +
@@ -1845,7 +1845,7 @@
         (admin ? '<p class="mt-3 text-sm text-stone-600">Creado por <span class="font-semibold text-stone-900">' + esc(ownerName(restaurant)) + '</span></p>' : '') +
         status +
         '<div class="mt-5 flex flex-wrap gap-2">' +
-          '<button type="button" data-copy="' + esc(restaurant.slug) + '" data-copy-plan="' + esc(normalizePlanId(restaurant.plan_tier) || '') + '" class="rounded-full bg-stone-900 px-4 py-2 text-sm font-semibold text-white">' + (state.copied === restaurant.slug ? 'Enlace copiado' : 'Copiar enlace de demo') + '</button>' +
+          '<button type="button" data-copy="' + esc(restaurant.slug) + '" data-copy-plan="' + esc(normalizePlanId(restaurant.plan_tier) || '') + '" class="rounded-full bg-[#7c4a27] px-4 py-2 text-sm font-semibold text-white">' + (state.copied === restaurant.slug ? 'Enlace copiado' : 'Copiar enlace de demo') + '</button>' +
           '<a href="' + esc(demoUrl(restaurant.slug, restaurant.plan_tier)) + '" target="_blank" rel="noopener" class="rounded-full bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-800">Vista previa</a>' +
           '<button type="button" data-edit="' + esc(restaurant.id) + '" class="rounded-full bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-800">Editar</button>' +
           (admin ? '<button type="button" data-delete="' + esc(restaurant.id) + '" class="rounded-full px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">Eliminar</button>' : '') +
@@ -1885,7 +1885,7 @@
             '<p class="mt-1.5 text-sm text-stone-500">' + esc(projectStatusLabel(row.estado)) + ' · ' + esc(formatProposalDate(row.updated_at || row.created_at)) + '</p>' +
             (plan ? '<p class="mt-2 text-xs leading-snug text-stone-500">' + esc(plan.summary) + '</p>' : '') +
             '<div class="mt-5 flex flex-wrap gap-2">' +
-              '<button type="button" data-open-project="' + esc(row.id) + '" class="rounded-full bg-stone-900 px-4 py-2 text-sm font-semibold text-white">Abrir</button>' +
+              '<button type="button" data-open-project="' + esc(row.id) + '" class="rounded-full bg-[#7c4a27] px-4 py-2 text-sm font-semibold text-white">Abrir</button>' +
               (plan ? '<a href="' + esc(demoUrl(slug, plan.id)) + '" target="_blank" rel="noopener" class="rounded-full bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-800">Vista previa</a>' : '') +
             '</div>' +
           '</div>' +
@@ -1927,7 +1927,7 @@
                             (plan ? planBadge(plan.id) : '') +
                           '</p>' +
                         '</div>' +
-                        '<button type="button" data-open-project="' + esc(row.id) + '" class="rounded-full bg-stone-900 px-3 py-1.5 text-xs font-semibold text-white">Abrir</button>' +
+                        '<button type="button" data-open-project="' + esc(row.id) + '" class="rounded-full bg-[#7c4a27] px-3 py-1.5 text-xs font-semibold text-white">Abrir</button>' +
                         '<button type="button" data-delete-project="' + esc(row.id) + '" class="rounded-full p-2 text-stone-400 transition hover:bg-red-50 hover:text-red-700" title="Eliminar" aria-label="Eliminar">' + trashIcon() + '</button>' +
                       '</div>'
                     );
@@ -1953,7 +1953,7 @@
             '<label class="block min-w-0 flex-1 text-xs font-semibold uppercase tracking-[0.12em] text-stone-500">Carpeta / slug del local' +
               '<input id="github-slug" type="text" value="' + esc(state.githubSlug || '') + '" placeholder="bar-el-roble" class="mt-1 w-full rounded-2xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold normal-case tracking-normal text-stone-900 outline-none focus:border-stone-400">' +
             '</label>' +
-            '<button type="button" id="github-publish" class="rounded-full bg-stone-900 px-4 py-2.5 text-sm font-semibold text-white"' + (state.githubBusy ? ' disabled' : '') + '>' + (state.githubBusy ? 'Subiendo…' : 'Subir cambios a GitHub') + '</button>' +
+            '<button type="button" id="github-publish" class="rounded-full bg-[#7c4a27] px-4 py-2.5 text-sm font-semibold text-white"' + (state.githubBusy ? ' disabled' : '') + '>' + (state.githubBusy ? 'Subiendo…' : 'Subir cambios a GitHub') + '</button>' +
             '<button type="button" id="github-close" class="rounded-full px-3 py-2.5 text-sm font-semibold text-stone-500">Cerrar</button>' +
           '</div>' +
           (state.githubNotice ? '<p class="mx-auto mt-2 max-w-3xl text-sm text-emerald-700">' + esc(state.githubNotice) + '</p>' : '') +
@@ -1983,16 +1983,29 @@
     };
   }
 
+  function pageScrollY() {
+    return window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+  }
+
+  function restorePageScroll(y) {
+    if (y == null) return;
+    window.scrollTo(0, y);
+    requestAnimationFrame(function () { window.scrollTo(0, y); });
+  }
+
   function openCreateModal() {
+    if (state.createModal && state.createModal.open) return;
+    state.createModalScrollY = pageScrollY();
     state.createModal = blankCreateModal();
-    state.error = '';
-    state.notice = '';
-    render();
+    renderCreateModal();
   }
 
   function closeCreateModal() {
+    var scrollY = state.createModalScrollY != null ? state.createModalScrollY : pageScrollY();
     state.createModal = null;
-    render();
+    state.createModalScrollY = null;
+    renderCreateModal();
+    restorePageScroll(scrollY);
   }
 
   function askConfirm(opts) {
@@ -2026,7 +2039,7 @@
     var root = document.createElement('div');
     root.id = 'confirm-modal';
     root.innerHTML =
-      '<div id="confirm-modal-backdrop" class="fixed inset-0 z-[100] flex items-center justify-center bg-stone-900/45 px-4 py-6 backdrop-blur-[2px]">' +
+      '<div id="confirm-modal-backdrop" class="fixed inset-0 z-[100] flex items-center justify-center bg-[#7c4a27]/45 px-4 py-6 backdrop-blur-[2px]">' +
         '<div class="w-full max-w-md rounded-2xl border border-stone-200/80 bg-white p-6 shadow-[0_20px_50px_rgba(28,25,23,0.18)]" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">' +
           '<h2 id="confirm-modal-title" class="font-serif text-2xl text-stone-900">' + esc(modal.title) + '</h2>' +
           (modal.name
@@ -2086,7 +2099,7 @@
     return (
       '<article class="flex min-w-0 flex-col rounded-2xl p-4 transition ' +
         (on
-          ? 'border-[1.5px] border-amber-400/80 bg-[#fffdf8] shadow-[0_6px_24px_rgba(28,25,23,0.07)]'
+          ? 'border-[1.5px] border-[#7c4a27] bg-white shadow-[0_4px_16px_rgba(124,74,39,0.12)]'
           : 'border border-stone-200/90 bg-white shadow-sm hover:border-stone-300') +
       '">' +
         '<button type="button" data-create-plan="' + esc(plan.id) + '" class="w-full text-left">' +
@@ -2115,8 +2128,10 @@
               }).join('') +
             '</ul>'
           : '') +
-        '<button type="button" data-create-plan="' + esc(plan.id) + '" class="mt-auto pt-4 w-full rounded-full px-3 py-2.5 text-sm font-semibold transition ' +
-          (on ? 'bg-[#f59e0b] text-black shadow-sm' : 'border border-stone-200 bg-white text-stone-900 hover:border-stone-300') + '">' +
+        '<button type="button" data-create-plan="' + esc(plan.id) + '" class="mt-auto pt-4 w-full rounded-full px-3 py-2.5 text-sm font-semibold ' +
+          (on
+            ? 'create-plan-selected bg-[#7c4a27] text-white shadow-sm'
+            : 'border border-stone-200 bg-white text-stone-900 transition hover:border-stone-300') + '">' +
           (on ? 'Seleccionado' : 'Elegir este') +
         '</button>' +
       '</article>'
@@ -2127,15 +2142,22 @@
     var existing = document.getElementById('create-restaurant-modal');
     if (existing) existing.remove();
     var modal = state.createModal;
-    if (!modal || !modal.open) return;
+    if (!modal || !modal.open) {
+      document.body.classList.remove('vw-create-modal-open');
+      document.body.style.removeProperty('top');
+      document.body.style.removeProperty('padding-right');
+      return;
+    }
     var people = assigneeOptions();
     var assigneeLocked = !isAdmin() && people.length <= 1;
-    var fieldClass = 'mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-base text-stone-900 outline-none transition focus:border-amber-400/70 focus:shadow-[0_0_0_3px_rgba(245,158,11,0.12)]';
+    var fieldClass = 'mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-base text-stone-900 outline-none transition focus:border-[#7c4a27] focus:shadow-none';
     var labelClass = 'block text-sm font-semibold text-stone-800';
     var root = document.createElement('div');
     root.id = 'create-restaurant-modal';
+    root.className = 'fixed inset-0 z-[90]';
+    root.setAttribute('aria-hidden', 'false');
     root.innerHTML =
-      '<div id="create-modal-backdrop" class="fixed inset-0 z-[90] flex items-start justify-center overflow-y-auto bg-stone-900/45 px-3 py-5 backdrop-blur-[2px] sm:px-4 sm:py-10">' +
+      '<div id="create-modal-backdrop" class="absolute inset-0 flex items-start justify-center overflow-y-auto overscroll-contain bg-[#7c4a27]/45 px-3 py-5 backdrop-blur-[2px] sm:px-4 sm:py-10">' +
         '<div class="my-auto w-full max-w-5xl overflow-hidden rounded-2xl border border-stone-200/80 bg-[#faf9f7] shadow-[0_24px_60px_rgba(28,25,23,0.18)] sm:rounded-3xl" role="dialog" aria-modal="true" aria-labelledby="create-restaurant-title">' +
           '<div class="flex items-start justify-between gap-3 border-b border-stone-200/80 bg-[#f7f5f1] px-5 py-5 sm:px-7 sm:py-6">' +
             '<div class="min-w-0">' +
@@ -2151,9 +2173,9 @@
                 '<input data-create="name" type="text" required value="' + esc(modal.name) + '" placeholder="Bar El Roble" class="' + fieldClass + '">' +
               '</label>' +
               '<label class="' + labelClass + '">Slug / Carpeta' +
-                '<span class="mt-1.5 flex overflow-hidden rounded-xl border border-stone-200 bg-white transition focus-within:border-amber-400/70 focus-within:shadow-[0_0_0_3px_rgba(245,158,11,0.12)]">' +
+                '<span class="mt-1.5 flex overflow-hidden rounded-xl border border-stone-200 bg-[#faf7f2] transition">' +
                   '<span class="select-none px-3 py-3 text-sm text-stone-400">/r/</span>' +
-                  '<input data-create="slug" type="text" required value="' + esc(modal.slug) + '" placeholder="bar-el-roble" class="w-full bg-transparent py-3 pr-4 text-base outline-none">' +
+                  '<input data-create="slug" type="text" readonly tabindex="-1" aria-readonly="true" value="' + esc(modal.slug) + '" placeholder="bar-el-roble" class="vw-slug-readonly w-full cursor-default bg-transparent py-3 pr-4 text-base text-[#7c4a27] outline-none caret-transparent select-none">' +
                 '</span>' +
               '</label>' +
             '</div>' +
@@ -2185,25 +2207,31 @@
                     '<input data-create="address" type="text" value="' + esc(modal.address) + '" placeholder="Calle, ciudad" class="' + fieldClass + '">' +
                   '</label>' +
                 '</div>' +
-                '<button type="button" id="create-notes-toggle" class="rounded-full border border-dashed border-stone-300 px-4 py-2.5 text-sm font-semibold text-stone-700 hover:border-stone-400 hover:bg-stone-50">' +
+                '<button type="button" id="create-notes-toggle" class="rounded-full border border-solid border-[#dfd6c7] bg-[#faf7f2] px-4 py-2.5 text-sm font-semibold text-[#7c4a27] hover:border-[#7c4a27] hover:bg-[#f2ece3] focus:border-[#7c4a27] focus:outline-none focus:shadow-none">' +
                   (modal.notesOpen ? '− Ocultar carta o notas' : '+ Añadir carta o notas iniciales') +
                 '</button>' +
-                (modal.notesOpen
-                  ? '<label class="' + labelClass + '">Carta o notas iniciales' +
-                      '<textarea data-create="notes" rows="4" placeholder="Entrantes, platos estrella, tono de la web…" class="' + fieldClass + ' resize-y">' + esc(modal.notes) + '</textarea>' +
-                    '</label>'
-                  : '') +
+                '<div id="create-notes-panel"' + (modal.notesOpen ? '' : ' hidden') + '>' +
+                  '<label class="' + labelClass + ' mt-5 block">Carta o notas iniciales' +
+                    '<textarea data-create="notes" rows="4" placeholder="Entrantes, platos estrella, tono de la web…" class="' + fieldClass + ' resize-y">' + esc(modal.notes) + '</textarea>' +
+                  '</label>' +
+                '</div>' +
               '</div>' +
             '</section>' +
             '<div class="flex flex-col-reverse gap-2 border-t border-stone-200/80 pt-5 sm:flex-row sm:items-center sm:justify-end sm:gap-3">' +
               '<button type="button" id="create-modal-cancel" class="rounded-full px-4 py-3 text-sm font-semibold text-stone-500 hover:bg-stone-100/80 hover:text-stone-700">Cancelar</button>' +
-              '<button type="submit" class="rounded-full bg-[#f59e0b] px-6 py-3 text-sm font-semibold text-black shadow-sm transition hover:bg-[#f4a312]"' + (modal.busy ? ' disabled' : '') + '>' +
+              '<button type="submit" class="rounded-full bg-[#7c4a27] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#653b1e]"' + (modal.busy ? ' disabled' : '') + '>' +
                 (modal.busy ? 'Creando…' : 'Crear y abrir editor') +
               '</button>' +
             '</div>' +
           '</form>' +
         '</div>' +
       '</div>';
+    var lockY = state.createModalScrollY != null ? state.createModalScrollY : pageScrollY();
+    state.createModalScrollY = lockY;
+    var scrollbarGap = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
+    document.body.classList.add('vw-create-modal-open');
+    document.body.style.top = '-' + lockY + 'px';
+    if (scrollbarGap) document.body.style.paddingRight = scrollbarGap + 'px';
     document.body.appendChild(root);
   }
 
@@ -2298,7 +2326,7 @@
       homeBody =
         '<div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">' +
           '<h1 class="font-serif text-2xl tracking-tight text-stone-900">Personas y colaboradores</h1>' +
-          '<button type="button" id="new-restaurant" class="rounded-full bg-amber-500 px-4 py-2.5 text-sm font-semibold text-black shadow-sm transition hover:bg-amber-400">+ Nuevo Restaurante</button>' +
+          '<button type="button" id="new-restaurant" class="rounded-full bg-[#7c4a27] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#653b1e]">+ Nuevo Restaurante</button>' +
         '</div>' +
         '<div class="mt-5 grid gap-3.5">' +
           (state.adminPeople.length
@@ -2310,7 +2338,7 @@
         '<div class="mt-6">' + agencySummary() + '</div>' +
         '<div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">' +
           '<h1 class="font-serif text-2xl tracking-tight text-stone-900">Todos los restaurantes</h1>' +
-          '<button type="button" id="new-restaurant" class="rounded-full bg-amber-500 px-4 py-2.5 text-sm font-semibold text-black shadow-sm transition hover:bg-amber-400">+ Nuevo Restaurante</button>' +
+          '<button type="button" id="new-restaurant" class="rounded-full bg-[#7c4a27] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#653b1e]">+ Nuevo Restaurante</button>' +
         '</div>' +
         '<div class="mt-5 grid gap-3.5">' +
           (state.restaurants.length
@@ -2322,7 +2350,7 @@
         '<div class="mt-6">' + summary() + '</div>' +
         '<div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">' +
           '<h1 class="font-serif text-2xl tracking-tight text-stone-900">Tus restaurantes</h1>' +
-          '<button type="button" id="new-restaurant" class="rounded-full bg-amber-500 px-4 py-2.5 text-sm font-semibold text-black shadow-sm transition hover:bg-amber-400">+ Nuevo Restaurante</button>' +
+          '<button type="button" id="new-restaurant" class="rounded-full bg-[#7c4a27] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#653b1e]">+ Nuevo Restaurante</button>' +
         '</div>' +
         '<div class="mt-5 grid gap-3.5">' +
           (state.myProjects.length
@@ -2367,7 +2395,7 @@
   function allergenButtons(item, catIndex, itemIndex) {
     return '<div class="mt-2 flex flex-wrap gap-2">' + ALLERGENS.map(function (allergen) {
       var on = item.allergens.indexOf(allergen[0]) >= 0;
-      return '<button type="button" data-allergen="' + allergen[0] + '" data-cat="' + catIndex + '" data-item="' + itemIndex + '" aria-pressed="' + (on ? 'true' : 'false') + '" class="rounded-2xl px-3 py-2 text-left text-xs font-semibold ring-1 ' + (on ? 'bg-stone-900 text-white ring-stone-900' : 'bg-white text-stone-700 ring-stone-200') + '"><span class="mr-1 font-bold">' + allergen[1] + '</span>' + allergen[2] + '</button>';
+      return '<button type="button" data-allergen="' + allergen[0] + '" data-cat="' + catIndex + '" data-item="' + itemIndex + '" aria-pressed="' + (on ? 'true' : 'false') + '" class="rounded-2xl px-3 py-2 text-left text-xs font-semibold ring-1 ' + (on ? 'bg-[#7c4a27] text-white ring-[#7c4a27]' : 'bg-white text-stone-700 ring-stone-200') + '"><span class="mr-1 font-bold">' + allergen[1] + '</span>' + allergen[2] + '</button>';
     }).join('') + '</div>';
   }
 
@@ -2407,9 +2435,9 @@
         '<h1 class="mt-4 font-serif text-3xl">' + (editor.id ? 'Editar restaurante' : 'Nuevo restaurante') + '</h1>' +
         planPicker(editor) +
         '<div class="mt-4 grid grid-cols-3 gap-2 text-sm font-semibold">' +
-          '<button type="button" data-step="a" class="rounded-full px-3 py-2 text-center ' + (editor.step === 'a' ? 'bg-stone-900 text-white' : 'bg-white text-stone-500 ring-1 ring-stone-200') + '">1 · Datos</button>' +
-          '<button type="button" data-step="b" class="rounded-full px-3 py-2 text-center ' + (editor.step === 'b' ? 'bg-stone-900 text-white' : 'bg-white text-stone-500 ring-1 ring-stone-200') + '">2 · Carta</button>' +
-          '<button type="button" data-step="c" class="rounded-full px-3 py-2 text-center ' + (editor.step === 'c' ? 'bg-stone-900 text-white' : 'bg-white text-stone-500 ring-1 ring-stone-200') + '">3 · Diseño</button>' +
+          '<button type="button" data-step="a" class="rounded-full px-3 py-2 text-center ' + (editor.step === 'a' ? 'bg-[#7c4a27] text-white' : 'bg-white text-stone-500 ring-1 ring-stone-200') + '">1 · Datos</button>' +
+          '<button type="button" data-step="b" class="rounded-full px-3 py-2 text-center ' + (editor.step === 'b' ? 'bg-[#7c4a27] text-white' : 'bg-white text-stone-500 ring-1 ring-stone-200') + '">2 · Carta</button>' +
+          '<button type="button" data-step="c" class="rounded-full px-3 py-2 text-center ' + (editor.step === 'c' ? 'bg-[#7c4a27] text-white' : 'bg-white text-stone-500 ring-1 ring-stone-200') + '">3 · Diseño</button>' +
         '</div>' +
         '<div class="mt-4">' + banner() + '</div>' +
         (editor.step === 'b' ? renderStepB(editor) : editor.step === 'c' ? renderStepC(editor) : renderStepA(editor)) +
@@ -2421,7 +2449,7 @@
     return (
       '<form id="step-a" class="mt-6 space-y-4">' +
         field('Nombre', input('name', editor.name, 'required autocomplete="organization"')) +
-        field('Enlace', '<span class="mt-1 flex overflow-hidden rounded-2xl border border-stone-200 bg-white focus-within:border-stone-300"><span class="px-3 py-3 text-sm text-stone-400">/r/</span><input data-field="slug" value="' + esc(editor.slug) + '" required class="w-full bg-transparent py-3 pr-4 text-base outline-none"></span>') +
+        field('Enlace', '<span class="mt-1 flex overflow-hidden rounded-2xl border border-stone-200 bg-[#faf7f2]"><span class="px-3 py-3 text-sm text-stone-400">/r/</span><input data-field="slug" value="' + esc(editor.slug) + '" readonly tabindex="-1" aria-readonly="true" required class="vw-slug-readonly w-full cursor-default bg-transparent py-3 pr-4 text-base text-[#7c4a27] outline-none caret-transparent select-none"></span>') +
         field('Frase corta', input('tagline', editor.tagline, 'maxlength="140"')) +
         '<div class="grid gap-4 sm:grid-cols-2">' +
           field('Teléfono', input('phone', editor.phone, 'type="tel" autocomplete="tel"')) +
@@ -2436,7 +2464,7 @@
           (cover ? '<img src="' + esc(cover) + '" alt="" class="mt-2 aspect-[16/9] w-full rounded-3xl object-cover">' : '') +
           '<input data-file="cover" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" class="mt-2 block w-full text-sm">' +
         '</div>' +
-        '<button type="submit" class="w-full rounded-full bg-stone-900 px-4 py-3 text-sm font-semibold text-white"' + (state.busy ? ' disabled' : '') + '>' + (state.busy ? 'Guardando…' : 'Continuar a la carta') + '</button>' +
+        '<button type="submit" class="w-full rounded-full bg-[#7c4a27] px-4 py-3 text-sm font-semibold text-white"' + (state.busy ? ' disabled' : '') + '>' + (state.busy ? 'Guardando…' : 'Continuar a la carta') + '</button>' +
       '</form>'
     );
   }
@@ -2461,15 +2489,15 @@
   var DAY_LABELS = { lun: 'Lun', mar: 'Mar', mie: 'Mié', jue: 'Jue', vie: 'Vie', sab: 'Sáb', dom: 'Dom' };
 
   function pickButton(group, id, on, inner, extra) {
-    return '<button type="button" data-design="' + group + '" data-value="' + id + '"' + (extra || '') + ' aria-pressed="' + (on ? 'true' : 'false') + '" class="flex min-h-[96px] flex-col items-start justify-between rounded-3xl p-3 text-left text-sm font-semibold ring-1 ' + (on ? 'bg-stone-900 text-white ring-stone-900' : 'bg-white text-stone-800 ring-stone-200') + '">' + inner + '</button>';
+    return '<button type="button" data-design="' + group + '" data-value="' + id + '"' + (extra || '') + ' aria-pressed="' + (on ? 'true' : 'false') + '" class="flex min-h-[96px] flex-col items-start justify-between rounded-3xl p-3 text-left text-sm font-semibold ring-1 ' + (on ? 'bg-[#7c4a27] text-white ring-[#7c4a27]' : 'bg-white text-stone-800 ring-stone-200') + '">' + inner + '</button>';
   }
 
   function styleCard(group, id, on, preview, label) {
     var check = on
-      ? '<span class="absolute right-2.5 top-2.5 flex h-5 w-5 items-center justify-center rounded-full text-white" style="background:#18181B" aria-hidden="true"><svg viewBox="0 0 16 16" class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.3 6.4 11.1 12.5 4.8"/></svg></span>'
+      ? '<span class="absolute right-2.5 top-2.5 flex h-5 w-5 items-center justify-center rounded-full text-white" style="background:#7c4a27" aria-hidden="true"><svg viewBox="0 0 16 16" class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.3 6.4 11.1 12.5 4.8"/></svg></span>'
       : '';
     var frame = on
-      ? 'background:#FAF9F6;border:2px solid #18181B'
+      ? 'background:#faf7f2;border:2px solid #7c4a27'
       : 'background:#fff;border:1px solid #e7e5e4';
     return '<button type="button" data-design="' + group + '" data-value="' + id + '" aria-pressed="' + (on ? 'true' : 'false') + '" class="relative flex min-h-[112px] flex-col items-start justify-between gap-3 rounded-3xl p-3 pr-9 text-left text-sm font-semibold text-stone-900" style="' + frame + '">' + check + preview + '<span>' + label + '</span></button>';
   }
@@ -2497,7 +2525,7 @@
     if (rank >= 3) options.push(['multi', 'Hasta 3 idiomas']);
     return '<div class="grid gap-2 sm:grid-cols-3">' + options.map(function (item) {
       var on = current === item[0];
-      return '<button type="button" data-lang="' + item[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '" class="rounded-2xl px-3 py-3 text-sm font-semibold ring-1 ' + (on ? 'bg-[#FAF9F6] text-stone-900 ring-2 ring-[#18181B]' : 'bg-white text-stone-700 ring-stone-200') + '">' + item[1] + '</button>';
+      return '<button type="button" data-lang="' + item[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '" class="rounded-2xl px-3 py-3 text-sm font-semibold ring-1 ' + (on ? 'bg-[#faf7f2] text-[#7c4a27] ring-2 ring-[#7c4a27]' : 'bg-white text-stone-700 ring-stone-200') + '">' + item[1] + '</button>';
     }).join('') + '</div>';
   }
 
@@ -2538,7 +2566,7 @@
     ];
     return (
       '<div id="step-c" class="mt-6 space-y-8">' +
-        '<button type="button" id="live-preview" class="w-full rounded-full bg-stone-900 px-4 py-4 text-base font-semibold text-white"' + (state.busy || !editor.slug ? ' disabled' : '') + '>Vista previa en vivo</button>' +
+        '<button type="button" id="live-preview" class="w-full rounded-full bg-[#7c4a27] px-4 py-4 text-base font-semibold text-white"' + (state.busy || !editor.slug ? ' disabled' : '') + '>Vista previa en vivo</button>' +
         '<section class="space-y-3"><h2 class="text-lg font-semibold">Tema de color</h2><div class="grid grid-cols-2 gap-2">' +
           themes.map(function (item) {
             return styleCard('theme', item[0], design.theme === item[0], themeSwatches(item[2]), item[1]);
@@ -2588,7 +2616,7 @@
             '<label class="block text-sm font-semibold">Postre o bebida incluidos<input data-daily="incluido" value="' + esc(editor.daily_menu.incluido) + '" class="mt-1 w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-base outline-none focus:border-stone-300"></label>' +
             '<div class="grid grid-cols-4 gap-2 sm:grid-cols-7">' + window.VisiwebDesign.days.map(function (day) {
               var on = editor.daily_menu.days.indexOf(day) >= 0;
-              return '<button type="button" data-day="' + day + '" aria-pressed="' + (on ? 'true' : 'false') + '" class="rounded-2xl px-2 py-3 text-sm font-semibold ring-1 ' + (on ? 'bg-stone-900 text-white ring-stone-900' : 'bg-white text-stone-600 ring-stone-200') + '">' + DAY_LABELS[day] + '</button>';
+              return '<button type="button" data-day="' + day + '" aria-pressed="' + (on ? 'true' : 'false') + '" class="rounded-2xl px-2 py-3 text-sm font-semibold ring-1 ' + (on ? 'bg-[#7c4a27] text-white ring-[#7c4a27]' : 'bg-white text-stone-600 ring-stone-200') + '">' + DAY_LABELS[day] + '</button>';
             }).join('') + '</div>'
           : '') +
         '</section>' +
@@ -2622,7 +2650,7 @@
               toggleButton('mesa.prices', 'Mostrar precios', design.mesa.prices) +
               toggleButton('mesa.tags', 'Iconos de etiquetas', design.mesa.tags)) +
         '</section>' +
-        '<button type="button" id="save-design" class="w-full rounded-full bg-stone-900 px-4 py-4 text-base font-semibold text-white"' + (state.busy ? ' disabled' : '') + '>' + (state.busy ? 'Guardando…' : 'Guardar diseño') + '</button>' +
+        '<button type="button" id="save-design" class="w-full rounded-full bg-[#7c4a27] px-4 py-4 text-base font-semibold text-white"' + (state.busy ? ' disabled' : '') + '>' + (state.busy ? 'Guardando…' : 'Guardar diseño') + '</button>' +
       '</div>'
     );
   }
@@ -2652,7 +2680,7 @@
         '<button type="button" id="add-category" class="w-full rounded-full bg-white px-4 py-3 text-sm font-semibold text-stone-800 ring-1 ring-stone-200">+ Añadir categoría</button>' +
         '<div class="grid grid-cols-2 gap-2">' +
           '<button type="button" id="back-step" class="rounded-full bg-stone-100 px-4 py-3 text-sm font-semibold">Atrás</button>' +
-          '<button type="submit" class="rounded-full bg-stone-900 px-4 py-3 text-sm font-semibold text-white"' + (state.busy ? ' disabled' : '') + '>' + (state.busy ? 'Guardando…' : 'Guardar carta') + '</button>' +
+          '<button type="submit" class="rounded-full bg-[#7c4a27] px-4 py-3 text-sm font-semibold text-white"' + (state.busy ? ' disabled' : '') + '>' + (state.busy ? 'Guardando…' : 'Guardar carta') + '</button>' +
         '</div>' +
       '</form>'
     );
@@ -3365,16 +3393,14 @@
     if (createField && state.createModal) {
       if (createField === 'name') {
         state.createModal.name = event.target.value;
-        if (state.createModal.autoSlug) {
-          state.createModal.slug = slugify(event.target.value);
-          var slugNode = document.querySelector('#create-restaurant-modal [data-create="slug"]');
-          if (slugNode) slugNode.value = state.createModal.slug;
-        }
+        state.createModal.autoSlug = true;
+        state.createModal.slug = slugify(event.target.value);
+        var slugNode = document.querySelector('#create-restaurant-modal [data-create="slug"]');
+        if (slugNode) slugNode.value = state.createModal.slug;
         return;
       }
       if (createField === 'slug') {
-        state.createModal.autoSlug = false;
-        state.createModal.slug = event.target.value;
+        event.target.value = state.createModal.slug || '';
         return;
       }
       if (createField === 'cuisine' || createField === 'phone' || createField === 'address' || createField === 'notes') {
@@ -3387,6 +3413,21 @@
     if (event.target && event.target.dataset && event.target.dataset.create === 'assigneeId' && state.createModal) {
       state.createModal.assigneeId = event.target.value;
     }
+  });
+
+  document.addEventListener('focusin', function (event) {
+    var el = event.target;
+    if (!el || !el.classList || !el.classList.contains('vw-slug-readonly')) return;
+    el.blur();
+    if (window.getSelection) window.getSelection().removeAllRanges();
+  });
+
+  document.addEventListener('mousedown', function (event) {
+    var el = event.target;
+    if (!el || !el.classList || !el.classList.contains('vw-slug-readonly')) return;
+    event.preventDefault();
+    if (document.activeElement && document.activeElement !== el) return;
+    el.blur();
   });
 
   document.addEventListener('submit', function (event) {
@@ -3431,11 +3472,20 @@
       return;
     }
     if (button.id === 'create-notes-toggle' && state.createModal) {
-      state.createModal.notesOpen = !state.createModal.notesOpen;
-      renderCreateModal();
+      event.preventDefault();
+      event.stopPropagation();
+      var notesOpen = !state.createModal.notesOpen;
+      state.createModal.notesOpen = notesOpen;
+      button.textContent = notesOpen ? '− Ocultar carta o notas' : '+ Añadir carta o notas iniciales';
+      var notesPanel = document.getElementById('create-notes-panel');
+      if (notesPanel) {
+        if (notesOpen) notesPanel.removeAttribute('hidden');
+        else notesPanel.setAttribute('hidden', '');
+      }
       return;
     }
     if (button.dataset.createPlan && state.createModal) {
+      if (state.createModal.plan === button.dataset.createPlan) return;
       state.createModal.plan = button.dataset.createPlan;
       state.createModal.error = '';
       renderCreateModal();
@@ -3487,8 +3537,7 @@
       return;
     }
     if (fieldName === 'slug') {
-      editor.autoSlug = false;
-      editor.slug = target.value;
+      target.value = editor.slug || '';
       return;
     }
     if (['tagline', 'phone', 'whatsapp', 'address', 'schedule', 'instagram'].indexOf(fieldName) >= 0) {
@@ -3639,6 +3688,8 @@
       return;
     }
     if (button.id === 'new-restaurant') {
+      event.preventDefault();
+      event.stopPropagation();
       openCreateModal();
       return;
     }

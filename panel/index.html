@@ -23,16 +23,47 @@
     };
   </script>
   <style>
-    html { scroll-behavior: smooth; }
+    :root {
+      --vw-brown: #7c4a27;
+      --vw-brown-hover: #653b1e;
+      --vw-brown-muted: #7c4a27;
+      --vw-cream: #faf7f2;
+      --vw-cream-soft: #f2ece3;
+      --vw-border-warm: #dfd6c7;
+      --vw-border-warm-strong: #dfd6c7;
+    }
+    html { scroll-behavior: auto; }
+    body.vw-create-modal-open {
+      position: fixed;
+      left: 0;
+      right: 0;
+      width: 100%;
+      overflow: hidden;
+    }
     body { background:
-      radial-gradient(1200px 500px at 10% -10%, rgba(245, 158, 11, 0.07), transparent 55%),
-      radial-gradient(900px 420px at 100% 0%, rgba(120, 113, 108, 0.06), transparent 50%),
-      #fafaf9;
+      radial-gradient(1200px 500px at 10% -10%, rgba(124, 74, 39, 0.07), transparent 55%),
+      radial-gradient(900px 420px at 100% 0%, rgba(101, 59, 30, 0.05), transparent 50%),
+      var(--vw-cream);
     }
     input, textarea, select {
       background-color: #fff !important;
-      color: #1c1917 !important;
-      caret-color: #1c1917;
+      color: #653b1e !important;
+      caret-color: #7c4a27;
+    }
+    input:focus,
+    input:focus-visible,
+    textarea:focus,
+    textarea:focus-visible,
+    select:focus,
+    select:focus-visible {
+      outline: none !important;
+      border-color: var(--vw-brown) !important;
+      box-shadow: none !important;
+    }
+    #create-restaurant-modal span:focus-within {
+      border-color: var(--vw-brown) !important;
+      box-shadow: none !important;
+      outline: none !important;
     }
     input:-webkit-autofill,
     input:-webkit-autofill:hover,
@@ -44,10 +75,66 @@
     select:-webkit-autofill,
     select:-webkit-autofill:hover,
     select:-webkit-autofill:focus {
-      -webkit-text-fill-color: #1c1917 !important;
-      caret-color: #1c1917;
+      -webkit-text-fill-color: #653b1e !important;
+      caret-color: #7c4a27;
       box-shadow: 0 0 0 1000px #fff inset !important;
       transition: background-color 99999s ease-in-out 0s;
+    }
+    #create-restaurant-modal button.create-plan-selected,
+    #create-restaurant-modal button.create-plan-selected:hover,
+    #create-restaurant-modal button.create-plan-selected:active,
+    #create-restaurant-modal button.create-plan-selected:focus {
+      opacity: 1 !important;
+      transform: none !important;
+      background-color: var(--vw-brown) !important;
+      color: #ffffff !important;
+      box-shadow: 0 1px 2px rgba(124, 74, 39, 0.14) !important;
+    }
+    #new-restaurant,
+    #new-restaurant:hover,
+    #new-restaurant:active,
+    #new-restaurant:focus,
+    #new-restaurant:focus-visible {
+      opacity: 1 !important;
+      transform: none !important;
+      outline: none !important;
+      color: #ffffff !important;
+      transition: background-color 0.12s ease;
+    }
+    #new-restaurant:active {
+      background-color: var(--vw-brown-hover) !important;
+    }
+    #create-notes-toggle {
+      transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+    #create-notes-toggle:hover,
+    #create-notes-toggle:active,
+    #create-notes-toggle:focus,
+    #create-notes-toggle:focus-visible {
+      outline: none !important;
+      box-shadow: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+      border-color: var(--vw-brown) !important;
+      color: var(--vw-brown) !important;
+    }
+    #create-notes-toggle:hover,
+    #create-notes-toggle:active {
+      background-color: var(--vw-cream-soft) !important;
+    }
+    #create-notes-panel[hidden] {
+      display: none !important;
+    }
+    .vw-slug-readonly,
+    .vw-slug-readonly:focus,
+    .vw-slug-readonly:focus-visible {
+      cursor: default !important;
+      caret-color: transparent !important;
+      user-select: none !important;
+      -webkit-user-select: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      pointer-events: none;
     }
     #confirm-modal-backdrop,
     #create-modal-backdrop {
@@ -65,6 +152,6 @@
   <script src="/design.js?v=6"></script>
   <script src="/panel/preview/data.js"></script>
   <script src="/panel/canva.js?v=10"></script>
-  <script src="/panel/panel.js?v=24"></script>
+  <script src="/panel/panel.js?v=32"></script>
 </body>
 </html>
