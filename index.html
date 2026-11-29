@@ -107,6 +107,14 @@
       scrollbar-width: thin;
       scrollbar-color: rgba(120, 113, 108, 0.6) rgba(214, 211, 209, 0.25);
       overflow-x: clip;
+      --header-height: 72px;
+      --planes-scroll-offset: calc(var(--header-height, 80px) + 40px);
+    }
+    #planes-intro,
+    #plan-tabs,
+    #planes,
+    #planes > article {
+      scroll-margin-top: var(--planes-scroll-offset);
     }
 
     html { color-scheme: only light; }
@@ -894,7 +902,7 @@
       <p class="mt-4 border-t border-neutral-100 pt-4 text-center text-xs text-neutral-500 sm:text-sm dark:border-stone-800 dark:text-stone-400">Pago tras tu visto bueno · Bizum o transferencia</p>
     </aside>
 
-    <div id="planes-intro" class="reveal mx-auto max-w-3xl text-center">
+    <div id="planes-intro" class="reveal mx-auto max-w-3xl scroll-mt-[var(--planes-scroll-offset)] text-center">
       <p class="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">Planes y tarifas</p>
       <h2 class="mb-6 mt-2 font-serif text-2xl font-bold leading-tight text-stone-900 dark:text-stone-100 sm:mb-8 sm:text-3xl">Precios claros, sin sorpresas</h2>
     </div>
@@ -905,8 +913,8 @@
       <button type="button" role="tab" data-plan-tab="vip" aria-selected="false" class="rounded-xl border-2 border-transparent px-2 py-3 text-center text-sm font-medium leading-tight text-stone-600 transition-[background-color,border-color,color,box-shadow] duration-300 ease-out hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100">Digitalización Total</button>
     </div>
 
-    <div id="planes" class="stagger mx-auto grid max-w-6xl scroll-mt-28 grid-cols-1 items-start gap-6 pt-1 md:grid-cols-3 md:gap-y-0 md:pt-4">
-      <article id="plan-basico" data-web="basico" data-name="Básico" data-price="120" data-plazo="Entrega lista en 3 días laborables" data-active="25" data-idle="border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900" class="reveal mb-8 hidden h-auto w-full min-w-0 scroll-mt-28 flex flex-col rounded-2xl border border-stone-200 bg-white p-6 opacity-0 shadow-sm hover:shadow-md dark:border-stone-800 dark:bg-stone-900 sm:p-8 md:flex">
+    <div id="planes" class="stagger mx-auto grid max-w-6xl scroll-mt-[var(--planes-scroll-offset)] grid-cols-1 items-start gap-6 pt-1 md:grid-cols-3 md:gap-y-0 md:pt-4">
+      <article id="plan-basico" data-web="basico" data-name="Básico" data-price="120" data-plazo="Entrega lista en 3 días laborables" data-active="25" data-idle="border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900" class="reveal mb-8 hidden h-auto w-full min-w-0 scroll-mt-[var(--planes-scroll-offset)] flex flex-col rounded-2xl border border-stone-200 bg-white p-6 opacity-0 shadow-sm hover:shadow-md dark:border-stone-800 dark:bg-stone-900 sm:p-8 md:flex">
         <header>
           <h3 class="text-lg font-extrabold tracking-tight text-stone-900 dark:text-stone-100">Básico</h3>
           <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">Cervecerías y bares de tapas</p>
@@ -938,7 +946,7 @@
         </div>
       </article>
 
-      <article id="plan-gastro-premium" data-web="gastro" data-name="Gastro Premium" data-price="390" data-plazo="Entrega en 7 a 10 días laborables" data-active="85" data-idle="border border-[#8B5E34] dark:border-[#C4A484] bg-white dark:bg-stone-900" class="reveal relative mb-8 block h-auto w-full min-w-0 scroll-mt-28 flex flex-col rounded-2xl border border-[#8B5E34] bg-white p-6 opacity-100 shadow-sm transition-opacity duration-200 ease-in-out hover:shadow-md dark:border-[#C4A484] dark:bg-stone-900 sm:p-8 md:flex">
+      <article id="plan-gastro-premium" data-web="gastro" data-name="Gastro Premium" data-price="390" data-plazo="Entrega en 7 a 10 días laborables" data-active="85" data-idle="border border-[#8B5E34] dark:border-[#C4A484] bg-white dark:bg-stone-900" class="reveal relative mb-8 block h-auto w-full min-w-0 scroll-mt-[var(--planes-scroll-offset)] flex flex-col rounded-2xl border border-[#8B5E34] bg-white p-6 opacity-100 shadow-sm transition-opacity duration-200 ease-in-out hover:shadow-md dark:border-[#C4A484] dark:bg-stone-900 sm:p-8 md:flex">
         <span class="plan-badge absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-[#E6D5C3] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-stone-900">Recomendado</span>
         <header class="pt-2">
           <h3 class="text-lg font-extrabold tracking-tight text-stone-900 dark:text-stone-100">Gastro Premium</h3>
@@ -974,7 +982,7 @@
         </div>
       </article>
 
-      <article id="plan-digitalizacion-total" data-web="vip" data-name="Digitalización Total" data-price="790" data-plazo="Entrega en 15 a 18 días laborables" data-active="85" data-idle="border border-stone-900 dark:border-stone-100 bg-white dark:bg-stone-900" class="reveal relative mb-8 hidden h-auto w-full min-w-0 scroll-mt-28 flex flex-col rounded-2xl border border-stone-900 bg-white p-6 opacity-0 shadow-sm hover:shadow-md dark:border-stone-100 dark:bg-stone-900 sm:p-8 md:flex">
+      <article id="plan-digitalizacion-total" data-web="vip" data-name="Digitalización Total" data-price="790" data-plazo="Entrega en 15 a 18 días laborables" data-active="85" data-idle="border border-stone-900 dark:border-stone-100 bg-white dark:bg-stone-900" class="reveal relative mb-8 hidden h-auto w-full min-w-0 scroll-mt-[var(--planes-scroll-offset)] flex flex-col rounded-2xl border border-stone-900 bg-white p-6 opacity-0 shadow-sm hover:shadow-md dark:border-stone-100 dark:bg-stone-900 sm:p-8 md:flex">
         <span class="plan-badge absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-stone-900 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white dark:bg-stone-100 dark:text-stone-900">Más completo</span>
         <header class="pt-2">
           <h3 class="text-lg font-extrabold tracking-tight text-stone-900 dark:text-stone-100">Digitalización Total</h3>
@@ -1538,14 +1546,27 @@
       });
       syncToggle();
 
+      function planesScrollOffset() {
+        var header = document.querySelector('header');
+        var headerH = header ? Math.ceil(header.getBoundingClientRect().height) : 72;
+        document.documentElement.style.setProperty('--header-height', headerH + 'px');
+        return headerH + 40;
+      }
+      window.visiwebPlanesScrollOffset = planesScrollOffset;
+
+      function scrollToPlanesSection(behavior) {
+        var intro = document.getElementById('planes-intro');
+        var planes = document.getElementById('planes');
+        var target = intro || planes;
+        if (!target) return;
+        var top = target.getBoundingClientRect().top + window.scrollY - planesScrollOffset();
+        window.scrollTo({ top: Math.max(0, top), behavior: behavior || 'smooth' });
+      }
+
       document.querySelectorAll('a[href="#planes"]').forEach(function (planesLink) {
         planesLink.addEventListener('click', function (event) {
-          var target = document.getElementById('planes-intro') || document.getElementById('planes');
-          if (!target) return;
           event.preventDefault();
-          var header = document.querySelector('header');
-          var top = target.getBoundingClientRect().top + window.scrollY - (header ? header.offsetHeight : 0) - 20;
-          window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+          scrollToPlanesSection('smooth');
           history.pushState(null, '', '#planes');
         });
       });
@@ -2424,8 +2445,17 @@
         webCards.forEach(function (other) { setPicked(other, other === card); });
         selectedWeb = card;
         var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var margin = parseFloat(getComputedStyle(card).scrollMarginTop) || 112;
-        var top = card.getBoundingClientRect().top + window.scrollY - margin;
+        var intro = document.getElementById('planes-intro');
+        var badge = card.querySelector('.plan-badge');
+        var offset = typeof window.visiwebPlanesScrollOffset === 'function'
+          ? window.visiwebPlanesScrollOffset()
+          : ((document.querySelector('header') || {}).offsetHeight || 72) + 40;
+        var anchor = intro || badge || card;
+        var top = anchor.getBoundingClientRect().top + window.scrollY - offset;
+        if (badge && intro) {
+          var badgeLimit = badge.getBoundingClientRect().top + window.scrollY - offset;
+          if (badgeLimit < top) top = badgeLimit;
+        }
         window.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' });
         highlightPlanCard(card);
       }
