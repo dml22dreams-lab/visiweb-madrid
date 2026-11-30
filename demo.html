@@ -407,7 +407,7 @@
       } catch (e) { /* ignore */ }
     })();
   </script>
-  <script src="./demo-guides.js?v=langsync2"></script>
+  <script src="./demo-guides.js?v=preview-sync1"></script>
 </head>
 <body>
   <div id="demo-sales-banner">
@@ -720,10 +720,11 @@
       }
 
       function srcFor(mode) {
+        /* Fuente única: plantilla de panel/preview (no copias en /mesa ni demo-app). */
         if (activePlan === 'basico' || mode === 'mesa') {
-          return withParams('panel/preview/mesa/', 'mesa');
+          return withParams('/panel/preview/mesa/', 'mesa');
         }
-        return withParams('panel/preview/', 'web');
+        return withParams('/panel/preview/', 'web');
       }
 
       function syncPageUrl() {

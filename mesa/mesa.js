@@ -1,9 +1,36 @@
-/* VisiWeb Madrid · Modo QR en mesa (demo del plan de 790 €). Datos: demo-data.js */
+/* VisiWeb Madrid · Modo QR en mesa (basico + digitalizacion-total). Datos: demo-data.js
+   Alineado con panel/preview/mesa/app.js (infoSBasico + hint de redes). */
 (function () {
   'use strict';
 
+  function normalizePlanId(value) {
+    var raw = String(value || '').toLowerCase().trim();
+    if (raw === '120' || raw === 'basico' || raw === 'básico') return 'basico';
+    if (raw === '390' || raw === 'gastro-premium' || raw === 'gastro_premium') return 'gastro-premium';
+    if (raw === '790' || raw === 'digitalizacion-total' || raw === 'digitalización-total') return 'digitalizacion-total';
+    return 'digitalizacion-total';
+  }
+
+  function currentPlan() {
+    try {
+      var fromQuery = new URLSearchParams(window.location.search || '').get('plan');
+      if (fromQuery) return normalizePlanId(fromQuery);
+    } catch (e) { /* ignore */ }
+    if (window.FORCE_PLAN) return normalizePlanId(window.FORCE_PLAN);
+    return normalizePlanId(window.VISIWEB_DEMO && window.VISIWEB_DEMO.plan);
+  }
+
+  const PLAN = currentPlan();
+
   const D = window.VISIWEB_DEMO;
   if (!D) return;
+  D.plan = PLAN;
+
+  try {
+    document.documentElement.dataset.plan = PLAN;
+    document.documentElement.classList.add('plan-' + PLAN);
+    if (document.body) document.body.classList.add('plan-' + PLAN);
+  } catch (e) { /* ignore */ }
 
   const STORE_LANG = 'visiweb-demo-lang';
   const cart = new Map();
@@ -20,7 +47,9 @@
     es: {
       excellent: 'Excelente', reviews: 'valoraciones', reviewsTitle: 'Valoraciones',
       reviewsSample: 'Reseñas de ejemplo', infoK: 'Info',
-      infoS: 'Teléfono, Dirección y Redes sociales',       search: 'Buscar ...',
+      infoS: 'Teléfono, Dirección y Redes sociales',
+      infoSBasico: 'Teléfono y Dirección',
+      search: 'Buscar ...',
       searchLabel: 'Buscar platos', clearSearch: 'Cerrar búsqueda',
       empty: 'No se han encontrado platos con ese nombre.',
       allergens: 'Alérgenos', filterTitle: 'Filtro de alérgenos', filterClear: 'Quitar filtros',
@@ -40,10 +69,11 @@
       thanks: 'Esta demo no envía la valoración a Google.',
       back: 'Volver', phone: 'Teléfono', address: 'Dirección', socials: 'Redes sociales',
       socialsHint: 'Instagram, Facebook, X y TikTok',
-      socialInstagram: 'En la web del local, esta flecha abre su Instagram: fotos, historias y novedades. Esta demo no abre la red ni envía datos.',
-      socialFacebook: 'En la web del local, esta flecha abre su página de Facebook: horarios, eventos y publicaciones. Esta demo no abre la red ni envía datos.',
-      socialX: 'En la web del local, esta flecha abre su perfil de X, para avisos cortos y novedades. Esta demo no abre la red ni envía datos.',
-      socialTiktok: 'En la web del local, esta flecha abre su TikTok, con vídeos del restaurante. Esta demo no abre la red ni envía datos.',
+      socialsDemoHint: 'Enlace de demostración: al publicar la web del restaurante, cada opción abrirá su perfil oficial.',
+      socialInstagram: 'Enlace de demostración: al publicar la web del restaurante, este botón abrirá su perfil oficial de Instagram.',
+      socialFacebook: 'Enlace de demostración: al publicar la web del restaurante, este botón abrirá su perfil oficial de Facebook.',
+      socialX: 'Enlace de demostración: al publicar la web del restaurante, este botón abrirá su perfil oficial de X.',
+      socialTiktok: 'Enlace de demostración: al publicar la web del restaurante, este botón abrirá su perfil oficial de TikTok.',
       spain: 'España', addOne: 'Añadir', remove: 'Quitar uno', see: 'Ver',
       lang: 'Idioma: español', cats: 'Categorías', close: 'Cerrar',
       demoBar: 'Demo VisiWeb', viewSwitch: 'Vista de la demo', viewWeb: 'Web', viewMesa: 'QR Mesa',
@@ -52,7 +82,9 @@
     en: {
       excellent: 'Excellent', reviews: 'reviews', reviewsTitle: 'Reviews',
       reviewsSample: 'Sample reviews', infoK: 'Info',
-      infoS: 'Phone, address and social media',       search: 'Search ...',
+      infoS: 'Phone, address and social media',
+      infoSBasico: 'Phone and address',
+      search: 'Search ...',
       searchLabel: 'Search dishes', clearSearch: 'Close search',
       empty: 'No dishes were found with that name.',
       allergens: 'Allergens', filterTitle: 'Allergen filter', filterClear: 'Clear filters',
@@ -72,10 +104,11 @@
       thanks: 'This demo does not send the review to Google.',
       back: 'Back', phone: 'Phone', address: 'Address', socials: 'Social media',
       socialsHint: 'Instagram, Facebook, X and TikTok',
-      socialInstagram: 'On the venue site, this arrow opens its Instagram: photos, stories and news. This demo does not open the network or send any data.',
-      socialFacebook: 'On the venue site, this arrow opens its Facebook page: hours, events and posts. This demo does not open the network or send any data.',
-      socialX: 'On the venue site, this arrow opens its X profile, for short updates and news. This demo does not open the network or send any data.',
-      socialTiktok: 'On the venue site, this arrow opens its TikTok, with videos of the restaurant. This demo does not open the network or send any data.',
+      socialsDemoHint: 'Demo link: when the restaurant website goes live, each option opens its official profile.',
+      socialInstagram: 'Demo link: when the restaurant website goes live, this button opens its official Instagram profile.',
+      socialFacebook: 'Demo link: when the restaurant website goes live, this button opens its official Facebook profile.',
+      socialX: 'Demo link: when the restaurant website goes live, this button opens its official X profile.',
+      socialTiktok: 'Demo link: when the restaurant website goes live, this button opens its official TikTok profile.',
       spain: 'Spain', addOne: 'Add', remove: 'Remove one', see: 'View',
       lang: 'Language: English', cats: 'Categories', close: 'Close',
       demoBar: 'VisiWeb demo', viewSwitch: 'Demo view', viewWeb: 'Web', viewMesa: 'QR Mesa',
@@ -568,8 +601,9 @@
     $('reviews-count').textContent = countLine;
     $('open-reviews').setAttribute('aria-label', scoreLine + ' ' + countLine);
     $('info-k').textContent = ui('infoK');
-    $('info-s').textContent = ui('infoS');
-    $('open-info').setAttribute('aria-label', ui('infoK') + ' · ' + ui('infoS'));
+    const infoSub = ui(PLAN === 'basico' ? 'infoSBasico' : 'infoS');
+    $('info-s').textContent = infoSub;
+    $('open-info').setAttribute('aria-label', ui('infoK') + ' · ' + infoSub);
     $('btn-lang').setAttribute('aria-label', ui('lang'));
     actualizarBotonIdioma();
     $('btn-search').setAttribute('aria-label', ui('searchLabel'));
@@ -1049,8 +1083,12 @@
     const chev = '<span class="chev" aria-hidden="true">›</span>';
     const row = (key, label) =>
       '<button type="button" class="irow" data-social="' + key + '"><span><strong>' + esc(label) + '</strong></span>' + chev + '</button>';
+    const hint = PLAN !== 'basico'
+      ? '<p class="socials-demo-hint">' + esc(ui('socialsDemoHint')) + '</p>'
+      : '';
     $('socials-root').querySelector('.sheet-full').innerHTML =
       '<div class="rev-bar"><h2 id="soc-title">' + esc(ui('socials')) + '</h2><button type="button" class="soc-x" data-socials-back aria-label="' + esc(ui('close')) + '">' + closeSvg() + '</button></div>' +
+      hint +
       row('instagram', 'Instagram') + row('facebook', 'Facebook') + row('x', 'X') + row('tiktok', 'TikTok');
   }
 
@@ -1077,6 +1115,10 @@
   }
 
   function renderInfo() {
+    const socialsRow = PLAN === 'basico'
+      ? ''
+      : '<button type="button" class="irow" data-open-socials><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="6.5" cy="12" r="2.1"/><circle cx="17.5" cy="6.5" r="2.1"/><circle cx="17.5" cy="17.5" r="2.1"/><path stroke-linecap="round" d="M8.4 11.1 15.4 7.4M8.5 12.9l6.9 3.6"/></svg>' +
+        '<span><strong>' + esc(ui('socials')) + '</strong><small>' + esc(ui('socialsHint')) + '</small></span><span class="chev" aria-hidden="true">›</span></button>';
     $('info-root').querySelector('.sheet').innerHTML =
       '<div class="map-wrap"><img src="' + esc(window.VISIWEB_RESTAURANT_SLUG ? (D.images.hero || '') : '/assets/demo/alcobendas-mapa.webp') + '" alt="' + esc(ui('mapAlt')) + '"><span class="pin" aria-hidden="true"></span>' +
       '<button type="button" class="sheet-x" data-close="info" aria-label="' + esc(ui('close')) + '">' + closeSvg() + '</button></div>' +
@@ -1084,8 +1126,7 @@
       '<span><strong>' + esc(ui('phone')) + '</strong><small>' + esc(D.business.phoneDisplay) + '</small></span><span class="chev" aria-hidden="true">›</span></a>' +
       '<div class="irow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.15"/></svg>' +
       '<span><strong>' + esc(ui('address')) + '</strong><small>' + esc(addressLine()) + '</small></span></div>' +
-      '<button type="button" class="irow" data-open-socials><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="6.5" cy="12" r="2.1"/><circle cx="17.5" cy="6.5" r="2.1"/><circle cx="17.5" cy="17.5" r="2.1"/><path stroke-linecap="round" d="M8.4 11.1 15.4 7.4M8.5 12.9l6.9 3.6"/></svg>' +
-      '<span><strong>' + esc(ui('socials')) + '</strong><small>' + esc(ui('socialsHint')) + '</small></span><span class="chev" aria-hidden="true">›</span></button>';
+      socialsRow;
   }
 
   const SAMPLE_REVIEWS = [

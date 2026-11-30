@@ -1076,6 +1076,15 @@ button.irow { font: inherit; cursor: pointer; }
   background: #fff;
 }
 #socials-root .rev-bar h2 { text-align: left; }
+.socials-demo-hint {
+  margin: 0;
+  padding: 0.85rem 20px 0.95rem;
+  border-bottom: 1px solid rgb(124 74 39 / 0.16);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #7c4a27;
+}
 .soc-x {
   width: 40px;
   height: 40px;
