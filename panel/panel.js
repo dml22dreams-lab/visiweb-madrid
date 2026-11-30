@@ -769,12 +769,29 @@
     return location.origin + '/panel/preview/';
   }
 
+  var noticeTimer = null;
+
   function setNotice(text) {
+    if (noticeTimer) {
+      window.clearTimeout(noticeTimer);
+      noticeTimer = null;
+    }
     state.notice = text || '';
     state.error = '';
+    if (!state.notice) return;
+    noticeTimer = window.setTimeout(function () {
+      noticeTimer = null;
+      if (!state.notice) return;
+      state.notice = '';
+      render();
+    }, 3000);
   }
 
   function setError(text) {
+    if (noticeTimer) {
+      window.clearTimeout(noticeTimer);
+      noticeTimer = null;
+    }
     state.error = text || '';
     state.notice = '';
   }
@@ -1238,7 +1255,15 @@
       frame.style.height = '100%';
       frame.style.borderRadius = desktop ? '0' : '';
     }
-    if (!editor.preview) editor.preview = 'web';
+    var plan = normalizePlanId(editor.plan_tier) || '';
+    var mesaPreviewOk = plan === 'digitalizacion-total';
+    if (!editor.preview || !mesaPreviewOk) editor.preview = 'web';
+    var previewSwitch = document.getElementById('collab-preview-switch');
+    if (previewSwitch) {
+      previewSwitch.classList.toggle('hidden', !mesaPreviewOk);
+      previewSwitch.classList.toggle('flex', mesaPreviewOk);
+      previewSwitch.hidden = !mesaPreviewOk;
+    }
     document.querySelectorAll('[data-collab-viewport]').forEach(function (node) {
       node.className = 'h-7 rounded px-2 text-xs font-medium ' + (node.dataset.collabViewport === editor.viewport ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500');
     });
@@ -1247,7 +1272,6 @@
     });
     var frameSrc = collabFrameSrc(editor);
     if (frame) {
-      var plan = normalizePlanId(editor.plan_tier) || '';
       if (frame.dataset.surface !== editor.preview || frame.dataset.plan !== plan) {
         frame.dataset.surface = editor.preview === 'mesa' ? 'mesa' : 'web';
         frame.dataset.plan = plan;
@@ -1282,7 +1306,7 @@
           '<button type="button" id="close-editor" class="h-10 rounded-md px-2 text-base font-semibold text-black">← Panel</button>' +
           '<p id="collab-title" class="truncate text-sm font-semibold text-stone-900">' + esc(editor.name || 'Nuevo restaurante') + '</p>' +
           '<span class="rounded-full bg-[#f2ece3] px-2 py-0.5 text-[11px] font-semibold text-[#7c4a27]">Colaborador · sin descarga</span>' +
-          '<div class="ml-auto flex h-8 items-center rounded-md bg-stone-100 p-0.5">' +
+          '<div id="collab-preview-switch" class="ml-auto h-8 items-center rounded-md bg-stone-100 p-0.5 ' + (normalizePlanId(editor.plan_tier) === 'digitalizacion-total' ? 'flex' : 'hidden') + '">' +
             '<button type="button" data-collab-preview="web" class="h-7 rounded px-2 text-xs font-medium">Web</button>' +
             '<button type="button" data-collab-preview="mesa" class="h-7 rounded px-2 text-xs font-medium">QR Mesa</button>' +
           '</div>' +
@@ -3797,6 +3821,7 @@
       return;
     }
     if (button.dataset.collabPreview && state.editor) {
+      if (normalizePlanId(state.editor.plan_tier) !== 'digitalizacion-total') return;
       state.editor.preview = button.dataset.collabPreview;
       if (state.editor.preview === 'mesa') state.editor.viewport = 'mobile';
       updateCollabChrome();

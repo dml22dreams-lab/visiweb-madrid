@@ -170,7 +170,7 @@
         '<header class="flex h-12 shrink-0 items-center gap-1.5 border-b border-neutral-200 bg-white px-2">' +
           '<button type="button" data-canva="close" class="h-8 rounded-md px-2 text-xs font-medium text-neutral-500">← Panel</button>' +
           '<p class="w-[120px] truncate text-xs font-medium text-neutral-900">' + api.esc(current.name || 'Restaurante') + '</p>' +
-          '<div class="flex h-8 items-center rounded-md bg-neutral-100 p-0.5">' +
+          '<div id="vw-preview-switch" class="h-8 items-center rounded-md bg-neutral-100 p-0.5 ' + (String(current.plan_tier || '') === '790' || String(current.plan_tier || '') === 'digitalizacion-total' ? 'flex' : 'hidden') + '">' +
             '<button type="button" data-canva="preview" data-value="web" class="h-7 rounded px-2 text-xs font-medium">Web</button>' +
             '<button type="button" data-canva="preview" data-value="mesa" class="h-7 rounded px-2 text-xs font-medium">QR Mesa</button>' +
           '</div>' +
@@ -221,6 +221,15 @@
 
   function updateChrome() {
     var current = ed();
+    var plan = String(current.plan_tier || '').trim();
+    var mesaPreviewOk = plan === '790' || plan === 'digitalizacion-total';
+    if (!mesaPreviewOk) current.preview = 'web';
+    var previewSwitch = document.getElementById('vw-preview-switch');
+    if (previewSwitch) {
+      previewSwitch.classList.toggle('hidden', !mesaPreviewOk);
+      previewSwitch.classList.toggle('flex', mesaPreviewOk);
+      previewSwitch.hidden = !mesaPreviewOk;
+    }
     var name = document.querySelector('[data-canva="close"]');
     if (name && name.nextElementSibling) name.nextElementSibling.textContent = current.name || 'Restaurante';
     document.querySelectorAll('[data-canva="viewport"]').forEach(function (node) {
@@ -735,6 +744,8 @@
     }
     if (kind === 'viewport') { current.viewport = button.dataset.value; updateChrome(); return; }
     if (kind === 'preview') {
+      var planTier = String(current.plan_tier || '').trim();
+      if (planTier !== '790' && planTier !== 'digitalizacion-total') return;
       current.preview = button.dataset.value;
       if (current.preview === 'mesa') current.viewport = 'mobile';
       updateChrome();

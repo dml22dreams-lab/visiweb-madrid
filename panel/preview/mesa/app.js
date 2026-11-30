@@ -391,7 +391,12 @@
   function img(path) {
     if (!path) return '';
     const value = String(path);
-    if (/^(https?:|data:)/.test(value)) return value;
+    if (/^(https?:|data:|blob:)/i.test(value)) return value;
+    if (window.VISIWEB_ASSET) {
+      var rel = value.replace(/^\//, '').replace(/^\.\//, '');
+      if (rel.indexOf('assets/') === 0) rel = rel.slice(7);
+      return window.VISIWEB_ASSET(rel);
+    }
     if (value.charAt(0) === '/') return value;
     return '/' + value.replace(/^\.\//, '');
   }
