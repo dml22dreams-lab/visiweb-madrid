@@ -1034,8 +1034,28 @@
     return (value.es || '') + ' ' + (value.en || '') + ' ' + (value.fr || '');
   }
 
+  const SEARCH_STOP = {
+    a: 1, al: 1, de: 1, del: 1, el: 1, la: 1, las: 1, los: 1, un: 1, una: 1, uno: 1,
+    y: 1, o: 1, en: 1, con: 1, por: 1, para: 1, sin: 1, the: 1, and: 1, or: 1, of: 1,
+    with: 1, in: 1, on: 1, to: 1, for: 1, le: 1, les: 1, des: 1, du: 1, et: 1, ou: 1,
+    au: 1, aux: 1, une: 1
+  };
+  const SOFT_MIN_TOKEN = 3;
+  const SOFT_MIN_WORD_SCORE = 56;
+  const SOFT_MIN_TOTAL = 56;
+  const SOFT_MAX_RESULTS = 8;
+
   function searchTokens(str) {
     return norm(str).split(/[^a-z0-9]+/).filter(Boolean);
+  }
+
+  function isUsefulToken(word) {
+    const w = String(word || '');
+    return w.length >= SOFT_MIN_TOKEN && !SEARCH_STOP[w];
+  }
+
+  function softQueryWords(words) {
+    return words.filter(isUsefulToken);
   }
 
   function stemWord(word) {
@@ -1070,34 +1090,50 @@
   }
 
   function wordSoftMatch(queryWord, tokens) {
-    const q = stemWord(queryWord);
-    if (!q) return 0;
+    const rawQ = String(queryWord || '');
+    if (!isUsefulToken(rawQ)) return 0;
+    const q = stemWord(rawQ);
+    if (!isUsefulToken(q) && q.length < SOFT_MIN_TOKEN) return 0;
     let best = 0;
     for (let i = 0; i < tokens.length; i += 1) {
       const raw = tokens[i];
+      if (!isUsefulToken(raw)) continue;
       const t = stemWord(raw);
-      if (!t) continue;
-      if (t === q || raw === queryWord) {
+      if (!isUsefulToken(t) && t.length < SOFT_MIN_TOKEN) continue;
+      if (t === q || raw === rawQ) {
         best = Math.max(best, 100);
         continue;
       }
-      if (t.indexOf(q) >= 0 || q.indexOf(t) >= 0) {
-        const ratio = Math.min(t.length, q.length) / Math.max(t.length, q.length);
-        best = Math.max(best, 70 + Math.round(ratio * 20));
+      const shorter = t.length <= q.length ? t : q;
+      const longer = t.length <= q.length ? q : t;
+      if (shorter.length >= SOFT_MIN_TOKEN && longer.indexOf(shorter) >= 0) {
+        const ratio = shorter.length / longer.length;
+        if (ratio >= 0.62) best = Math.max(best, 72 + Math.round(ratio * 22));
         continue;
       }
-      const maxDist = q.length <= 4 ? 1 : 2;
+      const maxLen = Math.max(t.length, q.length);
+      const maxDist = maxLen <= 4 ? 1 : (maxLen <= 8 ? 1 : 2);
       if (Math.abs(t.length - q.length) <= maxDist) {
         const dist = editDistance(q, t);
-        if (dist <= maxDist) best = Math.max(best, 55 - dist * 10);
+        if (dist > 0 && dist <= maxDist && dist / maxLen <= 0.34) {
+          best = Math.max(best, 72 - dist * 12);
+        }
       }
     }
     return best;
   }
 
+  function allergenHay(item) {
+    return (item.allergens || []).map((key) => {
+      const row = LEGAL[key];
+      return row ? both(row) + ' ' + key : key;
+    }).join(' ');
+  }
+
   function itemSearchHay(item, cat) {
     return both(item.name) + ' ' + both(item.desc) + ' ' + both(item.long) + ' ' +
-      both(cat.name) + ' ' + both(cat.lead) + ' ' + ((item.tags || []).join(' '));
+      both(cat.name) + ' ' + both(cat.lead) + ' ' + ((item.tags || []).join(' ')) + ' ' +
+      allergenHay(item);
   }
 
   function exactSearchMatch(words, item) {
@@ -1107,19 +1143,23 @@
 
   function softSearchScore(words, item, cat) {
     const hay = norm(itemSearchHay(item, cat));
-    const tokens = searchTokens(hay);
+    const tokens = searchTokens(hay).filter(isUsefulToken);
+    if (!tokens.length) return 0;
     let score = 0;
     for (let i = 0; i < words.length; i += 1) {
       const part = wordSoftMatch(words[i], tokens);
-      if (!part) return 0;
+      if (part < SOFT_MIN_WORD_SCORE) return 0;
       score += part;
-      if (hay.indexOf(words[i]) >= 0) score += 8;
+      if (hay.indexOf(words[i]) >= 0) score += 6;
     }
-    const nameHay = norm(both(item.name));
-    if (words.every((word) => nameHay.indexOf(stemWord(word)) >= 0 || nameHay.indexOf(word) >= 0)) {
-      score += 25;
+    const nameTokens = searchTokens(both(item.name)).filter(isUsefulToken);
+    let nameHits = 0;
+    for (let i = 0; i < words.length; i += 1) {
+      if (wordSoftMatch(words[i], nameTokens) >= SOFT_MIN_WORD_SCORE) nameHits += 1;
     }
-    return score;
+    if (nameHits === words.length) score += 28;
+    else if (nameHits > 0) score += 12;
+    return score >= SOFT_MIN_TOTAL * words.length ? score : 0;
   }
 
   function appendSearchGroups(box, groups) {
@@ -1169,20 +1209,23 @@
     }
 
     if (softOn) {
+      const softWords = softQueryWords(words);
       const softGroups = [];
       const softIds = new Set();
       const ranked = [];
-      CATS.forEach((cat) => {
-        cat.items.forEach((item) => {
-          if (softIds.has(item.id)) return;
-          const score = softSearchScore(words, item, cat);
-          if (score <= 0) return;
-          softIds.add(item.id);
-          ranked.push({ cat: cat, item: item, score: score });
+      if (softWords.length) {
+        CATS.forEach((cat) => {
+          cat.items.forEach((item) => {
+            if (softIds.has(item.id)) return;
+            const score = softSearchScore(softWords, item, cat);
+            if (score <= 0) return;
+            softIds.add(item.id);
+            ranked.push({ cat: cat, item: item, score: score });
+          });
         });
-      });
+      }
       ranked.sort((a, b) => b.score - a.score);
-      ranked.forEach((row) => {
+      ranked.slice(0, SOFT_MAX_RESULTS).forEach((row) => {
         let group = softGroups.filter((g) => g.cat.id === row.cat.id)[0];
         if (!group) {
           group = { cat: row.cat, items: [] };
