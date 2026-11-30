@@ -16,7 +16,12 @@
       var fromQuery = new URLSearchParams(window.location.search || '').get('plan');
       if (fromQuery) return normalizePlanId(fromQuery);
     } catch (e) { /* ignore */ }
-    if (window.FORCE_PLAN) return normalizePlanId(window.FORCE_PLAN);
+    try {
+      if (window.FORCE_PLAN) return normalizePlanId(window.FORCE_PLAN);
+      if (window.parent && window.parent !== window && window.parent.FORCE_PLAN) {
+        return normalizePlanId(window.parent.FORCE_PLAN);
+      }
+    } catch (e2) { /* ignore */ }
     return normalizePlanId(window.VISIWEB_DEMO && window.VISIWEB_DEMO.plan);
   }
 

@@ -720,11 +720,11 @@
       }
 
       function srcFor(mode) {
-        /* Fuente única: plantilla de panel/preview (no copias en /mesa ni demo-app). */
+        /* Fuente única: plantilla de panel/preview (index.html explícito para no perder ?plan=). */
         if (activePlan === 'basico' || mode === 'mesa') {
-          return withParams('/panel/preview/mesa/', 'mesa');
+          return withParams('/panel/preview/mesa/index.html', 'mesa');
         }
-        return withParams('/panel/preview/', 'web');
+        return withParams('/panel/preview/index.html', 'web');
       }
 
       function syncPageUrl() {
