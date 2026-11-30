@@ -83,10 +83,11 @@
       thanks: 'Esta demo no envía la valoración a Google.',
       back: 'Volver', phone: 'Teléfono', address: 'Dirección', socials: 'Redes sociales',
       socialsHint: 'Instagram, Facebook, X y TikTok',
-      socialInstagram: 'En la web del local, esta flecha abre su Instagram: fotos, historias y novedades. Esta demo no abre la red ni envía datos.',
-      socialFacebook: 'En la web del local, esta flecha abre su página de Facebook: horarios, eventos y publicaciones. Esta demo no abre la red ni envía datos.',
-      socialX: 'En la web del local, esta flecha abre su perfil de X, para avisos cortos y novedades. Esta demo no abre la red ni envía datos.',
-      socialTiktok: 'En la web del local, esta flecha abre su TikTok, con vídeos del restaurante. Esta demo no abre la red ni envía datos.',
+      socialsDemoHint: 'Enlace de demostración: al publicar la web del restaurante, cada opción abrirá su perfil oficial.',
+      socialInstagram: 'Enlace de demostración: al publicar la web del restaurante, este botón abrirá su perfil oficial de Instagram.',
+      socialFacebook: 'Enlace de demostración: al publicar la web del restaurante, este botón abrirá su perfil oficial de Facebook.',
+      socialX: 'Enlace de demostración: al publicar la web del restaurante, este botón abrirá su perfil oficial de X.',
+      socialTiktok: 'Enlace de demostración: al publicar la web del restaurante, este botón abrirá su perfil oficial de TikTok.',
       spain: 'España', addOne: 'Añadir', remove: 'Quitar uno', see: 'Ver',
       lang: 'Idioma: español', cats: 'Categorías', close: 'Cerrar',
       mapAlt: 'Mapa de {city}', titleSuffix: 'Carta en mesa',
@@ -118,10 +119,11 @@
       thanks: 'This demo does not send the review to Google.',
       back: 'Back', phone: 'Phone', address: 'Address', socials: 'Social media',
       socialsHint: 'Instagram, Facebook, X and TikTok',
-      socialInstagram: 'On the venue site, this arrow opens its Instagram: photos, stories and news. This demo does not open the network or send any data.',
-      socialFacebook: 'On the venue site, this arrow opens its Facebook page: hours, events and posts. This demo does not open the network or send any data.',
-      socialX: 'On the venue site, this arrow opens its X profile, for short updates and news. This demo does not open the network or send any data.',
-      socialTiktok: 'On the venue site, this arrow opens its TikTok, with videos of the restaurant. This demo does not open the network or send any data.',
+      socialsDemoHint: 'Demo link: when the restaurant website goes live, each option opens its official profile.',
+      socialInstagram: 'Demo link: when the restaurant website goes live, this button opens its official Instagram profile.',
+      socialFacebook: 'Demo link: when the restaurant website goes live, this button opens its official Facebook profile.',
+      socialX: 'Demo link: when the restaurant website goes live, this button opens its official X profile.',
+      socialTiktok: 'Demo link: when the restaurant website goes live, this button opens its official TikTok profile.',
       spain: 'Spain', addOne: 'Add', remove: 'Remove one', see: 'View',
       lang: 'Language: English', cats: 'Categories', close: 'Close',
       mapAlt: 'Map of {city}', titleSuffix: 'Table menu',
@@ -153,10 +155,11 @@
       thanks: 'Cette démo n’envoie pas l’avis à Google.',
       back: 'Retour', phone: 'Téléphone', address: 'Adresse', socials: 'Réseaux sociaux',
       socialsHint: 'Instagram, Facebook, X et TikTok',
-      socialInstagram: 'Sur le site du restaurant, cette flèche ouvre son Instagram : photos, stories et nouveautés. Cette démo n’ouvre pas le réseau et n’envoie aucune donnée.',
-      socialFacebook: 'Sur le site du restaurant, cette flèche ouvre sa page Facebook : horaires, événements et publications. Cette démo n’ouvre pas le réseau et n’envoie aucune donnée.',
-      socialX: 'Sur le site du restaurant, cette flèche ouvre son profil X, pour des annonces courtes et des nouveautés. Cette démo n’ouvre pas le réseau et n’envoie aucune donnée.',
-      socialTiktok: 'Sur le site du restaurant, cette flèche ouvre son TikTok, avec des vidéos du restaurant. Cette démo n’ouvre pas le réseau et n’envoie aucune donnée.',
+      socialsDemoHint: 'Lien de démonstration : une fois le site du restaurant publié, chaque option ouvrira son profil officiel.',
+      socialInstagram: 'Lien de démonstration : une fois le site du restaurant publié, ce bouton ouvrira son profil officiel Instagram.',
+      socialFacebook: 'Lien de démonstration : une fois le site du restaurant publié, ce bouton ouvrira son profil officiel Facebook.',
+      socialX: 'Lien de démonstration : une fois le site du restaurant publié, ce bouton ouvrira son profil officiel X.',
+      socialTiktok: 'Lien de démonstration : une fois le site du restaurant publié, ce bouton ouvrira son profil officiel TikTok.',
       spain: 'Espagne', addOne: 'Ajouter', remove: 'Retirer un', see: 'Voir',
       lang: 'Langue : français', cats: 'Catégories', close: 'Fermer',
       mapAlt: 'Carte de {city}', titleSuffix: 'Carte à table',
@@ -1199,13 +1202,44 @@
   }
 
   let socialsFrom = null;
+  const SOCIAL_DEMO_KEYS = {
+    instagram: 'socialInstagram',
+    facebook: 'socialFacebook',
+    x: 'socialX',
+    tiktok: 'socialTiktok'
+  };
+
+  function ensureDemoActionNote() {
+    let note = $('demo-action-note');
+    if (note) return note;
+    note = document.createElement('p');
+    note.id = 'demo-action-note';
+    note.hidden = true;
+    note.setAttribute('role', 'status');
+    note.setAttribute('aria-live', 'polite');
+    document.body.appendChild(note);
+    return note;
+  }
+
+  function showDemoNote(key) {
+    const note = ensureDemoActionNote();
+    if (!note) return;
+    note.textContent = ui(key);
+    note.hidden = false;
+    clearTimeout(showDemoNote.timer);
+    showDemoNote.timer = setTimeout(() => { note.hidden = true; }, 3800);
+  }
 
   function renderSocials() {
     const chev = '<span class="chev" aria-hidden="true">›</span>';
     const row = (key, label) =>
       '<button type="button" class="irow" data-social="' + key + '"><span><strong>' + esc(label) + '</strong></span>' + chev + '</button>';
+    const hint = (isDemoSite() && PLAN !== 'basico')
+      ? '<p class="socials-demo-hint">' + esc(ui('socialsDemoHint')) + '</p>'
+      : '';
     $('socials-root').querySelector('.sheet-full').innerHTML =
       '<div class="rev-bar"><h2 id="soc-title">' + esc(ui('socials')) + '</h2><button type="button" class="soc-x" data-socials-back aria-label="' + esc(ui('close')) + '">' + closeSvg() + '</button></div>' +
+      hint +
       row('instagram', 'Instagram') + row('facebook', 'Facebook') + row('x', 'X') + row('tiktok', 'TikTok');
   }
 
@@ -1838,6 +1872,14 @@
         renderInfo();
         show('info');
       }
+      return;
+    }
+    const socialBtn = event.target.closest('#socials-root [data-social]');
+    if (socialBtn && isDemoSite() && PLAN !== 'basico') {
+      event.preventDefault();
+      const key = SOCIAL_DEMO_KEYS[socialBtn.getAttribute('data-social')];
+      if (key) showDemoNote(key);
+      return;
     }
     const close = event.target.closest('[data-close]');
     if (close && event.target.closest('.overlay')) hide(close.dataset.close);

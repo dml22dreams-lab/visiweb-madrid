@@ -407,15 +407,46 @@
     L(D.business.address.street) + (D.business.address.city ? ', ' + D.business.address.city : '')
   );
 
+  function ensureDemoActionNote() {
+    let note = $('#demo-action-note');
+    if (note) return note;
+    note = document.createElement('p');
+    note.id = 'demo-action-note';
+    note.hidden = true;
+    note.setAttribute('role', 'status');
+    note.setAttribute('aria-live', 'polite');
+    document.body.appendChild(note);
+    return note;
+  }
+
   function showDemoNote(key) {
-    const note = $('#demo-action-note');
+    const note = ensureDemoActionNote();
     if (!note) return;
     note.textContent = t(key);
     note.hidden = false;
     clearTimeout(showDemoNote.timer);
-    showDemoNote.timer = setTimeout(() => { note.hidden = true; }, 3400);
+    showDemoNote.timer = setTimeout(() => { note.hidden = true; }, 3800);
   }
   window.visiwebDemoNote = showDemoNote;
+
+  const SOCIAL_DEMO_KEYS = {
+    instagram: 'socialInstagram',
+    facebook: 'socialFacebook',
+    x: 'socialX',
+    tiktok: 'socialTiktok'
+  };
+
+  function syncSocialsDemoHint() {
+    const hint = $('#socials-demo-hint');
+    if (!hint) return;
+    if (isDemoSite() && PLAN !== 'basico') {
+      hint.hidden = false;
+      const value = t('socialsDemoHint');
+      if (value) hint.textContent = value;
+    } else {
+      hint.hidden = true;
+    }
+  }
 
   function bindDemoActions() {
     if (!isDemoSite()) return;
@@ -3628,6 +3659,7 @@
       const value = t(node.dataset.i18n);
       if (value) node.textContent = value;
     });
+    syncSocialsDemoHint();
     document.querySelectorAll('a[data-i18n="mesaLink"], a[data-view="mesa"]').forEach((link) => {
       if (!planAllowsMesa(PLAN)) {
         link.hidden = true;
@@ -3963,6 +3995,14 @@
 
     if (opener) opener.addEventListener('click', openSocialsSheet);
     if (sheetClose) sheetClose.addEventListener('click', () => closeSocialsSheet());
+    sheet.querySelectorAll('[data-social]').forEach((btn) => {
+      btn.addEventListener('click', (event) => {
+        if (!isDemoSite() || PLAN === 'basico') return;
+        event.preventDefault();
+        const key = SOCIAL_DEMO_KEYS[btn.getAttribute('data-social')];
+        if (key) showDemoNote(key);
+      });
+    });
     document.querySelectorAll('[data-nav]').forEach((link) => {
       link.addEventListener('click', () => closeSocialsSheet({ keepHash: true }));
     });

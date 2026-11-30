@@ -1123,6 +1123,15 @@ button.irow { font: inherit; cursor: pointer; }
   background: #fff;
 }
 #socials-root .rev-bar h2 { text-align: left; }
+.socials-demo-hint {
+  margin: 0;
+  padding: 0.85rem 20px 0.95rem;
+  border-bottom: 1px solid rgb(124 74 39 / 0.16);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #7c4a27;
+}
 .soc-x {
   width: 40px;
   height: 40px;
@@ -1135,18 +1144,26 @@ button.irow { font: inherit; cursor: pointer; }
   cursor: pointer;
 }
 .soc-x svg { width: 18px; height: 18px; display: block; }
-#social-note-root { z-index: 70; align-items: center; justify-content: center; }
-.note-card {
-  position: relative;
-  z-index: 1;
-  width: min(22rem, calc(100% - 2rem));
-  border-radius: 1.25rem;
-  background: #fff;
-  padding: 1.25rem 1.15rem 1rem;
+#demo-action-note {
+  position: fixed;
+  left: 50%;
+  z-index: 80;
+  max-width: min(22rem, calc(100% - 2rem));
+  transform: translateX(-50%);
+  border-radius: 0.85rem;
+  border: 1px solid rgb(124 74 39 / 0.22);
+  background: #f7f1ea;
+  color: #7c4a27;
+  padding: 0.7rem 0.95rem;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.4;
+  box-shadow: 0 12px 28px -16px rgb(124 74 39 / 0.45);
+  bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  pointer-events: none;
 }
-.note-card h2 { margin: 0; font-size: 1.35rem; }
-.note-card p { margin: 0.75rem 0 0; color: #444; font-size: 0.9rem; line-height: 1.45; }
-.note-card .btn-close { margin-top: 1rem; width: 100%; }
+#demo-action-note[hidden] { display: none; }
 
 #review-root { z-index: 60; align-items: stretch; }
 #review-root .backdrop { background: rgba(236, 234, 230, .2); }

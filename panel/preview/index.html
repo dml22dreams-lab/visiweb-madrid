@@ -1499,6 +1499,41 @@
       cursor: pointer;
     }
     #socials-close svg { width: 1.15rem; height: 1.15rem; }
+    .socials-demo-hint {
+      margin: 0 0 0.35rem;
+      padding: 0.65rem 0 0.85rem;
+      border-bottom: 1px solid rgb(124 74 39 / 0.16);
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      line-height: 1.45;
+      color: #7c4a27;
+    }
+    .socials-demo-hint[hidden] { display: none; }
+    #demo-action-note {
+      position: fixed;
+      left: 50%;
+      z-index: 80;
+      max-width: min(22rem, calc(100% - 2rem));
+      transform: translateX(-50%);
+      border-radius: 0.85rem;
+      border: 1px solid rgb(124 74 39 / 0.22);
+      background: #f7f1ea;
+      color: #7c4a27;
+      padding: 0.7rem 0.95rem;
+      text-align: center;
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      line-height: 1.4;
+      box-shadow: 0 12px 28px -16px rgb(124 74 39 / 0.45);
+      bottom: 1.25rem;
+      pointer-events: none;
+    }
+    #demo-action-note[hidden] { display: none; }
+    @media (max-width: 767px) {
+      #demo-action-note { bottom: calc(5.25rem + env(safe-area-inset-bottom)); }
+    }
     button.hero-social:hover { color: #000; }
     button.hero-social:focus-visible {
       outline: 2px solid #a8a29e;
@@ -2936,6 +2971,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
         </button>
       </div>
+      <p id="socials-demo-hint" class="socials-demo-hint" data-i18n="socialsDemoHint" hidden>Enlace de demostración: al publicar la web del restaurante, cada opción abrirá su perfil oficial.</p>
       <button type="button" class="hero-social" data-social="instagram">Instagram<span class="hero-fact-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span></button>
       <button type="button" class="hero-social" data-social="facebook">Facebook<span class="hero-fact-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span></button>
       <button type="button" class="hero-social" data-social="x">X<span class="hero-fact-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span></button>
