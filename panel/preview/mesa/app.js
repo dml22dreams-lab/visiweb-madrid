@@ -63,7 +63,9 @@
     es: {
       excellent: 'Excelente', reviews: 'valoraciones', reviewsTitle: 'Valoraciones',
       reviewsSample: 'Reseñas de demostración', infoK: 'Info',
-      infoS: 'Teléfono, Dirección y Redes sociales',       search: 'Buscar ...',
+      infoS: 'Teléfono, Dirección y Redes sociales',
+      infoSBasico: 'Teléfono y Dirección',
+      search: 'Buscar ...',
       searchLabel: 'Buscar platos', clearSearch: 'Cerrar búsqueda',
       empty: 'No se han encontrado platos con ese nombre.',
       allergens: 'Alérgenos', filterTitle: 'Filtro de alérgenos', filterClear: 'Quitar filtros',
@@ -99,7 +101,9 @@
     en: {
       excellent: 'Excellent', reviews: 'reviews', reviewsTitle: 'Reviews',
       reviewsSample: 'Sample reviews', infoK: 'Info',
-      infoS: 'Phone, address and social media',       search: 'Search ...',
+      infoS: 'Phone, address and social media',
+      infoSBasico: 'Phone and address',
+      search: 'Search ...',
       searchLabel: 'Search dishes', clearSearch: 'Close search',
       empty: 'No dishes were found with that name.',
       allergens: 'Allergens', filterTitle: 'Allergen filter', filterClear: 'Clear filters',
@@ -135,7 +139,9 @@
     fr: {
       excellent: 'Excellent', reviews: 'avis', reviewsTitle: 'Avis',
       reviewsSample: 'Avis de démonstration', infoK: 'Info',
-      infoS: 'Téléphone, adresse et réseaux sociaux', search: 'Rechercher ...',
+      infoS: 'Téléphone, adresse et réseaux sociaux',
+      infoSBasico: 'Téléphone et adresse',
+      search: 'Rechercher ...',
       searchLabel: 'Rechercher des plats', clearSearch: 'Fermer la recherche',
       empty: 'Aucun plat trouvé avec ce nom.',
       allergens: 'Allergènes', filterTitle: 'Filtre d’allergènes', filterClear: 'Effacer les filtres',
@@ -717,8 +723,9 @@
     $('reviews-count').textContent = countLine;
     $('open-reviews').setAttribute('aria-label', scoreLine + ' ' + countLine);
     $('info-k').textContent = ui('infoK');
-    $('info-s').textContent = ui('infoS');
-    $('open-info').setAttribute('aria-label', ui('infoK') + ' · ' + ui('infoS'));
+    const infoSub = ui(PLAN === 'basico' ? 'infoSBasico' : 'infoS');
+    $('info-s').textContent = infoSub;
+    $('open-info').setAttribute('aria-label', ui('infoK') + ' · ' + infoSub);
     $('btn-lang').setAttribute('aria-label', ui('lang'));
     actualizarBotonIdioma();
     $('btn-search').setAttribute('aria-label', ui('searchLabel'));
