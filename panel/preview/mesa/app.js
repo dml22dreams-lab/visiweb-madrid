@@ -15,12 +15,6 @@
       var fromQuery = new URLSearchParams(window.location.search || '').get('plan');
       if (fromQuery) return normalizePlanId(fromQuery);
     } catch (e) { /* ignore */ }
-    try {
-      if (window.FORCE_PLAN) return normalizePlanId(window.FORCE_PLAN);
-      if (window.parent && window.parent !== window && window.parent.FORCE_PLAN) {
-        return normalizePlanId(window.parent.FORCE_PLAN);
-      }
-    } catch (e2) { /* ignore */ }
     return normalizePlanId(window.VISIWEB_DEMO && window.VISIWEB_DEMO.plan);
   }
 
@@ -1041,26 +1035,35 @@
     const box = $('search-results');
     const words = norm($('q').value.trim()).split(/\s+/).filter(Boolean);
     box.textContent = '';
-    if (!words.length) return;
     const seen = new Set();
-    const hits = [];
+    let hits = 0;
     CATS.forEach((cat) => {
+      const matched = [];
       cat.items.forEach((item) => {
         if (seen.has(item.id)) return;
-        const hay = norm(both(item.name) + ' ' + both(item.desc));
-        if (!words.every((word) => hay.indexOf(word) >= 0)) return;
+        if (words.length) {
+          const hay = norm(both(item.name) + ' ' + both(item.desc));
+          if (!words.every((word) => hay.indexOf(word) >= 0)) return;
+        }
         seen.add(item.id);
-        hits.push(item);
+        matched.push(item);
+      });
+      if (!matched.length) return;
+      const title = document.createElement('h2');
+      title.className = 'search-cat-title';
+      title.textContent = L(cat.name);
+      box.appendChild(title);
+      matched.forEach((item) => {
+        appendDish(box, item);
+        hits += 1;
       });
     });
-    if (!hits.length) {
+    if (!hits) {
       const empty = document.createElement('p');
       empty.className = 'search-empty';
       empty.textContent = ui('empty');
       box.appendChild(empty);
-      return;
     }
-    hits.forEach((item) => appendDish(box, item));
   }
 
   function toggleSearch(force) {
@@ -1070,6 +1073,7 @@
     document.body.classList.toggle('is-searching', open);
     $('btn-search').setAttribute('aria-expanded', open ? 'true' : 'false');
     if (open) {
+      setAllergenPanel(false);
       renderSearch();
       $('q').focus();
     } else {

@@ -48,6 +48,14 @@ img { max-width: 100%; }
 }
 body.is-locked { position: fixed; width: 100%; overflow: hidden; }
 body.is-searching { overflow: hidden; }
+body.is-searching .mesa-bar,
+body.is-searching .mesa-filter-root,
+body.is-searching .dock,
+body.is-searching .mesa-quick-bar {
+  visibility: hidden !important;
+  pointer-events: none !important;
+  opacity: 0 !important;
+}
 
 .h-48 { height: 12rem; }
 .object-cover { width: 100%; object-fit: cover; display: block; }
@@ -257,7 +265,7 @@ body.is-searching { overflow: hidden; }
 .search-screen {
   position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: 49;
   display: flex;
   flex-direction: column;
   background: #fff;
@@ -303,6 +311,17 @@ body.is-searching { overflow: hidden; }
   padding: 0 1rem 7rem;
 }
 .search-results .dish { margin-left: 0; margin-right: 0; }
+.search-cat-title {
+  margin: 1.25rem 0 0.35rem;
+  padding: 0;
+  font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  line-height: 1.2;
+  color: #171717;
+}
+.search-cat-title:first-child { margin-top: 0.85rem; }
 .search-empty {
   margin: 3rem 0 0;
   text-align: center;
