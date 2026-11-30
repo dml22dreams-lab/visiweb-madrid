@@ -68,6 +68,7 @@
       search: 'Buscar ...',
       searchLabel: 'Buscar platos', clearSearch: 'Cerrar búsqueda',
       empty: 'No se han encontrado platos con ese nombre.',
+      compatible: 'Resultados compatibles:',
       allergens: 'Alérgenos', filterTitle: 'Filtro de alérgenos', filterClear: 'Quitar filtros',
       filterEmpty: 'Ningún plato coincide con el filtro.', contains: 'Contiene',
       none: 'Sin alérgenos de declaración obligatoria.',
@@ -106,6 +107,7 @@
       search: 'Search ...',
       searchLabel: 'Search dishes', clearSearch: 'Close search',
       empty: 'No dishes were found with that name.',
+      compatible: 'Compatible results:',
       allergens: 'Allergens', filterTitle: 'Allergen filter', filterClear: 'Clear filters',
       filterEmpty: 'No dishes match the filter.', contains: 'Contains',
       none: 'No allergens that must be declared.',
@@ -144,6 +146,7 @@
       search: 'Rechercher ...',
       searchLabel: 'Rechercher des plats', clearSearch: 'Fermer la recherche',
       empty: 'Aucun plat trouvé avec ce nom.',
+      compatible: 'Résultats compatibles :',
       allergens: 'Allergènes', filterTitle: 'Filtre d’allergènes', filterClear: 'Effacer les filtres',
       filterEmpty: 'Aucun plat ne correspond au filtre.', contains: 'Contient',
       none: 'Sans allergènes à déclaration obligatoire.',
@@ -1028,42 +1031,179 @@
   function both(value) {
     if (!value) return '';
     if (typeof value === 'string') return value;
-    return (value.es || '') + ' ' + (value.en || '');
+    return (value.es || '') + ' ' + (value.en || '') + ' ' + (value.fr || '');
+  }
+
+  function searchTokens(str) {
+    return norm(str).split(/[^a-z0-9]+/).filter(Boolean);
+  }
+
+  function stemWord(word) {
+    const w = String(word || '');
+    if (w.length > 4 && /(?:es|os|as)$/.test(w)) return w.slice(0, -2);
+    if (w.length > 3 && w.charAt(w.length - 1) === 's') return w.slice(0, -1);
+    return w;
+  }
+
+  function editDistance(a, b) {
+    if (a === b) return 0;
+    const m = a.length;
+    const n = b.length;
+    if (!m) return n;
+    if (!n) return m;
+    if (Math.abs(m - n) > 2) return 99;
+    let prev = new Array(n + 1);
+    let curr = new Array(n + 1);
+    for (let j = 0; j <= n; j += 1) prev[j] = j;
+    for (let i = 1; i <= m; i += 1) {
+      curr[0] = i;
+      const ca = a.charAt(i - 1);
+      for (let j = 1; j <= n; j += 1) {
+        const cost = ca === b.charAt(j - 1) ? 0 : 1;
+        curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+      }
+      const tmp = prev;
+      prev = curr;
+      curr = tmp;
+    }
+    return prev[n];
+  }
+
+  function wordSoftMatch(queryWord, tokens) {
+    const q = stemWord(queryWord);
+    if (!q) return 0;
+    let best = 0;
+    for (let i = 0; i < tokens.length; i += 1) {
+      const raw = tokens[i];
+      const t = stemWord(raw);
+      if (!t) continue;
+      if (t === q || raw === queryWord) {
+        best = Math.max(best, 100);
+        continue;
+      }
+      if (t.indexOf(q) >= 0 || q.indexOf(t) >= 0) {
+        const ratio = Math.min(t.length, q.length) / Math.max(t.length, q.length);
+        best = Math.max(best, 70 + Math.round(ratio * 20));
+        continue;
+      }
+      const maxDist = q.length <= 4 ? 1 : 2;
+      if (Math.abs(t.length - q.length) <= maxDist) {
+        const dist = editDistance(q, t);
+        if (dist <= maxDist) best = Math.max(best, 55 - dist * 10);
+      }
+    }
+    return best;
+  }
+
+  function itemSearchHay(item, cat) {
+    return both(item.name) + ' ' + both(item.desc) + ' ' + both(item.long) + ' ' +
+      both(cat.name) + ' ' + both(cat.lead) + ' ' + ((item.tags || []).join(' '));
+  }
+
+  function exactSearchMatch(words, item) {
+    const hay = norm(both(item.name) + ' ' + both(item.desc));
+    return words.every((word) => hay.indexOf(word) >= 0);
+  }
+
+  function softSearchScore(words, item, cat) {
+    const hay = norm(itemSearchHay(item, cat));
+    const tokens = searchTokens(hay);
+    let score = 0;
+    for (let i = 0; i < words.length; i += 1) {
+      const part = wordSoftMatch(words[i], tokens);
+      if (!part) return 0;
+      score += part;
+      if (hay.indexOf(words[i]) >= 0) score += 8;
+    }
+    const nameHay = norm(both(item.name));
+    if (words.every((word) => nameHay.indexOf(stemWord(word)) >= 0 || nameHay.indexOf(word) >= 0)) {
+      score += 25;
+    }
+    return score;
+  }
+
+  function appendSearchGroups(box, groups) {
+    let hits = 0;
+    groups.forEach((group) => {
+      if (!group.items.length) return;
+      const title = document.createElement('h2');
+      title.className = 'search-cat-title';
+      title.textContent = L(group.cat.name);
+      box.appendChild(title);
+      group.items.forEach((item) => {
+        appendDish(box, item);
+        hits += 1;
+      });
+    });
+    return hits;
   }
 
   function renderSearch() {
     const box = $('search-results');
     const words = norm($('q').value.trim()).split(/\s+/).filter(Boolean);
     box.textContent = '';
-    const seen = new Set();
-    let hits = 0;
+    const softOn = PLAN === 'digitalizacion-total';
+
+    if (!words.length) {
+      const all = CATS.map((cat) => ({ cat: cat, items: cat.items.slice() }));
+      appendSearchGroups(box, all);
+      return;
+    }
+
+    const exactGroups = [];
+    const exactIds = new Set();
     CATS.forEach((cat) => {
       const matched = [];
       cat.items.forEach((item) => {
-        if (seen.has(item.id)) return;
-        if (words.length) {
-          const hay = norm(both(item.name) + ' ' + both(item.desc));
-          if (!words.every((word) => hay.indexOf(word) >= 0)) return;
-        }
-        seen.add(item.id);
+        if (exactIds.has(item.id)) return;
+        if (!exactSearchMatch(words, item)) return;
+        exactIds.add(item.id);
         matched.push(item);
       });
-      if (!matched.length) return;
-      const title = document.createElement('h2');
-      title.className = 'search-cat-title';
-      title.textContent = L(cat.name);
-      box.appendChild(title);
-      matched.forEach((item) => {
-        appendDish(box, item);
-        hits += 1;
-      });
+      if (matched.length) exactGroups.push({ cat: cat, items: matched });
     });
-    if (!hits) {
-      const empty = document.createElement('p');
-      empty.className = 'search-empty';
-      empty.textContent = ui('empty');
-      box.appendChild(empty);
+
+    if (exactGroups.length) {
+      appendSearchGroups(box, exactGroups);
+      return;
     }
+
+    if (softOn) {
+      const softGroups = [];
+      const softIds = new Set();
+      const ranked = [];
+      CATS.forEach((cat) => {
+        cat.items.forEach((item) => {
+          if (softIds.has(item.id)) return;
+          const score = softSearchScore(words, item, cat);
+          if (score <= 0) return;
+          softIds.add(item.id);
+          ranked.push({ cat: cat, item: item, score: score });
+        });
+      });
+      ranked.sort((a, b) => b.score - a.score);
+      ranked.forEach((row) => {
+        let group = softGroups.filter((g) => g.cat.id === row.cat.id)[0];
+        if (!group) {
+          group = { cat: row.cat, items: [] };
+          softGroups.push(group);
+        }
+        group.items.push(row.item);
+      });
+      if (softGroups.length) {
+        const label = document.createElement('p');
+        label.className = 'search-compatible';
+        label.textContent = ui('compatible');
+        box.appendChild(label);
+        appendSearchGroups(box, softGroups);
+        return;
+      }
+    }
+
+    const empty = document.createElement('p');
+    empty.className = 'search-empty';
+    empty.textContent = ui('empty');
+    box.appendChild(empty);
   }
 
   function toggleSearch(force) {
