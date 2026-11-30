@@ -765,6 +765,18 @@
     if (infoSheet) infoSheet.setAttribute('aria-label', ui('infoK'));
   }
 
+  function createCatBand(cat) {
+    const band = document.createElement('div');
+    band.className = 'cat-band';
+    const heading = document.createElement('h2');
+    heading.textContent = L(cat.name);
+    const lead = document.createElement('p');
+    lead.className = 'lead';
+    lead.textContent = L(cat.lead);
+    band.append(heading, lead);
+    return band;
+  }
+
   function renderMenu() {
     const nav = $('mesa-cats');
     const menu = $('menu');
@@ -783,15 +795,7 @@
       section.className = 'mesa-cat';
       section.id = 'cat-' + cat.id;
       section.dataset.mesaCat = cat.id;
-      const band = document.createElement('div');
-      band.className = 'cat-band';
-      const heading = document.createElement('h2');
-      heading.textContent = L(cat.name);
-      const lead = document.createElement('p');
-      lead.className = 'lead';
-      lead.textContent = L(cat.lead);
-      band.append(heading, lead);
-      section.appendChild(band);
+      section.appendChild(createCatBand(cat));
 
       cat.items.forEach((item) => appendDish(section, item));
       menu.appendChild(section);
@@ -1166,10 +1170,7 @@
     let hits = 0;
     groups.forEach((group) => {
       if (!group.items.length) return;
-      const title = document.createElement('h2');
-      title.className = 'search-cat-title';
-      title.textContent = L(group.cat.name);
-      box.appendChild(title);
+      box.appendChild(createCatBand(group.cat));
       group.items.forEach((item) => {
         appendDish(box, item);
         hits += 1;
