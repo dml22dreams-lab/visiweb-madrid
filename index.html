@@ -2351,11 +2351,14 @@
           if (taglineEl) taglineEl.textContent = tier.tagline;
           if (plazoEl) plazoEl.innerHTML = '<span aria-hidden="true">⏱️</span> ' + tier.plazo;
           if (list) {
+            var intro = tierId === 'basico-plus'
+              ? '<li class="list-none border-0 py-2 text-xs font-medium leading-relaxed text-stone-600 dark:text-stone-400 sm:text-[13px]">Todo lo del Plan Básico, más:</li>'
+              : '';
             var html = tier.features.map(function (item, index) {
               if (tier.demoHref && index === 0) return featureHtml(item, tier.demoHref, tier.demoLabel);
               return featureHtml(item);
             }).join('');
-            list.innerHTML = html;
+            list.innerHTML = intro + html;
           }
           buttons.forEach(function (btn) {
             btn.setAttribute('aria-pressed', btn.getAttribute('data-basico-tier-btn') === tierId ? 'true' : 'false');
