@@ -2317,11 +2317,9 @@
               'Carta QR en mesa completa (sin web corporativa)',
               'Buscador de platos con resultados compatibles',
               'Idiomas en la carta (ES / EN / FR)',
+              'Ficha de plato con suplementos/extras (p. ej. pan sin gluten) y «Añadir a mi selección»',
               'Mi selección para enseñar al camarero',
-              'Filtro interactivo de alérgenos',
-              'Botón directo a reseñas de Google',
-              'Código QR vectorial en alta resolución para imprimir',
-              'Textos legales y aviso de privacidad RGPD'
+              'Botón directo a reseñas de Google'
             ],
             demoHref: 'demo.html?plan=basico-plus',
             demoLabel: 'Probar demo QR Mesa Plus →'
@@ -2352,7 +2350,7 @@
           if (plazoEl) plazoEl.innerHTML = '<span aria-hidden="true">⏱️</span> ' + tier.plazo;
           if (list) {
             var intro = tierId === 'basico-plus'
-              ? '<li class="list-none border-0 py-2 text-xs font-medium leading-relaxed text-stone-600 dark:text-stone-400 sm:text-[13px]">Todo lo del Plan Básico, más:</li>'
+              ? '<li class="list-none border-0 py-2 text-xs font-bold leading-relaxed text-stone-600 dark:text-stone-400 sm:text-[13px]">Todo lo del Plan Básico, más:</li>'
               : '';
             var html = tier.features.map(function (item, index) {
               if (tier.demoHref && index === 0) return featureHtml(item, tier.demoHref, tier.demoLabel);
