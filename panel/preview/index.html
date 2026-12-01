@@ -2404,14 +2404,15 @@
         var raw = String(params.get('plan') || '').toLowerCase().trim();
         var plan = 'digitalizacion-total';
         if (raw === '120' || raw === 'basico' || raw === 'básico') plan = 'basico';
+        else if (raw === '220' || raw === 'basico-plus' || raw === 'básico-plus' || raw === 'basico_plus') plan = 'basico-plus';
         else if (raw === '390' || raw === 'gastro-premium' || raw === 'gastro_premium') plan = 'gastro-premium';
         else if (raw === '790' || raw === 'digitalizacion-total' || raw === 'digitalización-total') plan = 'digitalizacion-total';
         document.documentElement.dataset.plan = plan;
         document.documentElement.classList.add('plan-' + plan);
         document.body.classList.add('plan-' + plan);
-        /* Plan básico → vista exacta QR Mesa */
-        if (plan === 'basico') {
-          params.set('plan', 'basico');
+        /* Básico / Básico Plus → vista exacta QR Mesa (sin web corporativa) */
+        if (plan === 'basico' || plan === 'basico-plus') {
+          params.set('plan', plan);
           params.delete('qr');
           params.delete('modo');
           document.documentElement.style.visibility = 'hidden';

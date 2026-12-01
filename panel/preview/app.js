@@ -34,16 +34,23 @@
     }
   } catch (__vwAntiFrameErr) { /* ignore */ }
 
-  /* ---- Planes: basico | gastro-premium | digitalizacion-total --------
-     basico               → Solo QR Mesa (./mesa/?plan=basico)
+  /* ---- Planes: basico | basico-plus | gastro-premium | digitalizacion-total --------
+     basico               → Solo QR Mesa reducida (./mesa/?plan=basico) · 120 €
+     basico-plus          → Solo QR Mesa completa (+100 € → 220 €): buscador compatible, selección, idiomas; sin web corporativa
      gastro-premium       → 4 pestañas (Inicio, Carta, El local, Reservas), 2 idiomas, sin Eventos ni /mesa
      digitalizacion-total → 5 pestañas + Eventos + 3 idiomas + QR Mesa (/mesa)            */
   function normalizePlanId(value) {
     var raw = String(value || '').toLowerCase().trim();
     if (raw === '120' || raw === 'basico' || raw === 'básico') return 'basico';
+    if (raw === '220' || raw === 'basico-plus' || raw === 'básico-plus' || raw === 'basico_plus') return 'basico-plus';
     if (raw === '390' || raw === 'gastro-premium' || raw === 'gastro_premium') return 'gastro-premium';
     if (raw === '790' || raw === 'digitalizacion-total' || raw === 'digitalización-total') return 'digitalizacion-total';
     return 'digitalizacion-total';
+  }
+
+  function isMesaOnlyPlan(planId) {
+    var plan = planId || peekPlan();
+    return plan === 'basico' || plan === 'basico-plus';
   }
 
   function planFromQuery() {
@@ -60,7 +67,7 @@
 
   function planAllowsMesa(planId) {
     var plan = planId || peekPlan();
-    return plan === 'digitalizacion-total' || plan === 'basico';
+    return plan === 'digitalizacion-total' || plan === 'basico' || plan === 'basico-plus';
   }
 
   function planAllowsEventos(planId) {
@@ -78,10 +85,12 @@
     var plan = normalizePlanId(planId);
     document.documentElement.dataset.plan = plan;
     document.documentElement.classList.toggle('plan-basico', plan === 'basico');
+    document.documentElement.classList.toggle('plan-basico-plus', plan === 'basico-plus');
     document.documentElement.classList.toggle('plan-gastro-premium', plan === 'gastro-premium');
     document.documentElement.classList.toggle('plan-digitalizacion-total', plan === 'digitalizacion-total');
     if (document.body) {
       document.body.classList.toggle('plan-basico', plan === 'basico');
+      document.body.classList.toggle('plan-basico-plus', plan === 'basico-plus');
       document.body.classList.toggle('plan-gastro-premium', plan === 'gastro-premium');
       document.body.classList.toggle('plan-digitalizacion-total', plan === 'digitalizacion-total');
     }
@@ -148,7 +157,7 @@
     params.delete('qr');
     params.delete('modo');
     var plan = normalizePlanId(params.get('plan') || fallbackPlan || peekPlan());
-    if (plan === 'basico') plan = 'digitalizacion-total';
+    if (plan === 'basico' || plan === 'basico-plus') plan = 'digitalizacion-total';
     params.set('plan', plan);
     var qs = params.toString();
     return base + (qs ? '?' + qs : '') + (window.location.hash || '');
@@ -161,8 +170,8 @@
     } catch (e) { /* ignore */ }
   }
 
-  /* Básico: la web principal y /qr cargan la vista exacta de QR Mesa */
-  if (peekPlan() === 'basico') {
+  /* Básico / Básico Plus: la web principal y /qr cargan la vista exacta de QR Mesa (sin web corporativa) */
+  if (isMesaOnlyPlan()) {
     if (!isMesaPath()) {
       hideForRedirect();
       window.location.replace(resolveMesaHref());

@@ -18,9 +18,11 @@ window.VISIWEB_DEMO = (function () {
   };
 
   /* --- Plan contratado ----------------------------------------------
-     'basico' | 'gastro-premium' | 'digitalizacion-total'
-     Por defecto el plan completo (demo). Cambiar a 'basico' para la
-     carta QR Mesa de 120 €. También se puede forzar con ?plan=basico.
+     'basico' | 'basico-plus' | 'gastro-premium' | 'digitalizacion-total'
+     Por defecto el plan completo (demo).
+     - 'basico'      → carta QR Mesa reducida (120 €). ?plan=basico
+     - 'basico-plus' → QR Mesa completa (+100 € → 220 €): buscador
+       compatible, selección e idiomas; sin web corporativa. ?plan=basico-plus
   ------------------------------------------------------------------- */
   const PLAN = 'digitalizacion-total';
 

@@ -1,10 +1,11 @@
-/* VisiWeb Madrid · Modo QR en mesa (basico + digitalizacion-total). Datos: data.js */
+/* VisiWeb Madrid · Modo QR en mesa (basico + basico-plus + digitalizacion-total). Datos: data.js */
 (function () {
   'use strict';
 
   function normalizePlanId(value) {
     var raw = String(value || '').toLowerCase().trim();
     if (raw === '120' || raw === 'basico' || raw === 'básico') return 'basico';
+    if (raw === '220' || raw === 'basico-plus' || raw === 'básico-plus' || raw === 'basico_plus') return 'basico-plus';
     if (raw === '390' || raw === 'gastro-premium' || raw === 'gastro_premium') return 'gastro-premium';
     if (raw === '790' || raw === 'digitalizacion-total' || raw === 'digitalización-total') return 'digitalizacion-total';
     return 'digitalizacion-total';
@@ -21,7 +22,7 @@
   const PLAN = currentPlan();
 
   /* Gastro Premium (y otros sin mesa): /mesa → web principal. */
-  if (PLAN !== 'basico' && PLAN !== 'digitalizacion-total') {
+  if (PLAN !== 'basico' && PLAN !== 'basico-plus' && PLAN !== 'digitalizacion-total') {
     try {
       var params = new URLSearchParams(window.location.search || '');
       params.delete('qr');
@@ -391,12 +392,7 @@
   function img(path) {
     if (!path) return '';
     const value = String(path);
-    if (/^(https?:|data:|blob:)/i.test(value)) return value;
-    if (window.VISIWEB_ASSET) {
-      var rel = value.replace(/^\//, '').replace(/^\.\//, '');
-      if (rel.indexOf('assets/') === 0) rel = rel.slice(7);
-      return window.VISIWEB_ASSET(rel);
-    }
+    if (/^(https?:|data:)/.test(value)) return value;
     if (value.charAt(0) === '/') return value;
     return '/' + value.replace(/^\.\//, '');
   }
@@ -1188,7 +1184,8 @@
     const box = $('search-results');
     const words = norm($('q').value.trim()).split(/\s+/).filter(Boolean);
     box.textContent = '';
-    const softOn = PLAN === 'digitalizacion-total';
+    /* Soft match / «Resultados compatibles» en Digitalización Total y Básico Plus */
+    const softOn = PLAN === 'digitalizacion-total' || PLAN === 'basico-plus';
 
     if (!words.length) {
       const all = CATS.map((cat) => ({ cat: cat, items: cat.items.slice() }));
