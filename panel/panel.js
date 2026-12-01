@@ -1790,51 +1790,60 @@
   }
 
   function render() {
-    if (!state.ready) {
-      app.innerHTML = '<p class="px-6 py-16 text-center text-sm text-stone-500">Cargando…</p>';
-      renderCreateModal();
-      renderConfirmModal();
-      return;
-    }
-    if (!state.session || !state.profile) {
-      renderLogin();
-      renderCreateModal();
-      renderConfirmModal();
-      return;
-    }
-    if (isAdmin() && state.adminTab === 'proposals') {
-      state.adminTab = 'people';
-    }
-    if (state.editor) {
-      if (state.editor.studioMode === 'chat' || !isAdmin()) {
-        renderCollabStudio();
-        renderGithubDrawer();
+    var scrollY = (state.createModal && state.createModal.open && state.createModalScrollY != null)
+      ? state.createModalScrollY
+      : pageScrollY();
+    try {
+      if (!state.ready) {
+        app.innerHTML = '<p class="px-6 py-16 text-center text-sm text-stone-500">Cargando…</p>';
         renderCreateModal();
         renderConfirmModal();
         return;
       }
-      if (state.editor.id && window.VisiwebCanva) {
-        window.VisiwebCanva.sync(state, {
-          esc: esc,
-          banner: banner,
-          menuHtml: function () { return renderStepB(state.editor); },
-          uploadImage: function (file) { return uploadAsset(state.editor.id, file, 'pieza'); },
-          close: function () {
-            state.editor = null;
-            refresh();
-          },
-          saveAll: saveAll
-        });
+      if (!state.session || !state.profile) {
+        renderLogin();
         renderCreateModal();
         renderConfirmModal();
         return;
       }
-      renderEditor();
+      if (isAdmin() && state.adminTab === 'proposals') {
+        state.adminTab = 'people';
+      }
+      if (state.editor) {
+        if (state.editor.studioMode === 'chat' || !isAdmin()) {
+          renderCollabStudio();
+          renderGithubDrawer();
+          renderCreateModal();
+          renderConfirmModal();
+          return;
+        }
+        if (state.editor.id && window.VisiwebCanva) {
+          window.VisiwebCanva.sync(state, {
+            esc: esc,
+            banner: banner,
+            menuHtml: function () { return renderStepB(state.editor); },
+            uploadImage: function (file) { return uploadAsset(state.editor.id, file, 'pieza'); },
+            close: function () {
+              state.editor = null;
+              refresh();
+            },
+            saveAll: saveAll
+          });
+          renderCreateModal();
+          renderConfirmModal();
+          return;
+        }
+        renderEditor();
+        renderCreateModal();
+        renderConfirmModal();
+        return;
+      }
+      renderHome();
       renderCreateModal();
       renderConfirmModal();
-      return;
+    } finally {
+      if (!(state.createModal && state.createModal.open)) restorePageScroll(scrollY);
     }
-    renderHome();
   }
 
   function banner() {
@@ -2234,7 +2243,13 @@
 
   function renderCreateModal() {
     var existing = document.getElementById('create-restaurant-modal');
-    if (existing) existing.remove();
+    var wasOpen = !!existing;
+    var backdropScroll = 0;
+    if (existing) {
+      var prevBackdrop = document.getElementById('create-modal-backdrop');
+      if (prevBackdrop) backdropScroll = prevBackdrop.scrollTop;
+      existing.remove();
+    }
     var modal = state.createModal;
     if (!modal || !modal.open) {
       document.body.classList.remove('vw-create-modal-open');
@@ -2251,7 +2266,7 @@
     root.className = 'fixed inset-0 z-[90]';
     root.setAttribute('aria-hidden', 'false');
     root.innerHTML =
-      '<div id="create-modal-backdrop" class="absolute inset-0 flex items-start justify-center overflow-y-auto overscroll-contain bg-[#7c4a27]/45 px-3 py-5 backdrop-blur-[2px] sm:px-4 sm:py-10">' +
+      '<div id="create-modal-backdrop" class="absolute inset-0 flex items-start justify-center overflow-y-auto overscroll-contain bg-[#7c4a27]/45 px-3 py-5 backdrop-blur-[2px] sm:px-4 sm:py-10' + (wasOpen ? '' : ' vw-modal-enter') + '">' +
         '<div class="my-auto w-full max-w-5xl overflow-hidden rounded-2xl border border-stone-200/80 bg-[#faf9f7] shadow-[0_24px_60px_rgba(28,25,23,0.18)] sm:rounded-3xl" role="dialog" aria-modal="true" aria-labelledby="create-restaurant-title">' +
           '<div class="flex items-start justify-between gap-3 border-b border-stone-200/80 bg-[#f7f5f1] px-5 py-5 sm:px-7 sm:py-6">' +
             '<div class="min-w-0">' +
@@ -2327,6 +2342,10 @@
     document.body.style.top = '-' + lockY + 'px';
     if (scrollbarGap) document.body.style.paddingRight = scrollbarGap + 'px';
     document.body.appendChild(root);
+    if (wasOpen) {
+      var backdrop = document.getElementById('create-modal-backdrop');
+      if (backdrop) backdrop.scrollTop = backdropScroll;
+    }
   }
 
   async function createRestaurantFromModal() {
