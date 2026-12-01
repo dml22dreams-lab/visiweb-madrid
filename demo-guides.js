@@ -4,7 +4,7 @@
   'use strict';
 
   var FORCE_PLAN = 'gastro-premium';
-  var PLAN_CLASSES = ['plan-basico', 'plan-gastro-premium', 'plan-digitalizacion-total'];
+  var PLAN_CLASSES = ['plan-basico', 'plan-basico-plus', 'plan-gastro-premium', 'plan-digitalizacion-total'];
 
   var COPY = {
     es: {
@@ -67,6 +67,20 @@
       fr: {
         demoCreditPlan: '· Réalisé avec le Plan Basique',
         planBadge: 'Plan Basique'
+      }
+    },
+    'basico-plus': {
+      es: {
+        demoCreditPlan: '· Realizada con el Plan Básico Plus',
+        planBadge: 'Plan Básico Plus'
+      },
+      en: {
+        demoCreditPlan: '· Built with the Basic Plus Plan',
+        planBadge: 'Basic Plus Plan'
+      },
+      fr: {
+        demoCreditPlan: '· Réalisé avec le Plan Basique Plus',
+        planBadge: 'Plan Basique Plus'
       }
     },
     'gastro-premium': {
@@ -244,6 +258,7 @@
   function normalizePlan(value) {
     var raw = String(value || '').toLowerCase().trim();
     if (raw === '120' || raw === 'basico' || raw === 'básico') return 'basico';
+    if (raw === '220' || raw === 'basico-plus' || raw === 'básico-plus' || raw === 'basico_plus') return 'basico-plus';
     if (raw === '390' || raw === 'gastro-premium' || raw === 'gastro_premium') return 'gastro-premium';
     if (raw === '790' || raw === 'digitalizacion-total' || raw === 'digitalización-total') return 'digitalizacion-total';
     return FORCE_PLAN || 'gastro-premium';
@@ -295,13 +310,12 @@
     state.observer = new MutationObserver(function () {
       if (state.isMutating) return;
       var needsPlan = root.getAttribute('data-plan') !== FORCE_PLAN;
-      var needsClass = FORCE_PLAN !== 'basico' && root.classList.contains('plan-basico');
+      var needsClass = !root.classList.contains('plan-' + FORCE_PLAN);
       if (!needsPlan && !needsClass) return;
       state.isMutating = true;
       state.observer.disconnect();
       try {
-        if (needsPlan) root.setAttribute('data-plan', FORCE_PLAN);
-        if (needsClass) root.classList.remove('plan-basico');
+        applyPlanAttrs(doc, FORCE_PLAN);
       } finally {
         state.isMutating = false;
         if (state.observer) {
@@ -652,7 +666,8 @@
     var badge = document.querySelector('#plan-gastro-link, [data-i18n="planBadge"]');
     if (badge) {
       badge.textContent = t('planBadge');
-      badge.setAttribute('href', 'https://visiwebmadrid.com/#plan-' + FORCE_PLAN);
+      var anchorPlan = FORCE_PLAN === 'basico-plus' ? 'basico' : FORCE_PLAN;
+      badge.setAttribute('href', 'https://visiwebmadrid.com/#plan-' + anchorPlan);
     }
   }
 
