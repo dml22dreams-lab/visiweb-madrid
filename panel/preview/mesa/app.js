@@ -2207,11 +2207,11 @@
     var btn = document.createElement('button');
     btn.id = 'vw-desampliar';
     btn.type = 'button';
-    btn.textContent = 'Desampliar';
-    btn.setAttribute('aria-label', 'Desampliar y volver al panel');
+    btn.textContent = 'Minimizar';
+    btn.setAttribute('aria-label', 'Minimizar y volver al panel');
     btn.style.cssText = [
       'position:fixed',
-      'top:max(12px,env(safe-area-inset-top))',
+      'bottom:calc(5.75rem + env(safe-area-inset-bottom, 0px))',
       'left:max(12px,env(safe-area-inset-left))',
       'z-index:99999',
       'height:36px',

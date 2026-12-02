@@ -120,6 +120,7 @@
   var LS_ACTIVE = 'vw_panel_active_v1';
   var LS_PROJECTS = 'vw_panel_projects_v1';
   var LS_PREVIEW = 'vw_preview_payload_v1';
+  var LS_PHONE_PREFIX = 'vw_panel_phone_prefix_v1';
 
   var state = {
     ready: false,
@@ -131,6 +132,11 @@
     notice: '',
     error: '',
     busy: false,
+    chatBusy: false,
+    chatFeedback: '',
+    chatFeedbackTone: '',
+    proposalFeedback: '',
+    proposalFeedbackTone: '',
     copied: '',
     adminTab: 'people',
     proposals: [],
@@ -207,6 +213,21 @@
 
   function digitsOnly(value) {
     return String(value == null ? '' : value).replace(/\D/g, '');
+  }
+
+  function getLastPhonePrefix() {
+    try {
+      var saved = digitsOnly(window.localStorage.getItem(LS_PHONE_PREFIX) || '');
+      return saved || '34';
+    } catch (error) {
+      return '34';
+    }
+  }
+
+  function saveLastPhonePrefix(prefix) {
+    var value = digitsOnly(prefix) || '34';
+    try { window.localStorage.setItem(LS_PHONE_PREFIX, value); } catch (error) {}
+    return value;
   }
 
   function phoneFieldHtml(prefix, number, opts) {
@@ -575,13 +596,17 @@
       step: 'a',
       id: null,
       proposalId: null,
+      proposalEstado: '',
+      proposalSentAt: '',
       name: name,
       slug: slugify(name),
       autoSlug: true,
       tagline: tagline,
       description: langText(demo && demo.history && demo.history.lead) || '',
       initialNotes: '',
+      notesDraft: null,
       notesOpen: false,
+      notesSaveStatus: '',
       phone: business.phoneDisplay || business.phone || '',
       whatsapp: business.whatsapp || '',
       address: addressFromPreview(demo),
@@ -632,6 +657,8 @@
         step: editor.step || 'a',
         id: editor.id || null,
         proposalId: editor.proposalId || null,
+        proposalEstado: editor.proposalEstado || '',
+        proposalSentAt: editor.proposalSentAt || '',
         name: editor.name || '',
         slug: editor.slug || '',
         autoSlug: !!editor.autoSlug,
@@ -780,7 +807,11 @@
     editor.activeChatId = meta.activeChatId || null;
     editor.initialNotes = meta.initialNotes || editor.initialNotes || '';
     if (!editor.initialNotes && editor.description) editor.initialNotes = editor.description;
+    editor.notesDraft = null;
     editor.notesOpen = false;
+    editor.notesSaveStatus = '';
+    editor.proposalEstado = row.estado || editor.proposalEstado || '';
+    editor.proposalSentAt = row.updated_at || row.created_at || editor.proposalSentAt || '';
     editor.fromPreview = false;
     editor.previewDirty = true;
     editor.studioMode = 'chat';
@@ -821,6 +852,8 @@
       row = inserted.data;
       editor.proposalId = row.id;
     }
+    editor.proposalEstado = row.estado || editor.proposalEstado || 'borrador';
+    if (row.updated_at) editor.proposalSentAt = row.updated_at;
     persistActiveLocal();
     mergeProjectIntoLists(row);
     return row;
@@ -911,13 +944,19 @@
       host.id = 'vw-floating-notice';
       document.body.appendChild(host);
     }
-    if (!state.notice) {
+    var text = state.notice || '';
+    var isError = false;
+    if (!text && state.error && state.editor && state.editor.studioMode === 'chat') {
+      text = state.error;
+      isError = true;
+    }
+    if (!text) {
       host.innerHTML = '';
       return;
     }
     host.innerHTML =
-      '<div class="vw-toast" role="status" aria-live="polite">' +
-        '<p class="vw-toast-text">' + esc(state.notice) + '</p>' +
+      '<div class="vw-toast' + (isError ? ' vw-toast-error' : '') + '" role="status" aria-live="polite">' +
+        '<p class="vw-toast-text">' + esc(text) + '</p>' +
         '<button type="button" id="vw-toast-close" class="vw-toast-close" aria-label="Cerrar">×</button>' +
       '</div>';
   }
@@ -954,6 +993,58 @@
     state.error = text || '';
     state.notice = '';
     renderFloatingNotice();
+    if (!state.error || !(state.editor && state.editor.studioMode === 'chat')) return;
+    noticeTimer = window.setTimeout(function () {
+      noticeTimer = null;
+      renderFloatingNotice();
+    }, 4500);
+  }
+
+  function setChatFeedback(text, tone) {
+    state.chatFeedback = text || '';
+    state.chatFeedbackTone = tone || '';
+  }
+
+  function setProposalFeedback(text, tone) {
+    state.proposalFeedback = text || '';
+    state.proposalFeedbackTone = tone || '';
+  }
+
+  function collabStatusHtml(text, tone) {
+    if (!text) return '';
+    var cls = 'mt-2 rounded-xl px-3 py-2 text-xs font-medium ';
+    if (tone === 'error') cls += 'border border-red-200 bg-red-50 text-red-800';
+    else if (tone === 'ok') cls += 'border border-emerald-200 bg-emerald-50 text-emerald-800';
+    else if (tone === 'busy') cls += 'border border-amber-200 bg-amber-50 text-amber-900';
+    else cls += 'border border-stone-200 bg-stone-50 text-stone-600';
+    return '<p class="' + cls + '" role="status" aria-live="polite">' + esc(text) + '</p>';
+  }
+
+  function proposalSendButtonLabel(editor) {
+    if (state.busy) return 'Enviando propuesta…';
+    if (editor && editor.proposalId && (editor.proposalEstado === 'pendiente' || editor.proposalEstado === 'publicada' || editor.proposalEstado === 'aprobada')) {
+      return 'Actualizar propuesta enviada';
+    }
+    return 'Enviar propuesta al administrador';
+  }
+
+  function proposalStatusPanelHtml(editor) {
+    if (!editor) return '';
+    if (state.proposalFeedback) {
+      return collabStatusHtml(state.proposalFeedback, state.proposalFeedbackTone || 'busy');
+    }
+    if (!editor.proposalId) return '';
+    var estado = editor.proposalEstado || 'borrador';
+    var label = 'Borrador guardado (aún no enviada al admin)';
+    if (estado === 'pendiente') label = 'Propuesta enviada · pendiente de revisión';
+    else if (estado === 'borrador') label = 'Borrador guardado (aún no enviada al admin)';
+    else if (estado === 'publicada' || estado === 'aprobada') label = 'Propuesta ' + estado;
+    else label = 'Estado de la propuesta: ' + estado;
+    if (editor.proposalSentAt && estado !== 'borrador') {
+      label += ' · ' + formatProposalDate(editor.proposalSentAt);
+    }
+    var tone = (estado === 'pendiente' || estado === 'publicada' || estado === 'aprobada') ? 'ok' : '';
+    return collabStatusHtml(label, tone);
   }
 
   function sanitizeDigitsInput(el) {
@@ -1203,9 +1294,43 @@
     return String(editor.initialNotes || editor.description || '').trim();
   }
 
+  function syncNotesDraftFromDom(editor) {
+    if (!editor) return;
+    var input = document.getElementById('collab-notes-input');
+    if (input) editor.notesDraft = input.value;
+  }
+
+  function saveCollabNotes(editor) {
+    if (!editor) return;
+    syncNotesDraftFromDom(editor);
+    var next = String(editor.notesDraft != null ? editor.notesDraft : initialNotesText(editor));
+    editor.initialNotes = next;
+    editor.notesDraft = next;
+    if (next.trim()) editor.description = next;
+    editor.notesSaveStatus = 'Apuntes guardados en el proyecto.';
+    scheduleProjectSave();
+    var wrap = document.getElementById('collab-chat-form');
+    if (wrap) {
+      var current = wrap.querySelector('#collab-notes-toggle');
+      if (current && current.parentNode) current.parentNode.outerHTML = collabNotesPanelHtml(editor);
+    }
+    window.setTimeout(function () {
+      if (!state.editor || state.editor !== editor) return;
+      if (editor.notesSaveStatus === 'Apuntes guardados en el proyecto.') {
+        editor.notesSaveStatus = '';
+        var form = document.getElementById('collab-chat-form');
+        var toggle = form && form.querySelector('#collab-notes-toggle');
+        if (toggle && toggle.parentNode) toggle.parentNode.outerHTML = collabNotesPanelHtml(editor);
+      }
+    }, 2200);
+  }
+
   function collabNotesPanelHtml(editor) {
     var open = !!(editor && editor.notesOpen);
-    var notes = initialNotesText(editor);
+    var notes = editor && editor.notesDraft != null
+      ? String(editor.notesDraft)
+      : initialNotesText(editor);
+    var saveStatus = (editor && editor.notesSaveStatus) || '';
     return (
       '<div class="mt-2">' +
         '<button type="button" id="collab-notes-toggle" aria-expanded="' + (open ? 'true' : 'false') + '" class="inline-flex items-center gap-2 rounded-full border border-[#dfd6c7] bg-[#faf7f2] px-3.5 py-2 text-sm font-semibold text-[#7c4a27] hover:border-[#7c4a27] hover:bg-[#f2ece3]">' +
@@ -1217,9 +1342,12 @@
             '<p class="text-sm font-semibold text-stone-800">Carta o notas iniciales</p>' +
             '<button type="button" id="collab-notes-close" class="grid h-7 w-7 shrink-0 place-items-center rounded-full text-base leading-none text-stone-500 hover:bg-white hover:text-stone-700" aria-label="Cerrar">×</button>' +
           '</div>' +
-          (notes
-            ? '<p class="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-stone-700">' + esc(notes) + '</p>'
-            : '<p class="mt-3 text-sm text-stone-500">No hay notas iniciales guardadas para este proyecto.</p>') +
+          '<label class="sr-only" for="collab-notes-input">Apuntes de la libreta</label>' +
+          '<textarea id="collab-notes-input" rows="5" class="mt-3 w-full resize-y rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm leading-relaxed text-stone-800 outline-none focus:border-[#7c4a27]" placeholder="Edita o añade apuntes, carta, tono… Sin borrar lo ya escrito si no quieres.">' + esc(notes) + '</textarea>' +
+          '<div class="mt-2 flex flex-wrap items-center gap-2">' +
+            '<button type="button" id="collab-notes-save" class="rounded-full bg-[#7c4a27] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#653b1e]">Guardar apuntes</button>' +
+            (saveStatus ? '<span class="text-xs font-medium text-emerald-700">' + esc(saveStatus) + '</span>' : '<span class="text-xs text-stone-500">Se guardan en el proyecto actual.</span>') +
+          '</div>' +
         '</div>' +
       '</div>'
     );
@@ -1542,10 +1670,13 @@
 
   function chatBubble(message) {
     var mine = message.role === 'user';
-    var tone = message.role === 'system'
-      ? 'bg-stone-100 text-stone-600'
-      : (mine ? 'bg-[#7c4a27] text-white ml-8' : 'bg-white text-stone-800 ring-1 ring-stone-200 mr-8');
-    return '<div class="rounded-2xl px-3 py-2 text-sm leading-snug ' + tone + '">' + esc(message.text) + '</div>';
+    var pending = !!message.pending;
+    var tone = pending
+      ? 'border border-amber-200 bg-amber-50 text-amber-900'
+      : (message.role === 'system'
+        ? 'bg-stone-100 text-stone-600'
+        : (mine ? 'bg-[#7c4a27] text-white ml-8' : 'bg-white text-stone-800 ring-1 ring-stone-200 mr-8'));
+    return '<div class="rounded-2xl px-3 py-2 text-sm leading-snug ' + tone + '"' + (pending ? ' aria-live="polite"' : '') + '>' + esc(message.text) + '</div>';
   }
 
   function updateCollabChrome() {
@@ -1616,7 +1747,18 @@
     var send = document.getElementById('send-proposal');
     if (send) {
       send.disabled = !!state.busy;
-      send.textContent = state.busy ? 'Enviando…' : 'Enviar propuesta al administrador';
+      send.textContent = proposalSendButtonLabel(editor);
+    }
+    var proposalStatus = document.getElementById('proposal-send-status');
+    if (proposalStatus) proposalStatus.outerHTML = '<div id="proposal-send-status">' + proposalStatusPanelHtml(editor) + '</div>';
+    var chatInput = document.getElementById('collab-chat-input');
+    if (chatInput) {
+      chatInput.disabled = !!state.chatBusy;
+      chatInput.classList.toggle('opacity-60', !!state.chatBusy);
+    }
+    var chatStatus = document.getElementById('collab-chat-status');
+    if (chatStatus) {
+      chatStatus.outerHTML = '<div id="collab-chat-status">' + collabStatusHtml(state.chatFeedback, state.chatFeedbackTone) + '</div>';
     }
     var notice = document.getElementById('collab-banner');
     if (notice) notice.innerHTML = banner();
@@ -1672,10 +1814,12 @@
             '<div id="collab-chat-list" class="min-h-0 flex-1 space-y-2 overflow-auto p-3">' + messages.map(chatBubble).join('') + '</div>' +
             '<form id="collab-chat-form" class="shrink-0 border-t border-stone-200 p-3">' +
               '<label class="sr-only" for="collab-chat-input">Mensaje</label>' +
-              '<textarea id="collab-chat-input" rows="3" class="w-full resize-none rounded-2xl border border-stone-200 px-3 py-2 text-sm outline-none focus:border-stone-400" placeholder="Escribe un cambio y pulsa Enter · Shift+Enter para salto de línea"></textarea>' +
+              '<textarea id="collab-chat-input" rows="3" class="w-full resize-none rounded-2xl border border-stone-200 px-3 py-2 text-sm outline-none focus:border-stone-400' + (state.chatBusy ? ' opacity-60' : '') + '" placeholder="Escribe un cambio y pulsa Enter · Shift+Enter para salto de línea"' + (state.chatBusy ? ' disabled' : '') + '></textarea>' +
+              '<div id="collab-chat-status">' + collabStatusHtml(state.chatFeedback, state.chatFeedbackTone) + '</div>' +
               collabNotesPanelHtml(editor) +
               '<button type="submit" class="sr-only">Aplicar</button>' +
-              '<button type="button" id="send-proposal" class="mt-2 w-full rounded-full bg-[#7c4a27] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#653b1e]"' + (state.busy ? ' disabled' : '') + '>' + (state.busy ? 'Enviando…' : 'Enviar propuesta al administrador') + '</button>' +
+              '<button type="button" id="send-proposal" class="mt-2 w-full rounded-full bg-[#7c4a27] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#653b1e]"' + (state.busy ? ' disabled' : '') + '>' + esc(proposalSendButtonLabel(editor)) + '</button>' +
+              '<div id="proposal-send-status">' + proposalStatusPanelHtml(editor) + '</div>' +
             '</form>' +
           '</section>' +
         '</div>' +
@@ -1691,18 +1835,20 @@
     state.busy = true;
     state.error = '';
     state.notice = '';
+    setProposalFeedback('Enviando propuesta al administrador…', 'busy');
     updateCollabChrome();
     try {
       var email = currentEmail();
       var payload = projectPayloadFromEditor(state.editor);
       var row;
+      var sentAt = new Date().toISOString();
       if (state.editor.proposalId) {
         var updated = await supabase.from('propuestas_webs').update({
           nombre_local: state.editor.name || '',
           correo_colaborador: email,
           restaurant_data: payload,
           estado: 'pendiente',
-          updated_at: new Date().toISOString()
+          updated_at: sentAt
         }).eq('id', state.editor.proposalId).select('*').single();
         if (updated.error) throw updated.error;
         row = updated.data;
@@ -1713,15 +1859,18 @@
           collaborator_id: state.session.user.id,
           restaurant_data: payload,
           estado: 'pendiente',
-          updated_at: new Date().toISOString()
+          updated_at: sentAt
         }).select('*').single();
         if (inserted.error) throw inserted.error;
         row = inserted.data;
         state.editor.proposalId = row.id;
       }
+      state.editor.proposalEstado = row.estado || 'pendiente';
+      state.editor.proposalSentAt = row.updated_at || sentAt;
       mergeProjectIntoLists(row);
       persistActiveLocal();
       state.busy = false;
+      setProposalFeedback('Propuesta enviada · pendiente de revisión. Evita reenviar si no hay cambios nuevos.', 'ok');
       ensureCollabChat(state.editor);
       var activeSend = syncActiveChatRef(state.editor);
       if (activeSend) {
@@ -1732,7 +1881,9 @@
       updateCollabChrome();
     } catch (error) {
       state.busy = false;
-      setError(dbMessage(error) || 'No se ha podido enviar la propuesta.');
+      var failMsg = dbMessage(error) || 'No se ha podido enviar la propuesta.';
+      setProposalFeedback(failMsg, 'error');
+      setError(failMsg);
       updateCollabChrome();
     }
   }
@@ -2384,7 +2535,7 @@
       assigneeId: userId(),
       assigneeOpen: false,
       cuisine: '',
-      phonePrefix: '34',
+      phonePrefix: getLastPhonePrefix(),
       phoneNumber: '',
       phone: '',
       address: '',
@@ -2721,7 +2872,7 @@
     var slug = slugify(modal.slug || name);
     var planId = normalizePlanId(modal.plan);
     var plan = planById(planId);
-    var phonePrefix = String(modal.phonePrefix || '34').replace(/\D/g, '') || '34';
+    var phonePrefix = saveLastPhonePrefix(String(modal.phonePrefix || getLastPhonePrefix()).replace(/\D/g, '') || getLastPhonePrefix());
     var phoneNumber = String(modal.phoneNumber || '').replace(/\D/g, '');
     var phone = composePhoneDisplay(phonePrefix, phoneNumber);
     var phoneDigits = composePhoneDigits(phonePrefix, phoneNumber);
@@ -3226,7 +3377,13 @@
   }
 
   function applyLocalChatState(editor, localEditor) {
-    if (!editor || !localEditor || !Array.isArray(localEditor.chats)) return;
+    if (!editor || !localEditor) return;
+    if (localEditor.initialNotes != null && String(localEditor.initialNotes).trim()) {
+      editor.initialNotes = localEditor.initialNotes;
+    }
+    if (localEditor.proposalEstado) editor.proposalEstado = localEditor.proposalEstado;
+    if (localEditor.proposalSentAt) editor.proposalSentAt = localEditor.proposalSentAt;
+    if (!Array.isArray(localEditor.chats)) return;
     editor.chats = localEditor.chats;
     editor.activeChatId = localEditor.activeChatId || null;
     editor.chat = Array.isArray(localEditor.chat) ? localEditor.chat : [];
@@ -3781,7 +3938,7 @@
     if (event.target.id === 'collab-chat-form') {
       var input = document.getElementById('collab-chat-input');
       var value = input ? input.value : '';
-      if (!state.editor) return;
+      if (!state.editor || state.chatBusy) return;
       ensureCollabChat(state.editor);
       if (!Array.isArray(state.editor.chats) || !state.editor.chats.length) {
         createChatTab(state.editor);
@@ -3797,6 +3954,8 @@
       state.editor.previewDirty = true;
       state.notice = '';
       state.error = '';
+      state.chatBusy = true;
+      setChatFeedback('Aplicando cambio…', 'busy');
       updateCollabChrome();
 
       var jsonActual = restaurantPayloadFromEditor(state.editor);
@@ -3817,7 +3976,7 @@
       }
 
       var pendingBucket = activeChatMessages();
-      if (pendingBucket) pendingBucket.push({ role: 'system', text: 'Aplicando cambios...', pending: true });
+      if (pendingBucket) pendingBucket.push({ role: 'system', text: 'Aplicando cambio…', pending: true });
       updateCollabChrome();
       fetch(editarWebUrl, {
         method: 'POST',
@@ -3827,39 +3986,46 @@
         return res.json().then(function (data) {
           if (!res.ok) {
             var errMsg =
-              (data && data.error) || ('Error ' + res.status + ' en /api/editar-web');
+              (data && data.error) || ('Error ' + res.status + ' al aplicar el cambio');
             throw new Error(errMsg);
           }
           return data;
         }, function () {
-          throw new Error('Error ' + res.status + ' en /api/editar-web');
+          throw new Error('Error ' + res.status + ' al aplicar el cambio');
         });
       }).then(function (data) {
         if (!data || typeof data.cambios !== 'object' || data.cambios === null || Array.isArray(data.cambios)) {
-          throw new Error('Respuesta inválida de /api/editar-web');
+          throw new Error('Respuesta inválida al aplicar el cambio');
         }
         var merged = deepMerge(jsonActual, data.cambios);
         applyRestaurantUpdate(merged);
         var msgs = activeChatMessages();
         if (msgs && msgs.length && msgs[msgs.length - 1].pending) msgs.pop();
+        var okText = data.respuestaBreve || 'Cambio aplicado en la vista previa.';
         if (msgs) {
           msgs.push({
             role: 'system',
-            text: data.respuestaBreve || 'Cambios aplicados en la vista previa.'
+            text: okText
           });
         }
+        state.chatBusy = false;
+        setChatFeedback(okText, 'ok');
         scheduleProjectSave();
         updateCollabChrome();
         pushCollabPreview(true);
       }).catch(function (err) {
+        var failText = (err && err.message) || 'No se ha podido aplicar el cambio.';
         var msgs = activeChatMessages();
         if (msgs && msgs.length && msgs[msgs.length - 1].pending) msgs.pop();
         if (msgs) {
           msgs.push({
             role: 'system',
-            text: (err && err.message) || 'Error al conectar con /api/editar-web'
+            text: failText
           });
         }
+        state.chatBusy = false;
+        setChatFeedback(failText, 'error');
+        setError(failText);
         persistActiveLocal();
         updateCollabChrome();
         pushCollabPreview(true);
@@ -3933,7 +4099,11 @@
       if (createDigits && state.createModal && (createDigits === 'phonePrefix' || createDigits === 'phoneNumber')) {
         state.createModal[createDigits] = event.target.value;
         state.createModal.phone = composePhoneDisplay(state.createModal.phonePrefix, state.createModal.phoneNumber);
+        if (createDigits === 'phonePrefix') saveLastPhonePrefix(state.createModal.phonePrefix);
       }
+    }
+    if (event.target && event.target.id === 'collab-notes-input' && state.editor) {
+      state.editor.notesDraft = event.target.value;
     }
     if (event.target && event.target.id === 'github-slug') {
       state.githubSlug = event.target.value;
@@ -3959,6 +4129,7 @@
         state.createModal[createField] = digitsOnly(event.target.value);
         event.target.value = state.createModal[createField];
         state.createModal.phone = composePhoneDisplay(state.createModal.phonePrefix, state.createModal.phoneNumber);
+        if (createField === 'phonePrefix') saveLastPhonePrefix(state.createModal.phonePrefix);
       }
     }
   });
@@ -4152,12 +4323,13 @@
       sanitizeDigitsInput(target);
       var prefixNode = app.querySelector('[data-field="phonePrefix"]');
       var numberNode = app.querySelector('[data-field="phoneNumber"]');
-      var prefixVal = prefixNode ? digitsOnly(prefixNode.value) : '34';
+      var prefixVal = prefixNode ? digitsOnly(prefixNode.value) : getLastPhonePrefix();
       var numberVal = numberNode ? digitsOnly(numberNode.value) : '';
       if (prefixNode) prefixNode.value = prefixVal;
       if (numberNode) numberNode.value = numberVal;
       editor.phone = composePhoneDisplay(prefixVal, numberVal);
       editor.whatsapp = composePhoneDigits(prefixVal, numberVal);
+      if (fieldName === 'phonePrefix') saveLastPhonePrefix(prefixVal);
       return;
     }
     if (['tagline', 'phone', 'whatsapp', 'address', 'schedule', 'instagram'].indexOf(fieldName) >= 0) {
@@ -4439,6 +4611,7 @@
     }
     if ((button.id === 'collab-notes-toggle' || button.id === 'collab-notes-close') && state.editor) {
       event.preventDefault();
+      syncNotesDraftFromDom(state.editor);
       if (button.id === 'collab-notes-close') state.editor.notesOpen = false;
       else state.editor.notesOpen = !state.editor.notesOpen;
       var notesWrap = button.closest('#collab-chat-form');
@@ -4449,6 +4622,11 @@
           current.parentNode.outerHTML = next;
         }
       }
+      return;
+    }
+    if (button.id === 'collab-notes-save' && state.editor) {
+      event.preventDefault();
+      saveCollabNotes(state.editor);
       return;
     }
     if (button.id === 'toggle-chat-panel' && state.editor) {
