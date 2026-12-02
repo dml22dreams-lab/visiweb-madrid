@@ -100,6 +100,43 @@ async function listTemplateFiles(token, owner, repo, path, out) {
   }
 }
 
+function decodeBase64ToBytes(rawBase64) {
+  const raw = String(rawBase64 || '')
+    .replace(/^data:[^;]+;base64,/i, '')
+    .replace(/\s+/g, '');
+  if (!raw) return new Uint8Array(0);
+  const binary = atob(raw);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+async function getBlobContent(token, owner, repo, sha, path) {
+  const result = await githubFetch(
+    token,
+    '/repos/' + owner + '/' + repo + '/git/blobs/' + encodeURIComponent(sha)
+  );
+  if (!result.res.ok) {
+    throw new Error(
+      (result.data && result.data.message) || 'No se pudo leer el blob de ' + path
+    );
+  }
+  if (!result.data || result.data.content == null || result.data.content === '') {
+    throw new Error('Contenido inválido en blob de ' + path);
+  }
+  return decodeBase64ToBytes(result.data.content);
+}
+
+async function downloadRawBytes(downloadUrl, path) {
+  const res = await fetch(downloadUrl, {
+    headers: { 'User-Agent': 'visiweb-madrid-panel', Accept: 'application/octet-stream' }
+  });
+  if (!res.ok) {
+    throw new Error('No se pudo descargar ' + path + ' (' + res.status + ')');
+  }
+  return new Uint8Array(await res.arrayBuffer());
+}
+
 async function getFileContent(token, owner, repo, path) {
   const result = await githubFetch(
     token,
@@ -108,25 +145,72 @@ async function getFileContent(token, owner, repo, path) {
   if (!result.res.ok) {
     throw new Error((result.data && result.data.message) || 'No se pudo leer ' + path);
   }
-  if (!result.data || result.data.type !== 'file' || !result.data.content) {
+  if (!result.data || result.data.type !== 'file') {
     throw new Error('Contenido inválido en ' + path);
   }
-  const raw = String(result.data.content).replace(/\n/g, '');
-  const binary = atob(raw);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+
+  const size = Number(result.data.size) || 0;
+  // GitHub Contents API upload limit is 100 MB.
+  if (size > 95 * 1024 * 1024) {
+    throw new Error(
+      'Archivo demasiado grande para publicar vía API (' + path + ', ' + size + ' bytes)'
+    );
+  }
+
+  let bytes = null;
+  const encoding = String(result.data.encoding || '').toLowerCase();
+  const embedded =
+    typeof result.data.content === 'string' ? String(result.data.content) : null;
+  const hasEmbedded =
+    embedded != null && encoding !== 'none' && (size === 0 || embedded.replace(/\s+/g, '').length > 0);
+
+  // Contents API only embeds content for files ≤ ~1 MB.
+  if (hasEmbedded) {
+    bytes = decodeBase64ToBytes(embedded);
+  } else if (size === 0) {
+    bytes = new Uint8Array(0);
+  } else if (result.data.sha) {
+    try {
+      bytes = await getBlobContent(token, owner, repo, result.data.sha, path);
+    } catch (blobError) {
+      if (result.data.download_url) {
+        bytes = await downloadRawBytes(result.data.download_url, path);
+      } else {
+        throw blobError;
+      }
+    }
+  } else if (result.data.download_url) {
+    bytes = await downloadRawBytes(result.data.download_url, path);
+  }
+
+  if (!bytes) {
+    throw new Error(
+      'Contenido inválido en ' + path + ' (sin content/blob/download_url)'
+    );
+  }
+
+  let text = '';
+  try {
+    text = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+  } catch (error) {
+    text = '';
+  }
+
   return {
     bytes: bytes,
-    text: new TextDecoder().decode(bytes),
+    text: text,
     sha: result.data.sha || null,
     encoding: 'base64'
   };
 }
 
 async function putFile(token, owner, repo, path, contentBase64, message, sha) {
+  const cleanBase64 = String(contentBase64 || '')
+    .replace(/^data:[^;]+;base64,/i, '')
+    .replace(/\s+/g, '');
   const body = {
     message: message,
-    content: contentBase64,
+    content: cleanBase64,
     branch: 'main'
   };
   if (sha) body.sha = sha;
@@ -142,10 +226,12 @@ async function putFile(token, owner, repo, path, contentBase64, message, sha) {
 }
 
 function bytesToBase64(bytes) {
+  const chunkSize = 0x8000;
   let binary = '';
-  bytes.forEach(function (b) {
-    binary += String.fromCharCode(b);
-  });
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    const chunk = bytes.subarray(i, Math.min(i + chunkSize, bytes.length));
+    binary += String.fromCharCode.apply(null, chunk);
+  }
   return btoa(binary);
 }
 
@@ -186,7 +272,14 @@ export async function onRequestPost(context) {
       const file = files[i];
       const relative = String(file.path || '').replace(new RegExp('^' + templatePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '/?'), '');
       if (!relative || relative === 'data.js') continue;
-      const content = await getFileContent(token, templateOwner, templateRepo, file.path);
+      let content;
+      try {
+        content = await getFileContent(token, templateOwner, templateRepo, file.path);
+      } catch (error) {
+        throw new Error(
+          (error && error.message) || 'Error al leer ' + file.path
+        );
+      }
       const targetPath = slug + '/' + relative;
       let sha = null;
       const existing = await githubFetch(
@@ -194,15 +287,21 @@ export async function onRequestPost(context) {
         '/repos/' + owner + '/' + repo + '/contents/' + encodeURI(targetPath) + '?ref=main'
       );
       if (existing.res.ok && existing.data && existing.data.sha) sha = existing.data.sha;
-      await putFile(
-        token,
-        owner,
-        repo,
-        targetPath,
-        bytesToBase64(content.bytes),
-        'Publish ' + slug + ': sync ' + relative,
-        sha
-      );
+      try {
+        await putFile(
+          token,
+          owner,
+          repo,
+          targetPath,
+          bytesToBase64(content.bytes),
+          'Publish ' + slug + ': sync ' + relative,
+          sha
+        );
+      } catch (error) {
+        throw new Error(
+          (error && error.message) || 'Error al subir ' + targetPath
+        );
+      }
       uploaded.push(targetPath);
     }
 

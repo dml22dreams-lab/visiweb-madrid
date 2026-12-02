@@ -131,6 +131,7 @@
     editor: null,
     notice: '',
     error: '',
+    toastError: '',
     busy: false,
     chatBusy: false,
     chatFeedback: '',
@@ -876,12 +877,57 @@
     rebuildAdminPeople();
   }
 
-  function scheduleProjectSave() {
+  function scheduleProjectSave(options) {
+    options = options || {};
     persistActiveLocal();
     if (state.saveTimer) window.clearTimeout(state.saveTimer);
     state.saveTimer = window.setTimeout(function () {
-      upsertProjectDraft().catch(function () {});
+      upsertProjectDraft()
+        .then(function () {
+          if (options.notify) setNotice(options.notifyText || 'Cambios guardados.');
+        })
+        .catch(function () {
+          if (options.notify) setError('No se han podido guardar los cambios.');
+        });
     }, 450);
+  }
+
+  var CHAT_QUICK_PROMPTS = [
+    { id: 'precios', label: 'Cambiar precios', prompt: 'Revisa y actualiza los precios de la carta para que queden coherentes y claros.' },
+    { id: 'fotos', label: 'Quitar fotos', prompt: 'Quita las fotos de los platos y deja la carta solo con texto.' },
+    { id: 'textos', label: 'Ajustar textos', prompt: 'Ajusta los textos de la web (nombre, frase corta y descripciones) para que suenen naturales y comerciales.' },
+    { id: 'platos', label: 'Añadir platos', prompt: 'Añade 3 platos nuevos a la carta con nombre, precio y descripción breve.' }
+  ];
+
+  function chatQuickPromptsHtml() {
+    return (
+      '<div id="collab-chat-chips" class="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Atajos rápidos del chat">' +
+        CHAT_QUICK_PROMPTS.map(function (item) {
+          return (
+            '<button type="button" data-chat-chip="' + esc(item.id) + '" class="rounded-full border border-[#dfd6c7] bg-[#faf7f2] px-2.5 py-1 text-[11px] font-semibold text-[#7c4a27] transition hover:border-[#7c4a27] hover:bg-[#f2ece3]">' +
+              esc(item.label) +
+            '</button>'
+          );
+        }).join('') +
+      '</div>'
+    );
+  }
+
+  function applyChatChip(chipId) {
+    var item = null;
+    CHAT_QUICK_PROMPTS.forEach(function (row) {
+      if (row.id === chipId) item = row;
+    });
+    if (!item) return;
+    var input = document.getElementById('collab-chat-input');
+    if (!input || input.disabled) return;
+    var current = String(input.value || '').trim();
+    input.value = current ? (current + '\n' + item.prompt) : item.prompt;
+    input.focus();
+    try {
+      var len = input.value.length;
+      input.setSelectionRange(len, len);
+    } catch (error) {}
   }
 
   function rebuildAdminPeople() {
@@ -946,8 +992,8 @@
     }
     var text = state.notice || '';
     var isError = false;
-    if (!text && state.error && state.editor && state.editor.studioMode === 'chat') {
-      text = state.error;
+    if (!text && state.toastError) {
+      text = state.toastError;
       isError = true;
     }
     if (!text) {
@@ -971,12 +1017,14 @@
   function dismissNotice() {
     clearNoticeTimer();
     state.notice = '';
+    state.toastError = '';
     renderFloatingNotice();
   }
 
   function setNotice(text) {
     clearNoticeTimer();
     state.notice = text || '';
+    state.toastError = '';
     state.error = '';
     renderFloatingNotice();
     if (!state.notice) return;
@@ -992,12 +1040,14 @@
     clearNoticeTimer();
     state.error = text || '';
     state.notice = '';
+    state.toastError = text || '';
     renderFloatingNotice();
-    if (!state.error || !(state.editor && state.editor.studioMode === 'chat')) return;
+    if (!state.toastError) return;
     noticeTimer = window.setTimeout(function () {
       noticeTimer = null;
+      state.toastError = '';
       renderFloatingNotice();
-    }, 4500);
+    }, 2000);
   }
 
   function setChatFeedback(text, tone) {
@@ -1008,6 +1058,17 @@
   function setProposalFeedback(text, tone) {
     state.proposalFeedback = text || '';
     state.proposalFeedbackTone = tone || '';
+  }
+
+  function flashProposalFeedback(text, tone, ms) {
+    setProposalFeedback(text, tone);
+    window.setTimeout(function () {
+      if (state.proposalFeedback === text) {
+        state.proposalFeedback = '';
+        state.proposalFeedbackTone = '';
+        if (state.editor && state.editor.studioMode === 'chat') updateCollabChrome();
+      }
+    }, ms || 2000);
   }
 
   function collabStatusHtml(text, tone) {
@@ -1308,7 +1369,7 @@
     editor.notesDraft = next;
     if (next.trim()) editor.description = next;
     editor.notesSaveStatus = 'Apuntes guardados en el proyecto.';
-    scheduleProjectSave();
+    scheduleProjectSave({ notify: true, notifyText: 'Apuntes guardados.' });
     var wrap = document.getElementById('collab-chat-form');
     if (wrap) {
       var current = wrap.querySelector('#collab-notes-toggle');
@@ -1815,6 +1876,7 @@
             '<form id="collab-chat-form" class="shrink-0 border-t border-stone-200 p-3">' +
               '<label class="sr-only" for="collab-chat-input">Mensaje</label>' +
               '<textarea id="collab-chat-input" rows="3" class="w-full resize-none rounded-2xl border border-stone-200 px-3 py-2 text-sm outline-none focus:border-stone-400' + (state.chatBusy ? ' opacity-60' : '') + '" placeholder="Escribe un cambio y pulsa Enter · Shift+Enter para salto de línea"' + (state.chatBusy ? ' disabled' : '') + '></textarea>' +
+              chatQuickPromptsHtml() +
               '<div id="collab-chat-status">' + collabStatusHtml(state.chatFeedback, state.chatFeedbackTone) + '</div>' +
               collabNotesPanelHtml(editor) +
               '<button type="submit" class="sr-only">Aplicar</button>' +
@@ -1835,7 +1897,8 @@
     state.busy = true;
     state.error = '';
     state.notice = '';
-    setProposalFeedback('Enviando propuesta al administrador…', 'busy');
+    setProposalFeedback('Enviando…', 'busy');
+    setNotice('Enviando propuesta…');
     updateCollabChrome();
     try {
       var email = currentEmail();
@@ -1870,19 +1933,19 @@
       mergeProjectIntoLists(row);
       persistActiveLocal();
       state.busy = false;
-      setProposalFeedback('Propuesta enviada · pendiente de revisión. Evita reenviar si no hay cambios nuevos.', 'ok');
+      flashProposalFeedback('Propuesta enviada · pendiente de revisión', 'ok', 2000);
       ensureCollabChat(state.editor);
       var activeSend = syncActiveChatRef(state.editor);
       if (activeSend) {
         activeSend.messages.push({ role: 'system', text: 'Propuesta enviada al administrador. Queda pendiente de revisión.' });
         activeSend.title = chatTabTitle(activeSend, state.editor.chats.indexOf(activeSend));
       }
-      setNotice('Propuesta enviada al administrador.');
+      setNotice('Propuesta enviada.');
       updateCollabChrome();
     } catch (error) {
       state.busy = false;
       var failMsg = dbMessage(error) || 'No se ha podido enviar la propuesta.';
-      setProposalFeedback(failMsg, 'error');
+      flashProposalFeedback(failMsg, 'error', 2000);
       setError(failMsg);
       updateCollabChrome();
     }
@@ -2509,12 +2572,14 @@
     drawer.innerHTML =
       '<div class="fixed inset-x-0 top-0 z-[80] transition-transform duration-200 ' + (open ? 'translate-y-0' : '-translate-y-full') + '">' +
         '<div class="border-b border-stone-200 bg-white px-4 py-3 shadow-lg sm:px-6">' +
-          '<div class="mx-auto flex w-full max-w-3xl flex-col gap-3 sm:flex-row sm:items-end">' +
-            '<label class="block min-w-0 flex-1 text-xs font-semibold uppercase tracking-[0.12em] text-stone-500">Carpeta / slug del local' +
-              '<input id="github-slug" type="text" value="' + esc(state.githubSlug || '') + '" placeholder="bar-el-roble" class="mt-1 w-full rounded-2xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold normal-case tracking-normal text-stone-900 outline-none focus:border-stone-400">' +
-            '</label>' +
-            '<button type="button" id="github-publish" class="rounded-full bg-[#7c4a27] px-4 py-2.5 text-sm font-semibold text-white"' + (state.githubBusy ? ' disabled' : '') + '>' + (state.githubBusy ? 'Subiendo…' : 'Subir cambios a GitHub') + '</button>' +
-            '<button type="button" id="github-close" class="grid h-9 w-9 place-items-center rounded-full text-lg leading-none text-stone-500 hover:bg-stone-100 hover:text-stone-800" aria-label="Cerrar">×</button>' +
+          '<div class="relative mx-auto w-full max-w-3xl">' +
+            '<button type="button" id="github-close" class="absolute right-0 top-0 z-10 grid h-9 w-9 place-items-center rounded-full text-lg leading-none text-stone-500 hover:bg-stone-100 hover:text-stone-800" aria-label="Cerrar">×</button>' +
+            '<div class="flex flex-col gap-3 pr-10 sm:flex-row sm:items-end sm:pr-12">' +
+              '<label class="block min-w-0 flex-1 text-xs font-semibold uppercase tracking-[0.12em] text-stone-500">Carpeta / slug del local' +
+                '<input id="github-slug" type="text" value="' + esc(state.githubSlug || '') + '" placeholder="bar-el-roble" class="mt-1 w-full rounded-2xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold normal-case tracking-normal text-stone-900 outline-none focus:border-stone-400">' +
+              '</label>' +
+              '<button type="button" id="github-publish" class="rounded-full bg-[#7c4a27] px-4 py-2.5 text-sm font-semibold text-white"' + (state.githubBusy ? ' disabled' : '') + '>' + (state.githubBusy ? 'Subiendo…' : 'Subir cambios a GitHub') + '</button>' +
+            '</div>' +
           '</div>' +
           (state.githubNotice ? '<p class="mx-auto mt-2 max-w-3xl text-sm text-emerald-700">' + esc(state.githubNotice) + '</p>' : '') +
           (state.error && open ? '<p class="mx-auto mt-2 max-w-3xl text-sm text-red-700">' + esc(state.error) + '</p>' : '') +
@@ -2796,54 +2861,51 @@
             '</div>' +
             '<button type="button" id="create-modal-close" class="grid h-9 w-9 shrink-0 place-items-center rounded-full text-lg leading-none text-stone-500 hover:bg-white/70 hover:text-stone-700" aria-label="Cerrar">×</button>' +
           '</div>' +
-          '<form id="create-restaurant-form" class="space-y-7 px-5 py-6 sm:space-y-8 sm:px-7 sm:py-7">' +
+          '<form id="create-restaurant-form" class="space-y-5 px-5 py-5 sm:space-y-6 sm:px-7 sm:py-6">' +
             (modal.error ? '<p class="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">' + esc(modal.error) + '</p>' : '') +
-            '<div class="grid gap-5 sm:grid-cols-2 sm:gap-6">' +
+            '<div class="grid gap-4 sm:grid-cols-2 sm:gap-5">' +
               '<label class="' + labelClass + '">Nombre del restaurante' +
                 '<input data-create="name" type="text" required value="' + esc(modal.name) + '" placeholder="Bar El Roble" class="' + fieldClass + '">' +
               '</label>' +
-              '<label class="' + labelClass + '">Slug / Carpeta' +
-                '<span class="mt-1.5 flex overflow-hidden rounded-xl border border-stone-200 bg-[#faf7f2] transition">' +
-                  '<span class="select-none px-3 py-3 text-sm text-stone-400">/r/</span>' +
-                  '<input data-create="slug" type="text" readonly tabindex="-1" aria-readonly="true" value="' + esc(modal.slug) + '" placeholder="bar-el-roble" class="vw-slug-readonly w-full cursor-default bg-transparent py-3 pr-4 text-base text-[#7c4a27] outline-none caret-transparent select-none">' +
-                '</span>' +
+              '<label class="' + labelClass + '">Teléfono / WhatsApp' +
+                phoneFieldHtml(modal.phonePrefix || getLastPhonePrefix(), modal.phoneNumber || '') +
               '</label>' +
             '</div>' +
             '<div>' +
               '<p class="' + labelClass + '">Plan / Tipo de web</p>' +
-              '<div class="mt-3.5 grid items-stretch gap-3 sm:gap-4 lg:grid-cols-3">' +
+              '<div class="mt-3 grid items-stretch gap-3 sm:gap-4 lg:grid-cols-3">' +
                 visiblePlans().map(function (plan) { return createModalPlanCard(plan, modal.plan, modal.featuresOpen, modal.basicoTier); }).join('') +
               '</div>' +
             '</div>' +
-            '<div class="' + labelClass + '">Asignado a' +
-              assigneeSelectHtml(people, modal.assigneeId, assigneeLocked) +
-            '</div>' +
-            '<section class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm sm:p-6">' +
-              '<p class="text-sm font-semibold text-stone-900">Datos iniciales opcionales</p>' +
-              '<p class="mt-1 text-xs text-stone-500">Puedes completarlos más tarde en el editor.</p>' +
-              '<div class="mt-5 space-y-5">' +
+            '<p id="create-slug-hint" class="text-xs text-stone-400">Carpeta: /r/' + esc(modal.slug || '…') + '</p>' +
+            '<input data-create="slug" type="hidden" value="' + esc(modal.slug) + '">' +
+            (isAdmin()
+              ? ('<div class="' + labelClass + '">Asignado a' +
+                  assigneeSelectHtml(people, modal.assigneeId, assigneeLocked) +
+                '</div>')
+              : '') +
+            '<details class="rounded-2xl border border-stone-200/90 bg-white">' +
+              '<summary class="cursor-pointer list-none px-4 py-3 text-sm font-semibold text-stone-700 marker:content-none [&::-webkit-details-marker]:hidden">' +
+                '<span class="inline-flex items-center gap-2">Más datos opcionales <span class="text-xs font-medium text-stone-400">(cocina, dirección, notas)</span></span>' +
+              '</summary>' +
+              '<div class="space-y-4 border-t border-stone-100 px-4 pb-4 pt-3">' +
                 '<label class="' + labelClass + '">Tipo de cocina / Estilo' +
                   '<input data-create="cuisine" type="text" value="' + esc(modal.cuisine) + '" placeholder="Cervecería y raciones" class="' + fieldClass + '">' +
                 '</label>' +
-                '<div class="grid gap-5 sm:grid-cols-2 sm:gap-6">' +
-                  '<label class="' + labelClass + '">Teléfono / WhatsApp' +
-                    phoneFieldHtml(modal.phonePrefix || '34', modal.phoneNumber || '') +
-                  '</label>' +
-                  '<label class="' + labelClass + '">Dirección' +
-                    '<input data-create="address" type="text" value="' + esc(modal.address) + '" placeholder="Calle, ciudad" class="' + fieldClass + '">' +
-                  '</label>' +
-                '</div>' +
+                '<label class="' + labelClass + '">Dirección' +
+                  '<input data-create="address" type="text" value="' + esc(modal.address) + '" placeholder="Calle, ciudad" class="' + fieldClass + '">' +
+                '</label>' +
                 '<button type="button" id="create-notes-toggle" class="rounded-full border border-solid border-[#dfd6c7] bg-[#faf7f2] px-4 py-2.5 text-sm font-semibold text-[#7c4a27] hover:border-[#7c4a27] hover:bg-[#f2ece3] focus:border-[#7c4a27] focus:outline-none focus:shadow-none">' +
                   (modal.notesOpen ? '− Ocultar carta o notas' : '+ Añadir carta o notas iniciales') +
                 '</button>' +
                 '<div id="create-notes-panel"' + (modal.notesOpen ? '' : ' hidden') + '>' +
-                  '<label class="' + labelClass + ' mt-5 block">Carta o notas iniciales' +
-                    '<textarea data-create="notes" rows="4" placeholder="Entrantes, platos estrella, tono de la web…" class="' + fieldClass + ' resize-y">' + esc(modal.notes) + '</textarea>' +
+                  '<label class="' + labelClass + ' block">Carta o notas iniciales' +
+                    '<textarea data-create="notes" rows="3" placeholder="Entrantes, platos estrella, tono de la web…" class="' + fieldClass + ' resize-y">' + esc(modal.notes) + '</textarea>' +
                   '</label>' +
                 '</div>' +
               '</div>' +
-            '</section>' +
-            '<div class="flex flex-col-reverse gap-2 border-t border-stone-200/80 pt-5 sm:flex-row sm:items-center sm:justify-end sm:gap-3">' +
+            '</details>' +
+            '<div class="flex flex-col-reverse gap-2 border-t border-stone-200/80 pt-4 sm:flex-row sm:items-center sm:justify-end sm:gap-3">' +
               '<button type="button" id="create-modal-cancel" class="rounded-full px-4 py-3 text-sm font-semibold text-stone-500 hover:bg-stone-100/80 hover:text-stone-700">Cancelar</button>' +
               '<button type="submit" class="rounded-full bg-[#7c4a27] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#653b1e]"' + (modal.busy ? ' disabled' : '') + '>' +
                 (modal.busy ? 'Creando…' : 'Crear y abrir editor') +
@@ -4116,6 +4178,8 @@
         state.createModal.slug = slugify(event.target.value);
         var slugNode = document.querySelector('#create-restaurant-modal [data-create="slug"]');
         if (slugNode) slugNode.value = state.createModal.slug;
+        var slugHint = document.getElementById('create-slug-hint');
+        if (slugHint) slugHint.textContent = 'Carpeta: /r/' + (state.createModal.slug || '…');
         return;
       }
       if (createField === 'slug') {
@@ -4627,6 +4691,11 @@
     if (button.id === 'collab-notes-save' && state.editor) {
       event.preventDefault();
       saveCollabNotes(state.editor);
+      return;
+    }
+    if (button.dataset.chatChip) {
+      event.preventDefault();
+      applyChatChip(button.dataset.chatChip);
       return;
     }
     if (button.id === 'toggle-chat-panel' && state.editor) {

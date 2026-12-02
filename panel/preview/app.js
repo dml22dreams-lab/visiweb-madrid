@@ -4455,21 +4455,26 @@
     window.parent.postMessage({ type: 'visiweb-ready', page: 'web' }, location.origin);
   }
 
-  function mountDesampliarButton() {
-    try {
-      if (window.top !== window) return;
-      if (new URLSearchParams(window.location.search || '').get('preview') !== '1') return;
-    } catch (e) { return; }
-    if (document.getElementById('vw-desampliar')) return;
-    var btn = document.createElement('button');
-    btn.id = 'vw-desampliar';
-    btn.type = 'button';
-    btn.textContent = 'Minimizar';
-    btn.setAttribute('aria-label', 'Minimizar y volver al panel');
-    btn.style.cssText = [
+  function goBackToPanel() {
+    try { window.close(); } catch (err) { /* ignore */ }
+    setTimeout(function () {
+      try {
+        if (!window.closed) window.location.href = '/panel/';
+      } catch (err2) {
+        window.location.href = '/panel/';
+      }
+    }, 150);
+  }
+
+  function previewChromeButtonStyle(side) {
+    var bottom = 'bottom:calc(5.75rem + env(safe-area-inset-bottom, 0px))';
+    var edge = side === 'right'
+      ? 'right:max(12px,env(safe-area-inset-right))'
+      : 'left:max(12px,env(safe-area-inset-left))';
+    return [
       'position:fixed',
-      'bottom:calc(5.75rem + env(safe-area-inset-bottom, 0px))',
-      'left:max(12px,env(safe-area-inset-left))',
+      bottom,
+      edge,
       'z-index:99999',
       'height:36px',
       'padding:0 14px',
@@ -4482,17 +4487,79 @@
       'cursor:pointer',
       'touch-action:manipulation'
     ].join(';');
-    btn.addEventListener('click', function () {
-      try { window.close(); } catch (err) { /* ignore */ }
-      setTimeout(function () {
-        try {
-          if (!window.closed) window.location.href = '/panel/';
-        } catch (err2) {
-          window.location.href = '/panel/';
-        }
-      }, 150);
-    });
-    (document.body || document.documentElement).appendChild(btn);
+  }
+
+  function previewHeroAnchor() {
+    return document.querySelector('.hero') ||
+      document.getElementById('hero-media') ||
+      document.getElementById('inicio-hero') ||
+      document.getElementById('inicio');
+  }
+
+  function syncMinimizarPosition() {
+    var btn = document.getElementById('vw-desampliar');
+    if (!btn) return;
+    var desktop = window.matchMedia('(min-width: 768px)').matches;
+    btn.style.right = 'auto';
+    btn.style.left = 'max(20px, env(safe-area-inset-left))';
+    if (!desktop) {
+      btn.style.top = 'auto';
+      btn.style.bottom = 'calc(5.75rem + env(safe-area-inset-bottom, 0px))';
+      btn.style.left = 'max(12px, env(safe-area-inset-left))';
+      return;
+    }
+    var hero = previewHeroAnchor();
+    var top = 96;
+    if (hero) {
+      var rect = hero.getBoundingClientRect();
+      top = Math.max(16, Math.round(rect.top + (rect.height / 2) - (btn.offsetHeight / 2)));
+    }
+    btn.style.bottom = 'auto';
+    btn.style.top = top + 'px';
+  }
+
+  function mountDesampliarButton() {
+    var isAmpliar = false;
+    var isPanelPreview = false;
+    try {
+      if (window.top !== window) return;
+      var params = new URLSearchParams(window.location.search || '');
+      isAmpliar = params.get('preview') === '1';
+      isPanelPreview = /\/panel\/preview/i.test(window.location.pathname || '');
+    } catch (e) { return; }
+    if (!isAmpliar && !isPanelPreview) return;
+
+    var host = document.body || document.documentElement;
+
+    if (isAmpliar && !document.getElementById('vw-desampliar')) {
+      var minBtn = document.createElement('button');
+      minBtn.id = 'vw-desampliar';
+      minBtn.type = 'button';
+      minBtn.textContent = 'Minimizar';
+      minBtn.setAttribute('aria-label', 'Minimizar y volver al panel');
+      minBtn.style.cssText = previewChromeButtonStyle('left');
+      minBtn.addEventListener('click', goBackToPanel);
+      host.appendChild(minBtn);
+      syncMinimizarPosition();
+      window.addEventListener('resize', syncMinimizarPosition);
+      window.addEventListener('scroll', syncMinimizarPosition, { passive: true });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncMinimizarPosition);
+      }
+    } else if (document.getElementById('vw-desampliar')) {
+      syncMinimizarPosition();
+    }
+
+    if (!document.getElementById('vw-volver-panel')) {
+      var backBtn = document.createElement('button');
+      backBtn.id = 'vw-volver-panel';
+      backBtn.type = 'button';
+      backBtn.textContent = 'Volver al panel';
+      backBtn.setAttribute('aria-label', 'Volver al panel');
+      backBtn.style.cssText = previewChromeButtonStyle(isAmpliar ? 'right' : 'left');
+      backBtn.addEventListener('click', goBackToPanel);
+      host.appendChild(backBtn);
+    }
   }
   mountDesampliarButton();
 })();
