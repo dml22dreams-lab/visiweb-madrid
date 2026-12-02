@@ -155,10 +155,13 @@
     #objeciones,
     #contacto,
     #seccion-mantenimiento,
-    .hero-demo-cards,
     #maint-planes {
       max-width: 100%;
       overflow-x: clip;
+    }
+    .hero-demo-cards {
+      max-width: 100%;
+      overflow: visible;
     }
     #planes {
       max-width: 100%;
@@ -699,8 +702,8 @@
         max-width: 100% !important;
         height: auto !important;
         margin-inline: auto;
-        padding-bottom: 0 !important;
-        overflow-x: clip;
+        padding: 0.75rem 0.5rem 1.25rem !important;
+        overflow: visible;
       }
       .hero-menu-card {
         position: relative !important;
@@ -749,7 +752,8 @@
         margin-top: 2.5rem !important;
         margin-left: 0 !important;
         margin-right: auto !important;
-        overflow-x: clip;
+        padding: 0.75rem 0.75rem 1.5rem 0.25rem !important;
+        overflow: visible;
       }
       .hero-menu-card {
         grid-column: 1;
@@ -870,7 +874,7 @@
           </div>
         </div>
         <div class="hero-demo-cards relative mx-auto w-full max-w-lg">
-          <a href="demo.html" target="_blank" rel="noopener noreferrer" aria-label="Ir a la web de demostración" class="hero-menu-card relative z-10 block w-full max-w-[310px] cursor-pointer overflow-hidden rounded-[2rem] border border-stone-200/80 bg-white shadow-[0_25px_50px_-12px_rgba(0,0,0,0.12),0_0_0_1px_rgba(0,0,0,0.02)] sm:max-w-[320px]">
+          <a href="demo.html" target="_blank" rel="noopener noreferrer" aria-label="Ir a la web de demostración" class="hero-menu-card relative z-10 block w-full max-w-[310px] cursor-pointer overflow-hidden rounded-[2rem] border border-stone-200/80 bg-white shadow-[0_12px_40px_-8px_rgba(28,25,23,0.10),0_2px_10px_-4px_rgba(28,25,23,0.06)] sm:max-w-[320px]">
             <div class="relative">
               <img src="assets/demo/lomo.webp" alt="Costillas a la brasa de la carta de ejemplo" class="h-36 w-full object-cover sm:h-40" width="800" height="533">
               <div class="absolute inset-0 bg-gradient-to-t from-white via-transparent to-black/20"></div>
@@ -895,7 +899,7 @@
           </a>
           <a href="demo.html" target="_blank" rel="noopener noreferrer" class="hero-place-card absolute bottom-2 right-0 z-20 block w-[230px] sm:w-[250px]">
             <p class="hero-place-label mb-1.5 text-center text-xs text-stone-500 underline decoration-stone-300 underline-offset-4 dark:text-stone-400 dark:decoration-stone-600">ir a web de demostración</p>
-            <div class="overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-xl dark:border-stone-700 dark:bg-stone-900">
+            <div class="overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-[0_10px_32px_-10px_rgba(28,25,23,0.12),0_2px_8px_-4px_rgba(28,25,23,0.06)] dark:border-stone-700 dark:bg-stone-900">
               <img src="assets/demo/fachada.webp" alt="Fachada de Taberna El Norte, el ejemplo de Alcobendas" class="h-28 w-full object-cover" width="800" height="450">
               <div class="p-3.5">
                 <p class="truncate text-sm font-bold text-stone-900 dark:text-stone-100">Taberna El Norte</p>
