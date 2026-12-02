@@ -1892,4 +1892,45 @@
   if (document.documentElement.classList.contains('vw-editor') && window.parent !== window) {
     if (window.VisiwebDesign) window.VisiwebDesign.markTargets();
   }
+
+  function mountDesampliarButton() {
+    try {
+      if (window.top !== window) return;
+      if (new URLSearchParams(window.location.search || '').get('preview') !== '1') return;
+    } catch (e) { return; }
+    if (document.getElementById('vw-desampliar')) return;
+    var btn = document.createElement('button');
+    btn.id = 'vw-desampliar';
+    btn.type = 'button';
+    btn.textContent = 'Desampliar';
+    btn.setAttribute('aria-label', 'Desampliar y volver al panel');
+    btn.style.cssText = [
+      'position:fixed',
+      'top:max(12px,env(safe-area-inset-top))',
+      'left:max(12px,env(safe-area-inset-left))',
+      'z-index:99999',
+      'height:36px',
+      'padding:0 14px',
+      'border-radius:8px',
+      'border:1px solid #e7e5e4',
+      'background:#fff',
+      'color:#1c1917',
+      'font:600 13px/1 Inter,system-ui,sans-serif',
+      'box-shadow:0 8px 24px rgba(28,25,23,.12)',
+      'cursor:pointer',
+      'touch-action:manipulation'
+    ].join(';');
+    btn.addEventListener('click', function () {
+      try { window.close(); } catch (err) { /* ignore */ }
+      setTimeout(function () {
+        try {
+          if (!window.closed) window.location.href = '/panel/';
+        } catch (err2) {
+          window.location.href = '/panel/';
+        }
+      }, 150);
+    });
+    (document.body || document.documentElement).appendChild(btn);
+  }
+  mountDesampliarButton();
 })();

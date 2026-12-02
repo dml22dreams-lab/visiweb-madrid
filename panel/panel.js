@@ -145,7 +145,8 @@
     githubNotice: '',
     saveTimer: null,
     createModal: null,
-    confirmModal: null
+    confirmModal: null,
+    plantillaMenuOpen: false
   };
 
   var app = document.getElementById('app');
@@ -173,6 +174,53 @@
       minimumFractionDigits: digits,
       maximumFractionDigits: digits
     });
+  }
+
+  function splitPhoneParts(value) {
+    var raw = String(value || '').trim();
+    var digits = raw.replace(/\D/g, '');
+    if (!digits) return { prefix: '34', number: '' };
+    if (raw.charAt(0) === '+' && digits.length > 9) {
+      var intl = digits.match(/^(\d{1,3})(\d{6,})$/);
+      if (intl) return { prefix: intl[1], number: intl[2] };
+    }
+    if (digits.indexOf('34') === 0 && digits.length >= 11) {
+      return { prefix: '34', number: digits.slice(2) };
+    }
+    return { prefix: '34', number: digits };
+  }
+
+  function composePhoneDisplay(prefix, number) {
+    var p = digitsOnly(prefix);
+    var n = digitsOnly(number);
+    if (!p && !n) return '';
+    if (!n) return p ? ('+' + p) : '';
+    return '+' + (p || '34') + n;
+  }
+
+  function composePhoneDigits(prefix, number) {
+    var p = digitsOnly(prefix);
+    var n = digitsOnly(number);
+    if (!n) return '';
+    return (p || '34') + n;
+  }
+
+  function digitsOnly(value) {
+    return String(value == null ? '' : value).replace(/\D/g, '');
+  }
+
+  function phoneFieldHtml(prefix, number, opts) {
+    opts = opts || {};
+    var prefixAttr = opts.prefixAttr || 'data-create="phonePrefix"';
+    var numberAttr = opts.numberAttr || 'data-create="phoneNumber"';
+    return (
+      '<span class="mt-1.5 flex overflow-hidden rounded-xl border border-stone-200 bg-white transition focus-within:border-[#7c4a27]">' +
+        '<span class="select-none self-center pl-3 text-base font-semibold text-stone-500">+</span>' +
+        '<input ' + prefixAttr + ' type="tel" inputmode="numeric" pattern="[0-9]*" autocomplete="tel-country-code" value="' + esc(digitsOnly(prefix || '34')) + '" placeholder="34" aria-label="Prefijo" data-digits-only="1" class="w-12 shrink-0 border-0 bg-transparent py-3 pl-1 pr-1 text-base text-stone-900 outline-none">' +
+        '<span class="self-center text-stone-300" aria-hidden="true">|</span>' +
+        '<input ' + numberAttr + ' type="tel" inputmode="numeric" pattern="[0-9]*" autocomplete="tel-national" value="' + esc(digitsOnly(number || '')) + '" placeholder="600000000" aria-label="Número" data-digits-only="1" class="min-w-0 flex-1 border-0 bg-transparent py-3 pl-2 pr-4 text-base text-stone-900 outline-none">' +
+      '</span>'
+    );
   }
 
   function normalizePlanId(id) {
@@ -234,6 +282,31 @@
       }
       return base + sep + 'plan=' + encodeURIComponent(plan) + hash;
     }
+  }
+
+  function plansByPriceDesc() {
+    return PLANS.slice().sort(function (a, b) {
+      return Number(b.price || 0) - Number(a.price || 0);
+    });
+  }
+
+  function plantillaMenuHtml() {
+    var open = !!state.plantillaMenuOpen;
+    var items = plansByPriceDesc().map(function (plan) {
+      var href = withPlanQuery('/panel/preview/index.html', plan.id);
+      return '<a href="' + esc(href) + '" target="_blank" rel="noopener" role="menuitem" data-plantilla-plan="' + esc(plan.id) + '" class="flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm transition hover:bg-[#faf7f2]">' +
+        '<span class="min-w-0 font-semibold text-stone-800">' + esc(plan.name) + '</span>' +
+        '<span class="shrink-0 whitespace-nowrap tabular-nums text-stone-500">' + plan.price + '&nbsp;€</span>' +
+      '</a>';
+    }).join('');
+    return '<div class="relative" id="plantilla-menu">' +
+      '<button type="button" id="plantilla-menu-toggle" aria-expanded="' + (open ? 'true' : 'false') + '" aria-haspopup="menu" aria-controls="plantilla-menu-panel" class="rounded-full px-3.5 py-2 text-sm font-semibold text-stone-700 shadow-sm ring-1 ring-stone-200/90 hover:bg-white' + (open ? ' bg-white' : '') + '">Plantilla</button>' +
+      (open
+        ? '<div id="plantilla-menu-panel" role="menu" class="absolute right-0 top-full z-50 mt-2 w-[min(17rem,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl bg-white py-1.5 shadow-lg shadow-stone-900/10 ring-1 ring-stone-200/90">' +
+            items +
+          '</div>'
+        : '') +
+    '</div>';
   }
 
   function planPrice(id) {
@@ -507,6 +580,8 @@
       autoSlug: true,
       tagline: tagline,
       description: langText(demo && demo.history && demo.history.lead) || '',
+      initialNotes: '',
+      notesOpen: false,
       phone: business.phoneDisplay || business.phone || '',
       whatsapp: business.whatsapp || '',
       address: addressFromPreview(demo),
@@ -525,6 +600,7 @@
       chat: null,
       chats: null,
       activeChatId: null,
+      chatSheetOpen: true,
       fromPreview: true,
       previewDirty: false,
       studioMode: 'chat',
@@ -561,6 +637,7 @@
         autoSlug: !!editor.autoSlug,
         tagline: editor.tagline || '',
         description: editor.description || '',
+        initialNotes: editor.initialNotes || '',
         phone: editor.phone || '',
         whatsapp: editor.whatsapp || '',
         address: editor.address || '',
@@ -597,6 +674,7 @@
         chat: editor.chat || null,
         chats: editor.chats || null,
         activeChatId: editor.activeChatId || null,
+        chatSheetOpen: editor.chatSheetOpen !== false,
         fromPreview: !!editor.fromPreview,
         previewDirty: !!editor.previewDirty,
         studioMode: editor.studioMode || 'chat',
@@ -675,7 +753,8 @@
       plan_features: plan ? plan.features.slice() : [],
       plan_summary: plan ? plan.summary : '',
       autoSlug: !!editor.autoSlug,
-      restaurantId: editor.id || null
+      restaurantId: editor.id || null,
+      initialNotes: editor.initialNotes || ''
     };
     return payload;
   }
@@ -689,6 +768,7 @@
     applyRestaurantUpdate(data);
     state.editor = previous;
     editor.proposalId = row.id;
+    editor.id = meta.restaurantId || editor.id || null;
     editor.name = data.name || row.nombre_local || editor.name;
     editor.slug = meta.slug || slugify(editor.name);
     editor.autoSlug = meta.autoSlug != null ? !!meta.autoSlug : !editor.slug;
@@ -698,6 +778,9 @@
     editor.chat = meta.chat || null;
     editor.chats = meta.chats || null;
     editor.activeChatId = meta.activeChatId || null;
+    editor.initialNotes = meta.initialNotes || editor.initialNotes || '';
+    if (!editor.initialNotes && editor.description) editor.initialNotes = editor.description;
+    editor.notesOpen = false;
     editor.fromPreview = false;
     editor.previewDirty = true;
     editor.studioMode = 'chat';
@@ -821,29 +904,72 @@
 
   var noticeTimer = null;
 
-  function setNotice(text) {
+  function renderFloatingNotice() {
+    var host = document.getElementById('vw-floating-notice');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'vw-floating-notice';
+      document.body.appendChild(host);
+    }
+    if (!state.notice) {
+      host.innerHTML = '';
+      return;
+    }
+    host.innerHTML =
+      '<div class="vw-toast" role="status" aria-live="polite">' +
+        '<p class="vw-toast-text">' + esc(state.notice) + '</p>' +
+        '<button type="button" id="vw-toast-close" class="vw-toast-close" aria-label="Cerrar">×</button>' +
+      '</div>';
+  }
+
+  function clearNoticeTimer() {
     if (noticeTimer) {
       window.clearTimeout(noticeTimer);
       noticeTimer = null;
     }
+  }
+
+  function dismissNotice() {
+    clearNoticeTimer();
+    state.notice = '';
+    renderFloatingNotice();
+  }
+
+  function setNotice(text) {
+    clearNoticeTimer();
     state.notice = text || '';
     state.error = '';
+    renderFloatingNotice();
     if (!state.notice) return;
     noticeTimer = window.setTimeout(function () {
       noticeTimer = null;
       if (!state.notice) return;
       state.notice = '';
-      render();
-    }, 3000);
+      renderFloatingNotice();
+    }, 2000);
   }
 
   function setError(text) {
-    if (noticeTimer) {
-      window.clearTimeout(noticeTimer);
-      noticeTimer = null;
-    }
+    clearNoticeTimer();
     state.error = text || '';
     state.notice = '';
+    renderFloatingNotice();
+  }
+
+  function sanitizeDigitsInput(el) {
+    if (!el || !el.getAttribute || el.getAttribute('data-digits-only') !== '1') return false;
+    var clean = digitsOnly(el.value);
+    if (el.value !== clean) {
+      var start = el.selectionStart;
+      var end = el.selectionEnd;
+      var removed = String(el.value || '').length - clean.length;
+      el.value = clean;
+      if (typeof start === 'number' && typeof end === 'number' && el.setSelectionRange) {
+        var next = Math.max(0, start - removed);
+        try { el.setSelectionRange(next, next); } catch (error) {}
+      }
+    }
+    return true;
   }
 
   function authMessage(error) {
@@ -948,15 +1074,22 @@
     }, location.origin);
   }
 
-  var CHAT_WELCOME =
-    'Entorno cerrado. Escribe cambios del bar (nombre, color, teléfono, horario, carta, eventos). La vista previa se actualiza al instante. No se descarga código: solo puedes enviar la propuesta al administrador.';
   var MAX_CHAT_TABS = 3;
 
-  function welcomeChatMessages(editor) {
-    var plan = planById(editor && editor.plan_tier);
-    var text = CHAT_WELCOME;
-    if (plan) text += '\n\n' + planAiContext(plan);
-    return [{ role: 'system', text: text }];
+  function isLegacyWelcomeMessage(message) {
+    if (!message || message.role !== 'system') return false;
+    var text = String(message.text || '');
+    return text.indexOf('Entorno cerrado') === 0 || text.indexOf('Plan contratado:') >= 0;
+  }
+
+  function welcomeChatMessages() {
+    return [];
+  }
+
+  function stripWelcomeMessages(messages) {
+    return (messages || []).filter(function (message) {
+      return !isLegacyWelcomeMessage(message);
+    });
   }
 
   function chatIconSvg(size) {
@@ -1004,10 +1137,11 @@
     var tab = {
       id: newChatId(),
       title: 'Chat ' + (editor.chats.length + 1),
-      messages: welcomeChatMessages(editor)
+      messages: welcomeChatMessages()
     };
     editor.chats.push(tab);
     editor.activeChatId = tab.id;
+    editor.chatSheetOpen = true;
     syncActiveChatRef(editor);
     return tab;
   }
@@ -1033,7 +1167,9 @@
   function ensureCollabChat(editor) {
     if (!editor.viewport) editor.viewport = 'mobile';
     if (!Array.isArray(editor.chats)) {
-      var legacy = Array.isArray(editor.chat) && editor.chat.length ? editor.chat : welcomeChatMessages(editor);
+      var legacy = Array.isArray(editor.chat) && editor.chat.length
+        ? stripWelcomeMessages(editor.chat)
+        : welcomeChatMessages();
       var id = newChatId();
       editor.chats = [{ id: id, title: 'Chat 1', messages: legacy }];
       editor.activeChatId = id;
@@ -1041,10 +1177,52 @@
     if (editor.chats.length > MAX_CHAT_TABS) editor.chats = editor.chats.slice(0, MAX_CHAT_TABS);
     editor.chats.forEach(function (tab, i) {
       if (!tab.id) tab.id = newChatId();
-      if (!Array.isArray(tab.messages)) tab.messages = welcomeChatMessages(editor);
+      if (!Array.isArray(tab.messages)) tab.messages = welcomeChatMessages();
+      else {
+        for (var mi = tab.messages.length - 1; mi >= 0; mi--) {
+          if (isLegacyWelcomeMessage(tab.messages[mi])) tab.messages.splice(mi, 1);
+        }
+      }
       tab.title = chatTabTitle(tab, i);
     });
+    if (Array.isArray(editor.chat)) {
+      for (var ci = editor.chat.length - 1; ci >= 0; ci--) {
+        if (isLegacyWelcomeMessage(editor.chat[ci])) editor.chat.splice(ci, 1);
+      }
+    }
     syncActiveChatRef(editor);
+  }
+
+  function notebookIconSvg(size) {
+    var s = size || 16;
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 3.5h9.5A2.5 2.5 0 0 1 19 6v12.5A2.5 2.5 0 0 1 16.5 21H7A2.5 2.5 0 0 1 4.5 18.5V6A2.5 2.5 0 0 1 7 3.5z"/><path stroke-linecap="round" d="M8.5 8h7M8.5 12h7M8.5 16h4.5"/></svg>';
+  }
+
+  function initialNotesText(editor) {
+    if (!editor) return '';
+    return String(editor.initialNotes || editor.description || '').trim();
+  }
+
+  function collabNotesPanelHtml(editor) {
+    var open = !!(editor && editor.notesOpen);
+    var notes = initialNotesText(editor);
+    return (
+      '<div class="mt-2">' +
+        '<button type="button" id="collab-notes-toggle" aria-expanded="' + (open ? 'true' : 'false') + '" class="inline-flex items-center gap-2 rounded-full border border-[#dfd6c7] bg-[#faf7f2] px-3.5 py-2 text-sm font-semibold text-[#7c4a27] hover:border-[#7c4a27] hover:bg-[#f2ece3]">' +
+          notebookIconSvg(15) +
+          '<span>' + (open ? 'Ocultar notas' : 'Libreta / Notas') + '</span>' +
+        '</button>' +
+        '<div id="collab-notes-panel" class="mt-2 rounded-2xl border border-stone-200 bg-[#faf7f2] p-3' + (open ? '' : ' hidden') + '">' +
+          '<div class="flex items-start justify-between gap-2 border-b border-stone-300/90 pb-2.5">' +
+            '<p class="text-sm font-semibold text-stone-800">Carta o notas iniciales</p>' +
+            '<button type="button" id="collab-notes-close" class="grid h-7 w-7 shrink-0 place-items-center rounded-full text-base leading-none text-stone-500 hover:bg-white hover:text-stone-700" aria-label="Cerrar">×</button>' +
+          '</div>' +
+          (notes
+            ? '<p class="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-stone-700">' + esc(notes) + '</p>'
+            : '<p class="mt-3 text-sm text-stone-500">No hay notas iniciales guardadas para este proyecto.</p>') +
+        '</div>' +
+      '</div>'
+    );
   }
 
   function renderChatTabsHtml(editor) {
@@ -1072,26 +1250,130 @@
     );
   }
 
+  function isChatPanelOpen(editor) {
+    return !!(editor && Array.isArray(editor.chats) && editor.chats.length && editor.chatSheetOpen !== false);
+  }
+
+  function closeChatSheet(animate) {
+    var editor = state.editor;
+    var panel = document.getElementById('collab-chat-panel');
+    if (!editor) return;
+    function finish() {
+      editor.chatSheetOpen = false;
+      if (panel) {
+        panel.classList.remove('is-dragging', 'is-closing');
+        panel.style.transform = '';
+        panel.style.transition = '';
+      }
+      updateCollabChrome();
+      persistActiveLocal();
+    }
+    if (!panel || !animate || window.matchMedia('(min-width: 1024px)').matches) {
+      finish();
+      return;
+    }
+    panel.classList.add('is-closing');
+    panel.style.transition = 'transform 0.22s ease';
+    panel.style.transform = 'translateY(110%)';
+    var done = false;
+    var end = function () {
+      if (done) return;
+      done = true;
+      panel.removeEventListener('transitionend', end);
+      finish();
+    };
+    panel.addEventListener('transitionend', end);
+    window.setTimeout(end, 280);
+  }
+
+  function bindChatSheetDrag() {
+    var panel = document.getElementById('collab-chat-panel');
+    var handle = document.getElementById('collab-chat-handle');
+    if (!panel || !handle || handle.dataset.bound === '1') return;
+    handle.dataset.bound = '1';
+    var dragging = false;
+    var startY = 0;
+    var pointerId = null;
+
+    function onMove(event) {
+      if (!dragging || event.pointerId !== pointerId) return;
+      if (window.matchMedia('(min-width: 1024px)').matches) return;
+      var dy = Math.max(0, event.clientY - startY);
+      panel.style.transform = 'translateY(' + dy + 'px)';
+    }
+
+    function onEnd(event) {
+      if (!dragging || (pointerId != null && event.pointerId !== pointerId)) return;
+      dragging = false;
+      panel.classList.remove('is-dragging');
+      try { handle.releasePointerCapture(pointerId); } catch (error) {}
+      pointerId = null;
+      if (window.matchMedia('(min-width: 1024px)').matches) {
+        panel.style.transform = '';
+        panel.style.transition = '';
+        return;
+      }
+      var dy = Math.max(0, event.clientY - startY);
+      if (dy > 72) {
+        closeChatSheet(true);
+        return;
+      }
+      panel.style.transition = 'transform 0.2s ease';
+      panel.style.transform = 'translateY(0)';
+      window.setTimeout(function () {
+        if (!panel.classList.contains('is-closing')) {
+          panel.style.transition = '';
+          panel.style.transform = '';
+        }
+      }, 220);
+    }
+
+    handle.addEventListener('pointerdown', function (event) {
+      if (window.matchMedia('(min-width: 1024px)').matches) return;
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      dragging = true;
+      startY = event.clientY;
+      pointerId = event.pointerId;
+      panel.classList.add('is-dragging');
+      panel.style.transition = 'none';
+      panel.style.animation = 'none';
+      try { handle.setPointerCapture(event.pointerId); } catch (error) {}
+    });
+    handle.addEventListener('pointermove', onMove);
+    handle.addEventListener('pointerup', onEnd);
+    handle.addEventListener('pointercancel', onEnd);
+  }
+
   function syncChatPanelLayout(editor) {
     var panel = document.getElementById('collab-chat-panel');
-    var open = !!(editor && Array.isArray(editor.chats) && editor.chats.length);
+    var open = isChatPanelOpen(editor);
     if (!panel) return;
     if (open) {
-      panel.classList.remove('hidden');
+      panel.classList.remove('hidden', 'is-closing');
+      panel.classList.add('lg:min-h-0');
       panel.style.width = '';
       panel.style.maxWidth = '';
       panel.style.borderLeftWidth = '';
+      if (!panel.classList.contains('is-dragging')) {
+        panel.style.transform = '';
+        panel.style.transition = '';
+      }
     } else {
       panel.classList.add('hidden');
+      panel.classList.remove('is-dragging', 'is-closing');
       panel.style.width = '0';
       panel.style.maxWidth = '0';
       panel.style.borderLeftWidth = '0';
+      panel.style.transform = '';
+      panel.style.transition = '';
     }
     var toggle = document.getElementById('toggle-chat-panel');
     if (toggle) {
-      toggle.className = 'absolute right-3 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-md border border-stone-200 text-stone-800 hover:bg-stone-50 ' +
+      toggle.className = 'ml-auto grid h-8 w-8 place-items-center rounded-md border border-stone-200 text-stone-800 hover:bg-stone-50 ' +
         (open ? 'bg-stone-100' : 'bg-white');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     }
+    bindChatSheetDrag();
   }
 
   function deepMerge(target, source) {
@@ -1275,10 +1557,12 @@
     var panel = document.getElementById('collab-chat-panel');
     if (panel) {
       var tabsHtml = renderChatTabsHtml(editor);
+      var handleEl = document.getElementById('collab-chat-handle');
       if (tabsWrap) {
         tabsWrap.outerHTML = tabsHtml || '<div id="collab-chat-tabs" class="hidden"></div>';
       } else if (tabsHtml) {
-        panel.insertAdjacentHTML('afterbegin', tabsHtml);
+        if (handleEl) handleEl.insertAdjacentHTML('afterend', tabsHtml);
+        else panel.insertAdjacentHTML('afterbegin', tabsHtml);
       }
     }
     var list = document.getElementById('collab-chat-list');
@@ -1311,7 +1595,8 @@
     var previewSwitch = document.getElementById('collab-preview-switch');
     if (previewSwitch) {
       previewSwitch.classList.toggle('hidden', !mesaPreviewOk);
-      previewSwitch.classList.toggle('flex', mesaPreviewOk);
+      previewSwitch.classList.toggle('sm:flex', mesaPreviewOk);
+      previewSwitch.classList.remove('flex');
       previewSwitch.hidden = !mesaPreviewOk;
     }
     document.querySelectorAll('[data-collab-viewport]').forEach(function (node) {
@@ -1337,6 +1622,7 @@
     if (notice) notice.innerHTML = banner();
     var title = document.getElementById('collab-title');
     if (title) title.textContent = editor.name || 'Nuevo restaurante';
+    renderFloatingNotice();
   }
 
   function renderCollabStudio() {
@@ -1347,42 +1633,47 @@
       pushCollabPreview();
       return;
     }
-    var open = Array.isArray(editor.chats) && editor.chats.length > 0;
+    if (editor.chatSheetOpen == null) editor.chatSheetOpen = true;
+    var open = isChatPanelOpen(editor);
     var active = syncActiveChatRef(editor);
     var messages = active ? active.messages : [];
     app.innerHTML =
       '<div id="collab-studio" class="fixed inset-0 z-50 flex flex-col bg-stone-100">' +
-        '<header class="flex h-12 shrink-0 items-center gap-2 border-b border-stone-200 bg-white px-3">' +
-          '<button type="button" id="close-editor" class="h-10 rounded-md px-2 text-base font-semibold text-black">← Panel</button>' +
-          '<p id="collab-title" class="truncate text-sm font-semibold text-stone-900">' + esc(editor.name || 'Nuevo restaurante') + '</p>' +
-          '<span class="rounded-full bg-[#f2ece3] px-2 py-0.5 text-[11px] font-semibold text-[#7c4a27]">Colaborador · sin descarga</span>' +
-          '<div id="collab-preview-switch" class="ml-auto h-8 items-center rounded-md bg-stone-100 p-0.5 ' + (normalizePlanId(editor.plan_tier) === 'digitalizacion-total' ? 'flex' : 'hidden') + '">' +
+        '<header class="relative z-[45] flex h-12 shrink-0 items-center gap-2 border-b border-stone-200 bg-white px-3">' +
+          '<button type="button" id="close-editor" class="h-10 shrink-0 rounded-md px-2 text-base font-semibold text-black">← Panel</button>' +
+          '<p id="collab-title" class="min-w-0 flex-1 truncate text-sm font-semibold text-stone-900">' + esc(editor.name || 'Nuevo restaurante') + '</p>' +
+          '<span class="hidden shrink-0 rounded-full bg-[#f2ece3] px-2 py-0.5 text-[11px] font-semibold text-[#7c4a27] sm:inline-flex">Colaborador · sin descarga</span>' +
+          '<div id="collab-preview-switch" class="ml-auto hidden h-8 items-center rounded-md bg-stone-100 p-0.5 ' + (normalizePlanId(editor.plan_tier) === 'digitalizacion-total' ? 'sm:flex' : '') + '">' +
             '<button type="button" data-collab-preview="web" class="h-7 rounded px-2 text-xs font-medium">Web</button>' +
             '<button type="button" data-collab-preview="mesa" class="h-7 rounded px-2 text-xs font-medium">QR Mesa</button>' +
           '</div>' +
         '</header>' +
         '<div id="collab-banner" class="shrink-0 px-3 pt-2">' + banner() + '</div>' +
-        '<div class="flex min-h-0 flex-1">' +
-          '<section class="flex min-w-0 flex-1 flex-col">' +
-            '<div class="relative flex shrink-0 items-center justify-center gap-2 border-b border-stone-200 bg-white px-3 py-2 pr-14">' +
+        '<div id="collab-main" class="relative flex min-h-0 flex-1 flex-col lg:flex-row">' +
+          '<section class="flex min-h-0 min-w-0 flex-1 flex-col">' +
+            '<div class="flex shrink-0 flex-wrap items-center gap-2 border-b border-stone-200 bg-white px-3 py-2">' +
               '<span class="text-xs font-medium text-stone-500">Vista</span>' +
               '<div class="flex h-8 items-center rounded-md bg-stone-100 p-0.5">' +
                 '<button type="button" data-collab-viewport="mobile" class="h-7 rounded px-2 text-xs font-medium">Móvil · 390px</button>' +
                 '<button type="button" data-collab-viewport="desktop" class="h-7 rounded px-2 text-xs font-medium">Escritorio · 100%</button>' +
               '</div>' +
               '<button type="button" id="ampliar-preview" class="h-8 rounded-md border border-stone-200 bg-white px-3 text-xs font-semibold text-stone-800">Ampliar</button>' +
-              '<button type="button" id="toggle-chat-panel" aria-label="Abrir chat" class="absolute right-3 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-md border border-stone-200 text-stone-800 hover:bg-stone-50 ' + (open ? 'bg-stone-100' : 'bg-white') + '">' + chatIconSvg(16) + '</button>' +
+              '<button type="button" id="toggle-chat-panel" aria-label="Abrir chat" aria-expanded="' + (open ? 'true' : 'false') + '" class="ml-auto grid h-8 w-8 place-items-center rounded-md border border-stone-200 text-stone-800 hover:bg-stone-50 ' + (open ? 'bg-stone-100' : 'bg-white') + '">' + chatIconSvg(16) + '</button>' +
             '</div>' +
             '<div id="collab-preview-stage" class="' + (editor.viewport === 'desktop' ? 'flex min-h-0 flex-1 bg-white p-0' : 'flex min-h-0 flex-1 justify-center overflow-auto bg-stone-100 p-4') + '">' +
               '<iframe id="collab-preview" title="Vista previa" data-surface="' + (editor.preview === 'mesa' ? 'mesa' : 'web') + '" src="' + collabFrameSrc(editor) + '" class="' + (editor.viewport === 'desktop' ? 'h-full w-full border-0 bg-white' : 'h-full border border-stone-200 bg-white shadow-sm') + '" style="width:' + (editor.viewport === 'desktop' ? '100%' : '390px') + ';max-width:' + (editor.viewport === 'desktop' ? '100%' : '390px') + ';height:100%"></iframe>' +
             '</div>' +
           '</section>' +
-          '<section id="collab-chat-panel" class="flex w-full max-w-md shrink-0 flex-col border-l border-stone-200 bg-white' + (open ? '' : ' hidden') + '"' + (open ? '' : ' style="width:0;max-width:0;border-left-width:0"') + '>' +
+          '<section id="collab-chat-panel" class="flex w-full shrink-0 flex-col border-stone-200 bg-white lg:max-w-md lg:border-l' + (open ? ' lg:min-h-0' : ' hidden') + '"' + (open ? '' : ' style="width:0;max-width:0;border-left-width:0"') + '>' +
+            '<div id="collab-chat-handle" role="button" tabindex="0" aria-label="Desliza hacia abajo para cerrar">' +
+              '<span id="collab-chat-handle-pill" aria-hidden="true"></span>' +
+            '</div>' +
             renderChatTabsHtml(editor) +
             '<div id="collab-chat-list" class="min-h-0 flex-1 space-y-2 overflow-auto p-3">' + messages.map(chatBubble).join('') + '</div>' +
             '<form id="collab-chat-form" class="shrink-0 border-t border-stone-200 p-3">' +
               '<label class="sr-only" for="collab-chat-input">Mensaje</label>' +
               '<textarea id="collab-chat-input" rows="3" class="w-full resize-none rounded-2xl border border-stone-200 px-3 py-2 text-sm outline-none focus:border-stone-400" placeholder="Escribe un cambio y pulsa Enter · Shift+Enter para salto de línea"></textarea>' +
+              collabNotesPanelHtml(editor) +
               '<button type="submit" class="sr-only">Aplicar</button>' +
               '<button type="button" id="send-proposal" class="mt-2 w-full rounded-full bg-[#7c4a27] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#653b1e]"' + (state.busy ? ' disabled' : '') + '>' + (state.busy ? 'Enviando…' : 'Enviar propuesta al administrador') + '</button>' +
             '</form>' +
@@ -1843,12 +2134,12 @@
       renderConfirmModal();
     } finally {
       if (!(state.createModal && state.createModal.open)) restorePageScroll(scrollY);
+      renderFloatingNotice();
     }
   }
 
   function banner() {
     if (state.error) return '<p class="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-800">' + esc(state.error) + '</p>';
-    if (state.notice) return '<p class="rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">' + esc(state.notice) + '</p>';
     return '';
   }
 
@@ -1890,20 +2181,55 @@
   }
 
   function agencySummary() {
-    var active = state.restaurants.filter(function (restaurant) { return restaurant.status === 'activo'; });
-    var revenue = active.reduce(function (sum, restaurant) { return sum + planPrice(restaurant.plan_tier); }, 0);
+    var activeCount = (state.restaurants || []).length;
     return (
-      '<section class="grid gap-3.5 sm:grid-cols-2">' +
+      '<section class="grid gap-3.5">' +
         '<article class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm">' +
           '<p class="text-xs font-semibold uppercase tracking-[0.14em] text-stone-500">Total de restaurantes activos</p>' +
-          '<p class="mt-2 font-serif text-4xl tracking-tight">' + active.length + '</p>' +
-        '</article>' +
-        '<article class="rounded-2xl bg-[#7c4a27] p-5 text-white shadow-sm">' +
-          '<p class="text-xs font-semibold uppercase tracking-[0.14em] text-stone-300">Ingresos totales cerrados</p>' +
-          '<p class="mt-2 font-serif text-4xl tracking-tight">' + esc(euros(revenue)) + '</p>' +
+          '<p class="mt-2 font-serif text-4xl tracking-tight" data-active-restaurants-count="' + activeCount + '">' + activeCount + '</p>' +
         '</article>' +
       '</section>'
     );
+  }
+
+  function restaurantIdFromProject(row) {
+    if (!row) return '';
+    var data = row.restaurant_data || {};
+    var meta = data._meta || {};
+    if (meta.restaurantId) return String(meta.restaurantId);
+    var slug = slugify(meta.slug || data.slug || '');
+    if (slug) {
+      var bySlug = (state.restaurants || []).filter(function (restaurant) {
+        return restaurant.slug === slug;
+      })[0];
+      if (bySlug) return bySlug.id;
+    }
+    var name = String(row.nombre_local || data.name || '').trim().toLowerCase();
+    if (name) {
+      var byName = (state.restaurants || []).filter(function (restaurant) {
+        return String(restaurant.name || '').trim().toLowerCase() === name;
+      })[0];
+      if (byName) return byName.id;
+    }
+    return '';
+  }
+
+  function proposalIdsForRestaurant(restaurant) {
+    if (!restaurant || !restaurant.id) return [];
+    var seen = {};
+    var ids = [];
+    (state.proposals || []).concat(state.myProjects || []).forEach(function (row) {
+      if (!row || !row.id || seen[row.id]) return;
+      var data = row.restaurant_data || {};
+      var meta = data._meta || {};
+      var linked =
+        (meta.restaurantId && String(meta.restaurantId) === String(restaurant.id)) ||
+        (restaurant.slug && (meta.slug === restaurant.slug || data.slug === restaurant.slug));
+      if (!linked) return;
+      seen[row.id] = true;
+      ids.push(row.id);
+    });
+    return ids;
   }
 
   function restaurantCard(restaurant) {
@@ -2037,7 +2363,7 @@
               '<input id="github-slug" type="text" value="' + esc(state.githubSlug || '') + '" placeholder="bar-el-roble" class="mt-1 w-full rounded-2xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold normal-case tracking-normal text-stone-900 outline-none focus:border-stone-400">' +
             '</label>' +
             '<button type="button" id="github-publish" class="rounded-full bg-[#7c4a27] px-4 py-2.5 text-sm font-semibold text-white"' + (state.githubBusy ? ' disabled' : '') + '>' + (state.githubBusy ? 'Subiendo…' : 'Subir cambios a GitHub') + '</button>' +
-            '<button type="button" id="github-close" class="rounded-full px-3 py-2.5 text-sm font-semibold text-stone-500">Cerrar</button>' +
+            '<button type="button" id="github-close" class="grid h-9 w-9 place-items-center rounded-full text-lg leading-none text-stone-500 hover:bg-stone-100 hover:text-stone-800" aria-label="Cerrar">×</button>' +
           '</div>' +
           (state.githubNotice ? '<p class="mx-auto mt-2 max-w-3xl text-sm text-emerald-700">' + esc(state.githubNotice) + '</p>' : '') +
           (state.error && open ? '<p class="mx-auto mt-2 max-w-3xl text-sm text-red-700">' + esc(state.error) + '</p>' : '') +
@@ -2054,8 +2380,12 @@
       slug: '',
       autoSlug: true,
       plan: '',
+      basicoTier: 'basico',
       assigneeId: userId(),
+      assigneeOpen: false,
       cuisine: '',
+      phonePrefix: '34',
+      phoneNumber: '',
       phone: '',
       address: '',
       notesOpen: false,
@@ -2064,6 +2394,42 @@
       error: '',
       busy: false
     };
+  }
+
+  function assigneeSelectHtml(people, selectedId, locked) {
+    var list = people || [];
+    var selected = null;
+    list.forEach(function (person) {
+      if (person.id === selectedId) selected = person;
+    });
+    if (!selected) selected = list[0] || { id: '', label: 'Sin asignar', email: '' };
+    var open = !!(state.createModal && state.createModal.assigneeOpen) && !locked;
+    var label = selected.label || selected.email || 'Colaborador';
+    if (selected.email && label.indexOf(selected.email) < 0) label += ' · ' + selected.email;
+    var options = list.map(function (person) {
+      var text = person.label || person.email || 'Colaborador';
+      if (person.email && text.indexOf(person.email) < 0) text += ' · ' + person.email;
+      var on = person.id === selected.id;
+      return (
+        '<button type="button" data-assignee-option="' + esc(person.id) + '" role="option" aria-selected="' + (on ? 'true' : 'false') + '" class="flex w-full items-center px-4 py-2.5 text-left text-sm transition ' +
+          (on ? 'bg-[#f2ece3] font-semibold text-[#7c4a27]' : 'text-stone-800 hover:bg-[#faf7f2]') + '">' +
+          esc(text) +
+        '</button>'
+      );
+    }).join('');
+    return (
+      '<div class="relative mt-1.5" id="assignee-select"' + (locked ? ' data-locked="1"' : '') + '>' +
+        '<button type="button" id="assignee-select-toggle" aria-haspopup="listbox" aria-expanded="' + (open ? 'true' : 'false') + '"' + (locked ? ' disabled' : '') + ' class="flex w-full items-center gap-3 rounded-xl border border-stone-200 bg-white px-4 py-3 text-left text-base text-[#653b1e] outline-none transition hover:border-stone-300 focus:border-[#7c4a27] disabled:cursor-default disabled:opacity-80">' +
+          '<span class="min-w-0 flex-1 truncate font-medium">' + esc(label) + '</span>' +
+          '<svg class="h-4 w-4 shrink-0 text-stone-500 transition-transform duration-150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6"/></svg>' +
+        '</button>' +
+        (open
+          ? '<div id="assignee-select-menu" role="listbox" class="absolute left-0 right-0 z-[100] mt-1.5 overflow-hidden rounded-xl border border-stone-200 bg-white py-1 shadow-lg shadow-stone-900/10">' +
+              options +
+            '</div>'
+          : '') +
+      '</div>'
+    );
   }
 
   function pageScrollY() {
@@ -2176,14 +2542,15 @@
     });
   }
 
-  function createModalPlanCard(plan, selected, featuresOpen) {
+  function createModalPlanCard(plan, selected, featuresOpen, basicoTier) {
     var selectedId = normalizePlanId(selected);
     var basicoCard = plan.id === 'basico';
-    var tierId = basicoCard && selectedId === 'basico-plus' ? 'basico-plus' : plan.id;
+    var previewTier = normalizePlanId(basicoTier) === 'basico-plus' ? 'basico-plus' : 'basico';
+    var tierId = basicoCard ? previewTier : plan.id;
     var display = basicoCard ? (planById(tierId) || plan) : plan;
-    var on = basicoCard ? isBasicoFamily(selectedId) : selectedId === plan.id;
+    var on = selectedId === tierId;
     var open = featuresOpen === plan.id;
-    var chooseId = basicoCard ? (on ? tierId : 'basico') : plan.id;
+    var chooseId = tierId;
     var ownership = display.ownership || 'Web en propiedad · Sin permanencia';
     var toggle = basicoCard
       ? '<div class="inline-flex shrink-0 items-center rounded-full border border-stone-200 bg-white p-0.5" role="group" aria-label="Básico o Plus">' +
@@ -2192,7 +2559,7 @@
         '</div>'
       : '';
     return (
-      '<article class="flex min-w-0 flex-col rounded-2xl p-4 transition ' +
+      '<article class="flex h-full min-w-0 flex-col rounded-2xl p-4 transition ' +
         (on
           ? 'border-[1.5px] border-[#7c4a27] bg-white shadow-[0_4px_16px_rgba(124,74,39,0.12)]'
           : 'border border-stone-200/90 bg-white shadow-sm hover:border-stone-300') +
@@ -2210,33 +2577,36 @@
         '<button type="button" data-create-plan="' + esc(chooseId) + '" class="mt-3 w-full text-left">' +
           '<p class="text-sm font-semibold leading-snug text-stone-800">' + esc(display.summary) + '</p>' +
           '<p class="mt-3 text-2xl font-bold tracking-tight text-stone-900 whitespace-nowrap">' + display.price + '&nbsp;€</p>' +
-          '<p class="mt-0.5 text-xs text-stone-500">IVA no incluido</p>' +
-          '<p class="mt-1 text-xs text-stone-500">' + esc(ownership) + '</p>' +
-          '<p class="mt-3 inline-flex items-center gap-1.5 rounded-full border border-stone-200/90 bg-white px-2.5 py-1 text-[11px] font-medium text-stone-700">' +
+          '<p class="mt-1 text-[11px] font-medium text-stone-500">IVA no incluido</p>' +
+          '<p class="mt-2 text-xs text-stone-500">' + esc(ownership) + '</p>' +
+          '<p class="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-[#F3EDE4] px-2.5 py-1 text-[11px] font-semibold leading-tight text-stone-800">' +
             '<svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 5.5V8l2 1.2"/></svg>' +
             esc(display.delivery) +
           '</p>' +
         '</button>' +
-        '<button type="button" data-create-features="' + esc(plan.id) + '" class="mt-3 flex w-full items-center justify-center gap-1 text-xs font-semibold text-stone-500 hover:text-stone-700">' +
-          (open ? 'Ocultar características' : 'Ver características') +
-          '<span aria-hidden="true">' + (open ? '▴' : '▾') + '</span>' +
+        '<button type="button" data-create-features="' + esc(plan.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '" class="mt-1 flex w-full cursor-pointer items-center justify-center gap-1.5 py-2.5 text-sm font-medium text-neutral-700 hover:text-neutral-900">' +
+          '<span>' + (open ? 'Ocultar características' : 'Ver todas las características') + '</span>' +
+          '<svg class="h-4 w-4' + (open ? ' hidden' : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6"/></svg>' +
+          '<svg class="h-4 w-4' + (open ? '' : ' hidden') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>' +
         '</button>' +
         (open
-          ? '<ul class="mt-2 space-y-0 divide-y divide-stone-200/80 border-t border-stone-200/80">' +
+          ? '<ul class="mt-1">' +
               (display.featuresIntro
-                ? '<li class="list-none border-0 py-2 text-xs font-bold leading-snug text-stone-600">' + esc(display.featuresIntro) + '</li>'
+                ? '<li class="list-none border-0 py-2 text-xs font-bold leading-relaxed text-stone-600">' + esc(display.featuresIntro) + '</li>'
                 : '') +
               display.features.map(function (feature) {
-                return '<li class="flex gap-2 py-2 text-xs leading-snug text-stone-600"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-stone-300"></span><span>' + esc(feature) + '</span></li>';
+                return '<li class="flex items-start border-b border-stone-100/70 py-2 text-xs leading-relaxed text-stone-700 last:border-b-0"><span class="mr-2.5 mt-1.5 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-stone-300" aria-hidden="true"></span><span>' + esc(feature) + '</span></li>';
               }).join('') +
             '</ul>'
           : '') +
-        '<button type="button" data-create-plan="' + esc(chooseId) + '" class="mt-auto pt-4 w-full rounded-full px-3 py-2.5 text-sm font-semibold ' +
-          (on
-            ? 'create-plan-selected bg-[#7c4a27] text-white shadow-sm'
-            : 'border border-stone-200 bg-white text-stone-900 transition hover:border-stone-300') + '">' +
-          (on ? 'Seleccionado' : 'Elegir este') +
-        '</button>' +
+        '<div class="mt-auto flex flex-col pt-4">' +
+          '<button type="button" data-create-plan="' + esc(chooseId) + '" class="inline-flex w-full items-center justify-center rounded-full px-3 py-2.5 text-center text-sm font-semibold leading-none ' +
+            (on
+              ? 'create-plan-selected bg-[#7c4a27] text-white shadow-sm'
+              : 'border border-stone-200 bg-white text-stone-900 transition hover:border-stone-300') + '">' +
+            (on ? 'Seleccionado' : 'Elegir este') +
+          '</button>' +
+        '</div>' +
       '</article>'
     );
   }
@@ -2273,7 +2643,7 @@
               '<h2 id="create-restaurant-title" class="font-serif text-2xl tracking-tight text-stone-900 sm:text-[1.65rem]">Nuevo restaurante</h2>' +
               '<p class="mt-1.5 text-sm leading-relaxed text-stone-500">Crea el local, elige el plan y abre el editor.</p>' +
             '</div>' +
-            '<button type="button" id="create-modal-close" class="shrink-0 rounded-full px-3 py-2 text-sm font-semibold text-stone-500 hover:bg-white/70 hover:text-stone-700" aria-label="Cerrar">Cerrar</button>' +
+            '<button type="button" id="create-modal-close" class="grid h-9 w-9 shrink-0 place-items-center rounded-full text-lg leading-none text-stone-500 hover:bg-white/70 hover:text-stone-700" aria-label="Cerrar">×</button>' +
           '</div>' +
           '<form id="create-restaurant-form" class="space-y-7 px-5 py-6 sm:space-y-8 sm:px-7 sm:py-7">' +
             (modal.error ? '<p class="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">' + esc(modal.error) + '</p>' : '') +
@@ -2290,17 +2660,13 @@
             '</div>' +
             '<div>' +
               '<p class="' + labelClass + '">Plan / Tipo de web</p>' +
-              '<div class="mt-3.5 grid gap-3 sm:gap-4 lg:grid-cols-3">' +
-                visiblePlans().map(function (plan) { return createModalPlanCard(plan, modal.plan, modal.featuresOpen); }).join('') +
+              '<div class="mt-3.5 grid items-stretch gap-3 sm:gap-4 lg:grid-cols-3">' +
+                visiblePlans().map(function (plan) { return createModalPlanCard(plan, modal.plan, modal.featuresOpen, modal.basicoTier); }).join('') +
               '</div>' +
             '</div>' +
-            '<label class="' + labelClass + '">Asignado a' +
-              '<select data-create="assigneeId"' + (assigneeLocked ? ' disabled' : '') + ' class="' + fieldClass + '">' +
-                people.map(function (person) {
-                  return '<option value="' + esc(person.id) + '"' + (person.id === modal.assigneeId ? ' selected' : '') + '>' + esc(person.label) + (person.email && person.label.indexOf(person.email) < 0 ? ' · ' + esc(person.email) : '') + '</option>';
-                }).join('') +
-              '</select>' +
-            '</label>' +
+            '<div class="' + labelClass + '">Asignado a' +
+              assigneeSelectHtml(people, modal.assigneeId, assigneeLocked) +
+            '</div>' +
             '<section class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm sm:p-6">' +
               '<p class="text-sm font-semibold text-stone-900">Datos iniciales opcionales</p>' +
               '<p class="mt-1 text-xs text-stone-500">Puedes completarlos más tarde en el editor.</p>' +
@@ -2310,7 +2676,7 @@
                 '</label>' +
                 '<div class="grid gap-5 sm:grid-cols-2 sm:gap-6">' +
                   '<label class="' + labelClass + '">Teléfono / WhatsApp' +
-                    '<input data-create="phone" type="tel" value="' + esc(modal.phone) + '" placeholder="34600000000" class="' + fieldClass + '">' +
+                    phoneFieldHtml(modal.phonePrefix || '34', modal.phoneNumber || '') +
                   '</label>' +
                   '<label class="' + labelClass + '">Dirección' +
                     '<input data-create="address" type="text" value="' + esc(modal.address) + '" placeholder="Calle, ciudad" class="' + fieldClass + '">' +
@@ -2355,7 +2721,10 @@
     var slug = slugify(modal.slug || name);
     var planId = normalizePlanId(modal.plan);
     var plan = planById(planId);
-    var phone = String(modal.phone || '').trim();
+    var phonePrefix = String(modal.phonePrefix || '34').replace(/\D/g, '') || '34';
+    var phoneNumber = String(modal.phoneNumber || '').replace(/\D/g, '');
+    var phone = composePhoneDisplay(phonePrefix, phoneNumber);
+    var phoneDigits = composePhoneDigits(phonePrefix, phoneNumber);
     var address = String(modal.address || '').trim();
     var cuisine = String(modal.cuisine || '').trim();
     var notes = String(modal.notes || '').trim();
@@ -2393,8 +2762,9 @@
       editor.autoSlug = false;
       editor.tagline = cuisine || editor.tagline;
       editor.phone = phone;
-      editor.whatsapp = phone.replace(/\D/g, '');
+      editor.whatsapp = phoneDigits;
       editor.address = address;
+      editor.initialNotes = notes;
       if (notes) editor.description = notes;
       editor.plan_tier = plan.id;
       editor.studioMode = 'chat';
@@ -2420,9 +2790,9 @@
       persistActiveLocal();
 
       state.createModal = null;
-      state.notice = 'Restaurante creado · ' + planLabel(plan.id);
       state.error = '';
       state.busy = false;
+      setNotice('Restaurante creado · ' + planLabel(plan.id));
       render();
     } catch (error) {
       modal.busy = false;
@@ -2479,7 +2849,7 @@
             '<p class="mt-1.5 truncate text-sm text-stone-500">' + (admin ? 'Administrador' : 'Colaborador') + ' · ' + esc(state.profile.email || state.session.user.email || '') + '</p>' +
           '</div>' +
           '<div class="flex shrink-0 items-center gap-2">' +
-            '<a href="/panel/preview/index.html" target="_blank" rel="noopener" class="rounded-full px-3.5 py-2 text-sm font-semibold text-stone-700 shadow-sm ring-1 ring-stone-200/90 hover:bg-white">Plantilla</a>' +
+            plantillaMenuHtml() +
             '<button type="button" id="sign-out" class="rounded-full px-3.5 py-2 text-sm font-semibold text-stone-500 hover:bg-stone-100 hover:text-stone-700">Salir</button>' +
           '</div>' +
         '</header>' +
@@ -2564,10 +2934,13 @@
         field('Nombre', input('name', editor.name, 'required autocomplete="organization"')) +
         field('Enlace', '<span class="mt-1 flex overflow-hidden rounded-2xl border border-stone-200 bg-[#faf7f2]"><span class="px-3 py-3 text-sm text-stone-400">/r/</span><input data-field="slug" value="' + esc(editor.slug) + '" readonly tabindex="-1" aria-readonly="true" required class="vw-slug-readonly w-full cursor-default bg-transparent py-3 pr-4 text-base text-[#7c4a27] outline-none caret-transparent select-none"></span>') +
         field('Frase corta', input('tagline', editor.tagline, 'maxlength="140"')) +
-        '<div class="grid gap-4 sm:grid-cols-2">' +
-          field('Teléfono', input('phone', editor.phone, 'type="tel" autocomplete="tel"')) +
-          field('WhatsApp', input('whatsapp', editor.whatsapp, 'inputmode="tel" placeholder="34600000000"')) +
-        '</div>' +
+        (function () {
+          var parts = splitPhoneParts(editor.phone || editor.whatsapp || '');
+          return field('Teléfono / WhatsApp', phoneFieldHtml(parts.prefix, parts.number, {
+            prefixAttr: 'data-field="phonePrefix"',
+            numberAttr: 'data-field="phoneNumber"'
+          }));
+        })() +
         field('Dirección', input('address', editor.address, 'autocomplete="street-address"')) +
         field('Horario', '<textarea data-field="schedule" rows="2" class="mt-1 w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-base outline-none focus:border-stone-300">' + esc(editor.schedule) + '</textarea>') +
         (planRank(editor.plan_tier) < 2
@@ -2930,6 +3303,7 @@
     var row = (state.proposals || []).filter(function (item) { return item.id === id; })[0]
       || (state.myProjects || []).filter(function (item) { return item.id === id; })[0];
     var name = (row && (row.nombre_local || (row.restaurant_data && row.restaurant_data.name))) || 'este proyecto';
+    var linkedRestaurantId = restaurantIdFromProject(row);
     var ok = await askConfirm({
       title: '¿Eliminar proyecto?',
       name: name,
@@ -2942,7 +3316,18 @@
       render();
       return;
     }
-    if (state.editor && state.editor.proposalId === id) {
+    if (linkedRestaurantId) {
+      var restaurantDelete = await supabase.from('restaurants').delete().eq('id', linkedRestaurantId);
+      if (restaurantDelete.error) {
+        setError('Proyecto eliminado, pero no se pudo borrar el restaurante vinculado.');
+        if (state.editor && state.editor.proposalId === id) {
+          state.editor = null;
+          clearActiveLocal();
+        }
+        return refresh();
+      }
+    }
+    if (state.editor && (state.editor.proposalId === id || state.editor.id === linkedRestaurantId)) {
       state.editor = null;
       clearActiveLocal();
     }
@@ -3072,6 +3457,13 @@
       var name = node.dataset.field;
       if (name === 'plan') {
         if (node.checked) editor.plan_tier = node.value;
+        return;
+      }
+      if (name === 'phonePrefix' || name === 'phoneNumber') {
+        var prefixEl = app.querySelector('[data-field="phonePrefix"]');
+        var numberEl = app.querySelector('[data-field="phoneNumber"]');
+        editor.phone = composePhoneDisplay(prefixEl ? prefixEl.value : '34', numberEl ? numberEl.value : '');
+        editor.whatsapp = composePhoneDigits(prefixEl ? prefixEl.value : '34', numberEl ? numberEl.value : '');
         return;
       }
       if (name === 'name' || name === 'slug' || name === 'tagline' || name === 'phone' || name === 'whatsapp' || name === 'address' || name === 'schedule' || name === 'instagram') {
@@ -3255,6 +3647,8 @@
         editor.slug = restaurant.slug || '';
         editor.tagline = restaurant.tagline || '';
         editor.description = restaurant.description || '';
+        editor.initialNotes = restaurant.description || '';
+        editor.notesOpen = false;
         editor.phone = restaurant.phone || '';
         editor.whatsapp = restaurant.whatsapp || '';
         editor.address = restaurant.address || '';
@@ -3396,8 +3790,8 @@
       if (!targetTab) return;
       if (!String(value || '').trim()) return;
       var mensaje = value.trim();
-      var messages = targetTab.messages;
-      messages.push({ role: 'user', text: mensaje });
+      var chatId = targetTab.id;
+      targetTab.messages.push({ role: 'user', text: mensaje });
       targetTab.title = chatTabTitle(targetTab, state.editor.chats.indexOf(targetTab));
       if (input) input.value = '';
       state.editor.previewDirty = true;
@@ -3411,7 +3805,19 @@
       var editarWebUrl = isLocal
         ? 'https://visiwebmadrid.com/api/editar-web'
         : '/api/editar-web';
-      messages.push({ role: 'system', text: 'Aplicando cambios...', pending: true });
+
+      function activeChatMessages() {
+        if (!state.editor || !Array.isArray(state.editor.chats)) return null;
+        var tab = null;
+        state.editor.chats.forEach(function (c) {
+          if (c.id === chatId) tab = c;
+        });
+        if (!tab) tab = getActiveChat(state.editor);
+        return tab && Array.isArray(tab.messages) ? tab.messages : null;
+      }
+
+      var pendingBucket = activeChatMessages();
+      if (pendingBucket) pendingBucket.push({ role: 'system', text: 'Aplicando cambios...', pending: true });
       updateCollabChrome();
       fetch(editarWebUrl, {
         method: 'POST',
@@ -3434,20 +3840,26 @@
         }
         var merged = deepMerge(jsonActual, data.cambios);
         applyRestaurantUpdate(merged);
-        if (messages.length && messages[messages.length - 1].pending) messages.pop();
-        messages.push({
-          role: 'system',
-          text: data.respuestaBreve || 'Cambios aplicados en la vista previa.'
-        });
+        var msgs = activeChatMessages();
+        if (msgs && msgs.length && msgs[msgs.length - 1].pending) msgs.pop();
+        if (msgs) {
+          msgs.push({
+            role: 'system',
+            text: data.respuestaBreve || 'Cambios aplicados en la vista previa.'
+          });
+        }
         scheduleProjectSave();
         updateCollabChrome();
         pushCollabPreview(true);
       }).catch(function (err) {
-        if (messages.length && messages[messages.length - 1].pending) messages.pop();
-        messages.push({
-          role: 'system',
-          text: (err && err.message) || 'Error al conectar con /api/editar-web'
-        });
+        var msgs = activeChatMessages();
+        if (msgs && msgs.length && msgs[msgs.length - 1].pending) msgs.pop();
+        if (msgs) {
+          msgs.push({
+            role: 'system',
+            text: (err && err.message) || 'Error al conectar con /api/editar-web'
+          });
+        }
         persistActiveLocal();
         updateCollabChrome();
         pushCollabPreview(true);
@@ -3473,8 +3885,25 @@
         return;
       }
       if (state.createModal && state.createModal.open) {
+        if (state.createModal.assigneeOpen) {
+          event.preventDefault();
+          state.createModal.assigneeOpen = false;
+          renderCreateModal();
+          return;
+        }
         event.preventDefault();
         closeCreateModal();
+        return;
+      }
+      if (state.editor && isChatPanelOpen(state.editor) && window.matchMedia('(max-width: 1023px)').matches) {
+        event.preventDefault();
+        closeChatSheet(true);
+        return;
+      }
+      if (state.plantillaMenuOpen) {
+        event.preventDefault();
+        state.plantillaMenuOpen = false;
+        render();
         return;
       }
     }
@@ -3499,6 +3928,13 @@
   });
 
   document.addEventListener('input', function (event) {
+    if (sanitizeDigitsInput(event.target)) {
+      var createDigits = event.target.dataset && event.target.dataset.create;
+      if (createDigits && state.createModal && (createDigits === 'phonePrefix' || createDigits === 'phoneNumber')) {
+        state.createModal[createDigits] = event.target.value;
+        state.createModal.phone = composePhoneDisplay(state.createModal.phonePrefix, state.createModal.phoneNumber);
+      }
+    }
     if (event.target && event.target.id === 'github-slug') {
       state.githubSlug = event.target.value;
     }
@@ -3516,16 +3952,31 @@
         event.target.value = state.createModal.slug || '';
         return;
       }
-      if (createField === 'cuisine' || createField === 'phone' || createField === 'address' || createField === 'notes') {
+      if (createField === 'cuisine' || createField === 'address' || createField === 'notes') {
         state.createModal[createField] = event.target.value;
+      }
+      if (createField === 'phonePrefix' || createField === 'phoneNumber') {
+        state.createModal[createField] = digitsOnly(event.target.value);
+        event.target.value = state.createModal[createField];
+        state.createModal.phone = composePhoneDisplay(state.createModal.phonePrefix, state.createModal.phoneNumber);
       }
     }
   });
 
-  document.addEventListener('change', function (event) {
-    if (event.target && event.target.dataset && event.target.dataset.create === 'assigneeId' && state.createModal) {
-      state.createModal.assigneeId = event.target.value;
-    }
+  document.addEventListener('paste', function (event) {
+    var el = event.target;
+    if (!el || el.getAttribute('data-digits-only') !== '1') return;
+    event.preventDefault();
+    var pasted = '';
+    if (event.clipboardData && event.clipboardData.getData) pasted = event.clipboardData.getData('text');
+    else if (window.clipboardData && window.clipboardData.getData) pasted = window.clipboardData.getData('Text');
+    var clean = digitsOnly(pasted);
+    var start = typeof el.selectionStart === 'number' ? el.selectionStart : el.value.length;
+    var end = typeof el.selectionEnd === 'number' ? el.selectionEnd : el.value.length;
+    var next = digitsOnly(el.value.slice(0, start) + clean + el.value.slice(end));
+    el.value = next;
+    try { el.setSelectionRange(start + clean.length, start + clean.length); } catch (error) {}
+    el.dispatchEvent(new Event('input', { bubbles: true }));
   });
 
   document.addEventListener('focusin', function (event) {
@@ -3551,6 +4002,18 @@
   });
 
   document.addEventListener('click', function (event) {
+    if (event.target && (event.target.id === 'vw-toast-close' || (event.target.closest && event.target.closest('#vw-toast-close')))) {
+      dismissNotice();
+      return;
+    }
+    if (state.plantillaMenuOpen && !(event.target && event.target.closest && event.target.closest('#plantilla-menu'))) {
+      state.plantillaMenuOpen = false;
+      render();
+    }
+    if (state.createModal && state.createModal.assigneeOpen && !(event.target && event.target.closest && event.target.closest('#assignee-select'))) {
+      state.createModal.assigneeOpen = false;
+      renderCreateModal();
+    }
     if (event.target && event.target.id === 'confirm-modal-backdrop') {
       closeConfirmModal(false);
       return;
@@ -3561,6 +4024,22 @@
     }
     var button = event.target.closest('button');
     if (!button) return;
+    if (button.id === 'assignee-select-toggle' && state.createModal && !button.disabled) {
+      event.preventDefault();
+      event.stopPropagation();
+      state.createModal.assigneeOpen = !state.createModal.assigneeOpen;
+      renderCreateModal();
+      return;
+    }
+    if (button.dataset.assigneeOption && state.createModal) {
+      event.preventDefault();
+      event.stopPropagation();
+      state.createModal.assigneeId = button.dataset.assigneeOption;
+      state.createModal.assigneeOpen = false;
+      state.createModal.error = '';
+      renderCreateModal();
+      return;
+    }
     if (button.id === 'confirm-modal-cancel') {
       closeConfirmModal(false);
       return;
@@ -3602,16 +4081,20 @@
       event.stopPropagation();
       var nextTier = normalizePlanId(button.dataset.createBasicoTier);
       if (!isBasicoFamily(nextTier)) return;
-      if (state.createModal.plan === nextTier) return;
-      state.createModal.plan = nextTier;
+      if (normalizePlanId(state.createModal.basicoTier) === nextTier) return;
+      state.createModal.basicoTier = nextTier;
       state.createModal.error = '';
       renderCreateModal();
       return;
     }
     if (button.dataset.createPlan && state.createModal) {
       var nextPlan = normalizePlanId(button.dataset.createPlan);
-      if (state.createModal.plan === nextPlan) return;
-      state.createModal.plan = nextPlan;
+      if (normalizePlanId(state.createModal.plan) === nextPlan) {
+        state.createModal.plan = '';
+      } else {
+        state.createModal.plan = nextPlan;
+        if (isBasicoFamily(nextPlan)) state.createModal.basicoTier = nextPlan;
+      }
       state.createModal.error = '';
       renderCreateModal();
       return;
@@ -3663,6 +4146,18 @@
     }
     if (fieldName === 'slug') {
       target.value = editor.slug || '';
+      return;
+    }
+    if (fieldName === 'phonePrefix' || fieldName === 'phoneNumber') {
+      sanitizeDigitsInput(target);
+      var prefixNode = app.querySelector('[data-field="phonePrefix"]');
+      var numberNode = app.querySelector('[data-field="phoneNumber"]');
+      var prefixVal = prefixNode ? digitsOnly(prefixNode.value) : '34';
+      var numberVal = numberNode ? digitsOnly(numberNode.value) : '';
+      if (prefixNode) prefixNode.value = prefixVal;
+      if (numberNode) numberNode.value = numberVal;
+      editor.phone = composePhoneDisplay(prefixVal, numberVal);
+      editor.whatsapp = composePhoneDigits(prefixVal, numberVal);
       return;
     }
     if (['tagline', 'phone', 'whatsapp', 'address', 'schedule', 'instagram'].indexOf(fieldName) >= 0) {
@@ -3727,6 +4222,26 @@
   });
 
   app.addEventListener('click', function (event) {
+    var plantillaToggle = event.target.closest('#plantilla-menu-toggle');
+    if (plantillaToggle) {
+      event.preventDefault();
+      event.stopPropagation();
+      state.plantillaMenuOpen = !state.plantillaMenuOpen;
+      render();
+      return;
+    }
+    var plantillaPlan = event.target.closest('[data-plantilla-plan]');
+    if (plantillaPlan) {
+      state.plantillaMenuOpen = false;
+      var panel = document.getElementById('plantilla-menu-panel');
+      if (panel) panel.remove();
+      var toggleBtn = document.getElementById('plantilla-menu-toggle');
+      if (toggleBtn) {
+        toggleBtn.setAttribute('aria-expanded', 'false');
+        toggleBtn.classList.remove('bg-white');
+      }
+      return;
+    }
     var button = event.target.closest('button');
     if (event.target.id === 'sign-out' || (button && button.id === 'sign-out')) {
       supabase.auth.signOut().then(function () {
@@ -3740,6 +4255,7 @@
         clearActiveLocal();
         state.notice = '';
         state.error = '';
+        state.plantillaMenuOpen = false;
         var drawer = document.getElementById('github-drawer');
         if (drawer) drawer.remove();
         render();
@@ -3872,6 +4388,7 @@
       var targetId = button.dataset.delete;
       var victim = state.restaurants.filter(function (row) { return row.id === targetId; })[0];
       if (!victim) return;
+      var linkedProposalIds = proposalIdsForRestaurant(victim);
       askConfirm({
         title: '¿Eliminar restaurante?',
         name: victim.name,
@@ -3879,9 +4396,25 @@
       }).then(function (ok) {
         if (!ok) return;
         return supabase.from('restaurants').delete().eq('id', targetId).then(function (result) {
-          if (result.error) setError('No se ha podido eliminar el restaurante.');
-          else setNotice('Restaurante eliminado.');
-          return refresh();
+          if (result.error) {
+            setError('No se ha podido eliminar el restaurante.');
+            return refresh();
+          }
+          var cleanup = linkedProposalIds.length
+            ? supabase.from('propuestas_webs').delete().in('id', linkedProposalIds)
+            : Promise.resolve({ error: null });
+          return cleanup.then(function (proposalResult) {
+            if (proposalResult && proposalResult.error) {
+              setError('Restaurante eliminado, pero no se pudo limpiar el proyecto en Personas.');
+            } else {
+              setNotice('Restaurante eliminado.');
+            }
+            if (state.editor && (state.editor.id === targetId || linkedProposalIds.indexOf(state.editor.proposalId) >= 0)) {
+              state.editor = null;
+              clearActiveLocal();
+            }
+            return refresh();
+          });
         });
       });
       return;
@@ -3904,19 +4437,37 @@
       openFullscreenPreview();
       return;
     }
+    if ((button.id === 'collab-notes-toggle' || button.id === 'collab-notes-close') && state.editor) {
+      event.preventDefault();
+      if (button.id === 'collab-notes-close') state.editor.notesOpen = false;
+      else state.editor.notesOpen = !state.editor.notesOpen;
+      var notesWrap = button.closest('#collab-chat-form');
+      if (notesWrap) {
+        var next = collabNotesPanelHtml(state.editor);
+        var current = notesWrap.querySelector('#collab-notes-toggle');
+        if (current && current.parentNode) {
+          current.parentNode.outerHTML = next;
+        }
+      }
+      return;
+    }
     if (button.id === 'toggle-chat-panel' && state.editor) {
       if (!Array.isArray(state.editor.chats)) state.editor.chats = [];
-      if (!state.editor.chats.length || state.editor.chats.length < MAX_CHAT_TABS) {
-        createChatTab(state.editor);
-        updateCollabChrome();
-        persistActiveLocal();
-        var focusInput = document.getElementById('collab-chat-input');
-        if (focusInput) focusInput.focus();
+      if (isChatPanelOpen(state.editor) && window.matchMedia('(max-width: 1023px)').matches) {
+        closeChatSheet(true);
+        return;
       }
+      state.editor.chatSheetOpen = true;
+      if (!state.editor.chats.length) createChatTab(state.editor);
+      updateCollabChrome();
+      persistActiveLocal();
+      var focusInput = document.getElementById('collab-chat-input');
+      if (focusInput) focusInput.focus();
       return;
     }
     if (button.id === 'chat-tab-add' && state.editor) {
       if (!Array.isArray(state.editor.chats)) state.editor.chats = [];
+      state.editor.chatSheetOpen = true;
       if (state.editor.chats.length < MAX_CHAT_TABS) {
         createChatTab(state.editor);
         updateCollabChrome();

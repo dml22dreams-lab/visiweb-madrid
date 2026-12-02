@@ -550,7 +550,7 @@
       node.innerHTML = '';
       return;
     }
-    node.innerHTML = '<div class="fixed inset-y-0 right-[340px] z-[60] w-[420px] overflow-auto border-l border-neutral-200 bg-white p-4 shadow-xl"><div class="mb-3 flex items-center justify-between"><h2 class="text-sm font-medium">Gestionar platos</h2><button type="button" data-canva="close-menu" class="h-8 rounded-md border border-neutral-200 px-2 text-xs">Cerrar</button></div>' + api.menuHtml() + '</div>';
+    node.innerHTML = '<div class="fixed inset-y-0 right-[340px] z-[60] w-[420px] overflow-auto border-l border-neutral-200 bg-white p-4 shadow-xl"><div class="mb-3 flex items-center justify-between"><h2 class="text-sm font-medium">Gestionar platos</h2><button type="button" data-canva="close-menu" class="grid h-8 w-8 place-items-center rounded-md border border-neutral-200 text-base leading-none text-neutral-600" aria-label="Cerrar">×</button></div>' + api.menuHtml() + '</div>';
   }
 
   function move(blockId, dir) {
