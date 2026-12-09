@@ -70,7 +70,7 @@
       searchLabel: 'Buscar platos', clearSearch: 'Cerrar búsqueda',
       empty: 'No se han encontrado platos con ese nombre.',
       compatible: 'Resultados compatibles:',
-      allergens: 'Alérgenos', filterTitle: 'Filtro de alérgenos', filterClear: 'Quitar filtros',
+      allergens: 'Alérgenos', allergensBtn: 'Alérgenos / intolerancias', filterTitle: 'Filtro de alérgenos / intolerancias', filterClear: 'Quitar filtros',
       filterEmpty: 'Ningún plato coincide con el filtro.', contains: 'Contiene',
       none: 'Sin alérgenos de declaración obligatoria.',
       add: 'Añadir a mi selección', variant: 'Variante', extras: 'Suplementos',
@@ -109,7 +109,7 @@
       searchLabel: 'Search dishes', clearSearch: 'Close search',
       empty: 'No dishes were found with that name.',
       compatible: 'Compatible results:',
-      allergens: 'Allergens', filterTitle: 'Allergen filter', filterClear: 'Clear filters',
+      allergens: 'Allergens', allergensBtn: 'Allergens / intolerances', filterTitle: 'Allergen / intolerance filter', filterClear: 'Clear filters',
       filterEmpty: 'No dishes match the filter.', contains: 'Contains',
       none: 'No allergens that must be declared.',
       add: 'Add to my selection', variant: 'Option', extras: 'Extras',
@@ -148,7 +148,7 @@
       searchLabel: 'Rechercher des plats', clearSearch: 'Fermer la recherche',
       empty: 'Aucun plat trouvé avec ce nom.',
       compatible: 'Résultats compatibles :',
-      allergens: 'Allergènes', filterTitle: 'Filtre d’allergènes', filterClear: 'Effacer les filtres',
+      allergens: 'Allergènes', allergensBtn: 'Allergènes / intolérances', filterTitle: 'Filtre d’allergènes / intolérances', filterClear: 'Effacer les filtres',
       filterEmpty: 'Aucun plat ne correspond au filtre.', contains: 'Contient',
       none: 'Sans allergènes à déclaration obligatoire.',
       add: 'Ajouter à ma sélection', variant: 'Option', extras: 'Suppléments',
@@ -187,7 +187,7 @@
     pescado: { es: 'Pescado', en: 'Fish', fr: 'Poisson' },
     cacahuetes: { es: 'Cacahuetes', en: 'Peanuts', fr: 'Arachides' },
     soja: { es: 'Soja', en: 'Soybeans', fr: 'Soja' },
-    lacteos: { es: 'Leche y productos lácteos (incluida la lactosa)', en: 'Milk and dairy products (including lactose)', fr: 'Lait et produits laitiers (y compris le lactose)' },
+    lacteos: { es: 'Intolerancia a la lactosa', en: 'Lactose intolerance', fr: 'Intolérance au lactose' },
     frutos_cascara: { es: 'Frutos de cáscara', en: 'Nuts', fr: 'Fruits à coque' },
     apio: { es: 'Apio', en: 'Celery', fr: 'Céleri' },
     mostaza: { es: 'Mostaza', en: 'Mustard', fr: 'Moutarde' },
@@ -739,9 +739,9 @@
     const heading = document.querySelector('.intro h1');
     if (heading) heading.textContent = D.business.name;
     if ($('hero') && D.images.hero) $('hero').src = img(D.images.hero);
-    $('mesa-allergens-label').textContent = ui('allergens');
+    $('mesa-allergens-label').textContent = ui('allergensBtn');
     $('mesa-filter-title').textContent = ui('filterTitle');
-    $('mesa-allergens').setAttribute('aria-label', ui('allergens'));
+    $('mesa-allergens').setAttribute('aria-label', ui('allergensBtn'));
     const clearFilters = $('mesa-filter-clear');
     if (clearFilters) clearFilters.textContent = ui('filterClear');
     $('mesa-cats').setAttribute('aria-label', ui('cats'));
@@ -1244,8 +1244,6 @@
         appendSearchGroups(box, softGroups);
         return;
       }
-      /* Básico Plus: sin soft hits → listado vacío (sin mensaje). */
-      if (PLAN === 'basico-plus') return;
     }
 
     const empty = document.createElement('p');
@@ -2238,21 +2236,7 @@
 
   window.addEventListener('message', function (event) {
     var data = event.data;
-    if (!data || typeof data !== 'object') return;
-    if (data.type === 'visiweb:go-home') {
-      if (event.origin && event.origin !== location.origin && event.origin !== 'null') return;
-      try {
-        if (window.location.hash && window.location.hash !== '#inicio') {
-          window.location.hash = 'inicio';
-        }
-      } catch (e) { /* ignore */ }
-      window.scrollTo(0, 0);
-      if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
-      if (document.documentElement) document.documentElement.scrollTop = 0;
-      if (document.body) document.body.scrollTop = 0;
-      return;
-    }
-    if (data.type !== 'visiweb:set-lang') return;
+    if (!data || typeof data !== 'object' || data.type !== 'visiweb:set-lang') return;
     var code = String(data.lang || '').toLowerCase();
     if (code) setLang(code, { fromParent: true });
   });

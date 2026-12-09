@@ -200,7 +200,7 @@ window.VISIWEB_DEMO = (function () {
     },
     lacteos: {
       short: 'LAC',
-      name: { es: 'Leche y productos lácteos (incluida la lactosa)', fr: 'Lait et produits laitiers (y compris le lactose)', en: 'Milk and dairy products (including lactose)' },
+      name: { es: 'Intolerancia a la lactosa', fr: 'Intolérance au lactose', en: 'Lactose intolerance' },
       icon: '<path d="M9 3h6l-.8 3.2L17 10v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9l2.8-3.8Z"/><path d="M7 13h10"/>'
     },
     frutos_cascara: {
@@ -780,7 +780,7 @@ window.VISIWEB_DEMO = (function () {
       bookPick: 'Seleccionar',
       bookMinutes: 'Minutos',
       allergenChip: 'Alérgenos',
-      allergenFilterTitle: 'Filtro de alérgenos',
+      allergenFilterTitle: 'Filtro de alérgenos / intolerancias',
       mapSearchHint: 'En la web del local, este mapa abre la ruta.',
       backHome: 'Volver al inicio',
       bookGuestsPick: 'Seleccionar',
@@ -1007,7 +1007,7 @@ window.VISIWEB_DEMO = (function () {
       bookPick: 'Select',
       bookMinutes: 'Minutes',
       allergenChip: 'Allergens',
-      allergenFilterTitle: 'Allergen filter',
+      allergenFilterTitle: 'Allergen / intolerance filter',
       mapSearchHint: 'On the real site, this map opens the route.',
       backHome: 'Back to home',
       bookGuestsPick: 'Select',
@@ -1234,7 +1234,7 @@ window.VISIWEB_DEMO = (function () {
       bookPick: 'Sélectionner',
       bookMinutes: 'Minutes',
       allergenChip: 'Allergènes',
-      allergenFilterTitle: 'Filtre d’allergènes',
+      allergenFilterTitle: 'Filtre d’allergènes / intolérances',
       mapSearchHint: 'Sur le site du restaurant, cette carte ouvre l’itinéraire.',
       backHome: 'Retour à l’accueil',
       bookGuestsPick: 'Sélectionner',

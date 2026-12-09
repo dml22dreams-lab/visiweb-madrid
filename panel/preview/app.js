@@ -622,7 +622,7 @@
     const a = D.allergens[key];
     if (!a) return key;
     const name = L(a.name);
-    return a.kind === 'intolerance' ? name + ' · ' + t('intolerance') : name;
+    return name;
   }
 
   function priceNode(text) {
@@ -4444,25 +4444,6 @@
     if (data && typeof data === 'object' && data.type === 'visiweb:set-lang') {
       var code = String(data.lang || '').toLowerCase();
       if (code) setLang(code, { fromParent: true });
-      return;
-    }
-    if (data && typeof data === 'object' && data.type === 'visiweb:go-home') {
-      if (event.origin && event.origin !== location.origin && event.origin !== 'null') return;
-      try { closeSocialsSheet({ keepHash: true }); } catch (e2) { /* ignore */ }
-      try {
-        if (window.location.hash !== '#inicio') {
-          window.location.hash = 'inicio';
-        } else {
-          showPage('inicio');
-          window.scrollTo(0, 0);
-        }
-      } catch (e) {
-        try {
-          history.replaceState(null, '', window.location.pathname + window.location.search + '#inicio');
-        } catch (e3) { /* ignore */ }
-        showPage('inicio');
-        window.scrollTo(0, 0);
-      }
       return;
     }
     if (window.parent === window) return;
