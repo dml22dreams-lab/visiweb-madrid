@@ -632,6 +632,7 @@
       var LANG_SYNC_DEBOUNCE_MS = 160;
       persistLang(lang);
       var activePlan = normalizePlan(window.FORCE_PLAN || params.get('plan'));
+      var pendingBasicoTier = isBasicoFamily(activePlan) ? activePlan : 'basico';
       var mesaMode = window.FORCE_QR_MESA === true || params.get('qr') === '1' || params.get('modo') === 'qr';
       var stageWrap = document.getElementById('demo-stage-wrap');
       var frame = null;
@@ -890,30 +891,37 @@
             var tierBasico = document.createElement('button');
             tierBasico.type = 'button';
             tierBasico.setAttribute('data-basico-tier', 'basico');
-            tierBasico.setAttribute(
-              'aria-pressed',
-              activePlan === 'basico' || !isBasicoFamily(activePlan) ? 'true' : 'false'
-            );
+            tierBasico.setAttribute('aria-pressed', pendingBasicoTier === 'basico' ? 'true' : 'false');
             tierBasico.textContent = copy('basicoTier');
 
             var tierPlus = document.createElement('button');
             tierPlus.type = 'button';
             tierPlus.setAttribute('data-basico-tier', 'basico-plus');
-            tierPlus.setAttribute('aria-pressed', activePlan === 'basico-plus' ? 'true' : 'false');
+            tierPlus.setAttribute('aria-pressed', pendingBasicoTier === 'basico-plus' ? 'true' : 'false');
             tierPlus.textContent = copy('basicoPlusTier');
 
             function onTierClick(tier) {
               return function (event) {
                 event.preventDefault();
                 event.stopPropagation();
-                if (activePlan !== tier) setPlan(tier, true);
-                else updateBasicoSwitcher();
+                if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+                pendingBasicoTier = tier === 'basico-plus' ? 'basico-plus' : 'basico';
+                updateBasicoSwitcher();
                 if (event.currentTarget && event.currentTarget.blur) event.currentTarget.blur();
               };
             }
 
+            function stopPillBubble(event) {
+              event.stopPropagation();
+              if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+            }
+
             tierBasico.addEventListener('click', onTierClick('basico'));
             tierPlus.addEventListener('click', onTierClick('basico-plus'));
+            pill.addEventListener('click', stopPillBubble);
+            pill.addEventListener('pointerdown', stopPillBubble);
+            pill.addEventListener('mousedown', stopPillBubble);
+            pill.addEventListener('touchstart', stopPillBubble, { passive: true });
             pill.appendChild(tierBasico);
             pill.appendChild(tierPlus);
             end.appendChild(pill);
@@ -927,7 +935,7 @@
 
           function selectOption() {
             if (isBasico) {
-              setPlan(isBasicoFamily(activePlan) ? activePlan : 'basico', true);
+              setPlan(pendingBasicoTier, true);
             } else {
               setPlan(item.id, true);
             }
@@ -935,10 +943,16 @@
             blurPlanControls(btn);
           }
 
-          btn.addEventListener('click', selectOption);
+          btn.addEventListener('click', function (event) {
+            if (isBasico && event.target && event.target.closest && event.target.closest('.plan-menu-basico-switch')) {
+              return;
+            }
+            selectOption();
+          });
           if (isBasico) {
             btn.addEventListener('keydown', function (event) {
               if (event.key !== 'Enter' && event.key !== ' ') return;
+              if (event.target && event.target.closest && event.target.closest('.plan-menu-basico-switch')) return;
               event.preventDefault();
               selectOption();
             });
@@ -960,13 +974,11 @@
 
       function updateBasicoSwitcher() {
         if (!planMenu) return;
-        var inFamily = isBasicoFamily(activePlan);
         var tiers = planMenu.querySelectorAll('[data-basico-tier]');
         for (var i = 0; i < tiers.length; i++) {
           var el = tiers[i];
           var tier = el.getAttribute('data-basico-tier');
-          var pressed = inFamily ? activePlan === tier : tier === 'basico';
-          el.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+          el.setAttribute('aria-pressed', pendingBasicoTier === tier ? 'true' : 'false');
         }
       }
 
@@ -1111,8 +1123,10 @@
         activePlan = normalizePlan(planId);
         window.FORCE_PLAN = activePlan;
 
-        if (isBasicoFamily(activePlan)) mesaMode = true;
-        else if (activePlan === 'gastro-premium') mesaMode = false;
+        if (isBasicoFamily(activePlan)) {
+          pendingBasicoTier = activePlan;
+          mesaMode = true;
+        } else if (activePlan === 'gastro-premium') mesaMode = false;
         else if (activePlan !== 'digitalizacion-total') mesaMode = false;
 
         setMode(mesaMode ? 'mesa' : 'web', syncUrl);
