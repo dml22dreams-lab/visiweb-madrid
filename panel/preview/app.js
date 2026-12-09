@@ -4446,6 +4446,16 @@
       if (code) setLang(code, { fromParent: true });
       return;
     }
+    if (data && typeof data === 'object' && data.type === 'visiweb:go-home') {
+      if (event.origin && event.origin !== location.origin) return;
+      try {
+        history.replaceState(null, '', window.location.pathname + window.location.search + '#inicio');
+      } catch (e) { /* ignore */ }
+      try { closeSocialsSheet({ keepHash: true }); } catch (e2) { /* ignore */ }
+      showPage('inicio');
+      window.scrollTo(0, 0);
+      return;
+    }
     if (window.parent === window) return;
     if (event.origin !== location.origin) return;
     var payload = readRestaurantPayload(data);

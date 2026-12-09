@@ -2236,7 +2236,16 @@
 
   window.addEventListener('message', function (event) {
     var data = event.data;
-    if (!data || typeof data !== 'object' || data.type !== 'visiweb:set-lang') return;
+    if (!data || typeof data !== 'object') return;
+    if (data.type === 'visiweb:go-home') {
+      if (event.origin && event.origin !== location.origin) return;
+      window.scrollTo(0, 0);
+      if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
+      if (document.documentElement) document.documentElement.scrollTop = 0;
+      if (document.body) document.body.scrollTop = 0;
+      return;
+    }
+    if (data.type !== 'visiweb:set-lang') return;
     var code = String(data.lang || '').toLowerCase();
     if (code) setLang(code, { fromParent: true });
   });
