@@ -1448,8 +1448,10 @@
       right: 0;
       bottom: 0;
       top: var(--socials-top, 12rem);
-      overflow: hidden;
-      overscroll-behavior: none;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
       background: #fff;
       color: #171717;
     }
@@ -1464,7 +1466,10 @@
       width: 100%;
       max-width: 48rem;
       margin: 0 auto;
-      padding: 1.35rem 1.5rem calc(1.75rem + env(safe-area-inset-bottom));
+      padding: 1.35rem 1.5rem 0;
+    }
+    #socials-sheet .hero-social[data-social="tiktok"] {
+      margin-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
     }
     .socials-sheet-bar {
       display: flex;
