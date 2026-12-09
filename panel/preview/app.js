@@ -4447,13 +4447,22 @@
       return;
     }
     if (data && typeof data === 'object' && data.type === 'visiweb:go-home') {
-      if (event.origin && event.origin !== location.origin) return;
-      try {
-        history.replaceState(null, '', window.location.pathname + window.location.search + '#inicio');
-      } catch (e) { /* ignore */ }
+      if (event.origin && event.origin !== location.origin && event.origin !== 'null') return;
       try { closeSocialsSheet({ keepHash: true }); } catch (e2) { /* ignore */ }
-      showPage('inicio');
-      window.scrollTo(0, 0);
+      try {
+        if (window.location.hash !== '#inicio') {
+          window.location.hash = 'inicio';
+        } else {
+          showPage('inicio');
+          window.scrollTo(0, 0);
+        }
+      } catch (e) {
+        try {
+          history.replaceState(null, '', window.location.pathname + window.location.search + '#inicio');
+        } catch (e3) { /* ignore */ }
+        showPage('inicio');
+        window.scrollTo(0, 0);
+      }
       return;
     }
     if (window.parent === window) return;

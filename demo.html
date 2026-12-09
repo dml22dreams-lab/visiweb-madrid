@@ -1121,17 +1121,24 @@
 
       function postGoHome(entry) {
         if (!entry || !entry.frame || !entry.frame.contentWindow) return;
+        var win = entry.frame.contentWindow;
         try {
-          entry.frame.contentWindow.postMessage({ type: 'visiweb:go-home' }, location.origin);
+          win.postMessage({ type: 'visiweb:go-home' }, '*');
         } catch (e) { /* ignore */ }
         try {
-          entry.frame.contentWindow.scrollTo(0, 0);
+          if (String(win.location.hash || '') !== '#inicio') {
+            win.location.hash = 'inicio';
+          }
         } catch (e2) { /* ignore */ }
+        try {
+          win.scrollTo(0, 0);
+        } catch (e3) { /* ignore */ }
       }
 
       function setPlan(planId, syncUrl) {
         var next = normalizePlan(planId);
         var changed = next !== activePlan;
+        var prevEntry = changed ? stages[activeKey] : null;
         activePlan = next;
         window.FORCE_PLAN = activePlan;
 
@@ -1142,7 +1149,12 @@
         else if (activePlan !== 'digitalizacion-total') mesaMode = false;
 
         setMode(mesaMode ? 'mesa' : 'web', syncUrl);
-        if (changed) postGoHome(stages[activeKey]);
+        if (changed) {
+          if (prevEntry) postGoHome(prevEntry);
+          postGoHome(stages[activeKey]);
+          window.setTimeout(function () { postGoHome(stages[activeKey]); }, 0);
+          window.setTimeout(function () { postGoHome(stages[activeKey]); }, 120);
+        }
       }
 
       applyI18n();

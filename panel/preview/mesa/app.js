@@ -2238,7 +2238,12 @@
     var data = event.data;
     if (!data || typeof data !== 'object') return;
     if (data.type === 'visiweb:go-home') {
-      if (event.origin && event.origin !== location.origin) return;
+      if (event.origin && event.origin !== location.origin && event.origin !== 'null') return;
+      try {
+        if (window.location.hash && window.location.hash !== '#inicio') {
+          window.location.hash = 'inicio';
+        }
+      } catch (e) { /* ignore */ }
       window.scrollTo(0, 0);
       if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
       if (document.documentElement) document.documentElement.scrollTop = 0;
