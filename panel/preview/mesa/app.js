@@ -1244,6 +1244,8 @@
         appendSearchGroups(box, softGroups);
         return;
       }
+      /* Básico Plus: sin soft hits → listado vacío (sin mensaje). */
+      if (PLAN === 'basico-plus') return;
     }
 
     const empty = document.createElement('p');
