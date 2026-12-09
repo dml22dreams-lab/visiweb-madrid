@@ -56,14 +56,12 @@
         min-width: 0;
         max-width: 100%;
       }
-      .demo-view-switch,
-      .demo-basico-switch {
+      .demo-view-switch {
         grid-column: 1;
         grid-row: 1;
         justify-self: start;
       }
-      #demo-sales-banner:has(.demo-view-switch.is-visible) .demo-banner-copy,
-      #demo-sales-banner:has(.demo-basico-switch.is-visible) .demo-banner-copy {
+      #demo-sales-banner:has(.demo-view-switch.is-visible) .demo-banner-copy {
         visibility: hidden;
         pointer-events: none;
       }
@@ -108,8 +106,7 @@
       #demo-sales-banner .label-short { display: none; }
       #demo-sales-banner .label-long { display: inline; }
     }
-    .demo-view-switch,
-    .demo-basico-switch {
+    .demo-view-switch {
       display: none;
       flex: none;
       padding: 1px;
@@ -117,12 +114,10 @@
       border-radius: 999px;
       background: #fff;
     }
-    .demo-view-switch.is-visible,
-    .demo-basico-switch.is-visible {
+    .demo-view-switch.is-visible {
       display: inline-flex;
     }
-    .demo-view-switch a,
-    .demo-basico-switch button {
+    .demo-view-switch a {
       margin: 0;
       padding: 1px 7px;
       border: 0;
@@ -141,14 +136,64 @@
       appearance: none;
       transition: color .2s ease, background-color .2s ease;
     }
-    .demo-view-switch a[aria-current="page"],
-    .demo-basico-switch button[aria-pressed="true"] {
+    .demo-view-switch a[aria-current="page"] {
       background: #1c1917;
       color: #fff;
     }
-    .demo-basico-switch button:focus,
-    .demo-basico-switch button:focus-visible {
+    .plan-menu-basico-switch {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      padding: 1px;
+      border: 1px solid #e7e5e4;
+      border-radius: 999px;
+      background: #fff;
+    }
+    .plan-menu-basico-switch button {
+      margin: 0;
+      padding: 2px 7px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      font: inherit;
+      font-size: 9px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #57534e;
+      white-space: nowrap;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-appearance: none;
+      appearance: none;
+      transition: color .2s ease, background-color .2s ease;
+    }
+    .plan-menu-basico-switch button[aria-pressed="true"] {
+      background: #1A1A1A;
+      color: #fff;
+    }
+    .plan-menu-basico-switch button:focus,
+    .plan-menu-basico-switch button:focus-visible {
       outline: none;
+    }
+    .plan-option-label {
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .plan-option-end {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .plan-menu-option--basico {
+      gap: 0.4rem;
+    }
+    .plan-menu-option--basico .plan-check {
+      width: 0.7rem;
+      text-align: center;
     }
     .demo-plan-switch {
       position: relative;
@@ -228,8 +273,8 @@
       top: calc(100% + 6px);
       right: 0;
       z-index: 80;
-      min-width: 12.5rem;
-      max-width: min(18rem, calc(100vw - 1rem));
+      min-width: 15.25rem;
+      max-width: min(20rem, calc(100vw - 1rem));
       padding: 5px;
       border-radius: 12px;
       border: 1px solid rgba(231, 229, 228, 0.95);
@@ -328,7 +373,9 @@
     @media (max-width: 379px) {
       #demo-sales-banner .demo-banner-copy { display: none; }
       #plan-label { max-width: 7.2rem; }
-      #plan-menu { min-width: 11rem; }
+      #plan-menu { min-width: min(14.5rem, calc(100vw - 1rem)); }
+      .plan-menu-basico-switch button { padding: 2px 6px; font-size: 8.5px; }
+      .plan-menu-option { padding: 0.5rem 0.5rem; gap: 0.35rem; font-size: 10.5px; }
     }
     #sales-whatsapp {
       display: inline-flex;
@@ -440,10 +487,6 @@
       <div class="demo-view-switch" role="group" aria-label="Vista de la demo">
         <a href="./demo.html?plan=digitalizacion-total" id="demo-view-web" data-i18n="viewWeb" aria-current="page">Web</a>
         <a href="./demo.html?qr=1&plan=digitalizacion-total" id="demo-view-mesa" data-i18n="viewMesa">QR Mesa</a>
-      </div>
-      <div class="demo-basico-switch" role="group" aria-label="Plan Básico o Plus" hidden>
-        <button type="button" id="demo-basico-base" data-basico-tier="basico" aria-pressed="true" data-i18n="basicoTier">Básico</button>
-        <button type="button" id="demo-basico-plus" data-basico-tier="basico-plus" aria-pressed="false" data-i18n="basicoPlusTier">Plus</button>
       </div>
       <div class="demo-plan-switch">
         <button type="button" id="plan-toggle" aria-label="Plan de la demo" aria-haspopup="listbox" aria-expanded="false" aria-controls="plan-menu">
@@ -596,9 +639,6 @@
       var btnWeb = document.getElementById('demo-view-web');
       var btnMesa = document.getElementById('demo-view-mesa');
       var switcher = document.querySelector('.demo-view-switch');
-      var basicoSwitcher = document.querySelector('.demo-basico-switch');
-      var btnBasico = document.getElementById('demo-basico-base');
-      var btnBasicoPlus = document.getElementById('demo-basico-plus');
       var planSwitcher = document.querySelector('.demo-plan-switch');
       var planToggle = document.getElementById('plan-toggle');
       var planLabel = document.getElementById('plan-label');
@@ -745,7 +785,6 @@
           stages[key].frame.setAttribute('title', copy('frameTitle'));
         });
         if (switcher) switcher.setAttribute('aria-label', copy('viewSwitch'));
-        if (basicoSwitcher) basicoSwitcher.setAttribute('aria-label', copy('basicoSwitch'));
         if (planToggle) planToggle.setAttribute('aria-label', copy('planSwitch'));
         document.querySelectorAll('[data-i18n]').forEach(function (node) {
           var value = copy(node.getAttribute('data-i18n'));
@@ -753,7 +792,6 @@
         });
         if (planLabel) planLabel.textContent = planLabelText(activePlan);
         renderPlanMenu();
-        updateBasicoSwitcher();
       }
 
       function withParams(url, mode) {
@@ -804,33 +842,107 @@
         if (planToggle) planToggle.blur();
       }
 
+      function menuRowLabel(item) {
+        if (lang === 'en') return item.labelEn;
+        if (lang === 'fr') return item.labelFr;
+        return item.labelEs;
+      }
+
+      function blurPlanControls(node) {
+        if (node && node.blur) node.blur();
+        if (planToggle) planToggle.blur();
+        if (document.activeElement && document.activeElement.blur) {
+          document.activeElement.blur();
+        }
+      }
+
       function renderPlanMenu() {
         if (!planMenu) return;
         planMenu.innerHTML = '';
         PLANS.forEach(function (item) {
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'plan-menu-option';
+          var isBasico = item.id === 'basico';
+          var btn = document.createElement(isBasico ? 'div' : 'button');
+          if (!isBasico) btn.type = 'button';
+          else btn.tabIndex = 0;
+          btn.className = 'plan-menu-option' + (isBasico ? ' plan-menu-option--basico' : '');
           btn.setAttribute('role', 'option');
           btn.setAttribute('data-plan', item.id);
           btn.setAttribute('aria-selected', item.id === menuPlanId(activePlan) ? 'true' : 'false');
+
           var label = document.createElement('span');
-          label.textContent = planLabelText(item.id);
+          label.className = 'plan-option-label';
+          label.textContent = menuRowLabel(item);
+
           var check = document.createElement('span');
           check.className = 'plan-check';
           check.setAttribute('aria-hidden', 'true');
           check.textContent = '✓';
-          btn.appendChild(label);
-          btn.appendChild(check);
-          btn.addEventListener('click', function () {
-            setPlan(item.id, true);
-            closePlanMenu();
-            btn.blur();
-            if (planToggle) planToggle.blur();
-            if (document.activeElement && document.activeElement.blur) {
-              document.activeElement.blur();
+
+          if (isBasico) {
+            var end = document.createElement('span');
+            end.className = 'plan-option-end';
+
+            var pill = document.createElement('div');
+            pill.className = 'plan-menu-basico-switch';
+            pill.setAttribute('role', 'group');
+            pill.setAttribute('aria-label', copy('basicoSwitch'));
+
+            var tierBasico = document.createElement('button');
+            tierBasico.type = 'button';
+            tierBasico.setAttribute('data-basico-tier', 'basico');
+            tierBasico.setAttribute(
+              'aria-pressed',
+              activePlan === 'basico' || !isBasicoFamily(activePlan) ? 'true' : 'false'
+            );
+            tierBasico.textContent = copy('basicoTier');
+
+            var tierPlus = document.createElement('button');
+            tierPlus.type = 'button';
+            tierPlus.setAttribute('data-basico-tier', 'basico-plus');
+            tierPlus.setAttribute('aria-pressed', activePlan === 'basico-plus' ? 'true' : 'false');
+            tierPlus.textContent = copy('basicoPlusTier');
+
+            function onTierClick(tier) {
+              return function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                if (activePlan !== tier) setPlan(tier, true);
+                else updateBasicoSwitcher();
+                if (event.currentTarget && event.currentTarget.blur) event.currentTarget.blur();
+              };
             }
-          });
+
+            tierBasico.addEventListener('click', onTierClick('basico'));
+            tierPlus.addEventListener('click', onTierClick('basico-plus'));
+            pill.appendChild(tierBasico);
+            pill.appendChild(tierPlus);
+            end.appendChild(pill);
+            end.appendChild(check);
+            btn.appendChild(label);
+            btn.appendChild(end);
+          } else {
+            btn.appendChild(label);
+            btn.appendChild(check);
+          }
+
+          function selectOption() {
+            if (isBasico) {
+              setPlan(isBasicoFamily(activePlan) ? activePlan : 'basico', true);
+            } else {
+              setPlan(item.id, true);
+            }
+            closePlanMenu();
+            blurPlanControls(btn);
+          }
+
+          btn.addEventListener('click', selectOption);
+          if (isBasico) {
+            btn.addEventListener('keydown', function (event) {
+              if (event.key !== 'Enter' && event.key !== ' ') return;
+              event.preventDefault();
+              selectOption();
+            });
+          }
           planMenu.appendChild(btn);
         });
       }
@@ -843,16 +955,19 @@
           var option = options[i];
           option.setAttribute('aria-selected', option.getAttribute('data-plan') === selected ? 'true' : 'false');
         }
+        updateBasicoSwitcher();
       }
 
       function updateBasicoSwitcher() {
-        if (!basicoSwitcher) return;
-        var show = isBasicoFamily(activePlan);
-        basicoSwitcher.classList.toggle('is-visible', show);
-        if (show) basicoSwitcher.removeAttribute('hidden');
-        else basicoSwitcher.setAttribute('hidden', '');
-        if (btnBasico) btnBasico.setAttribute('aria-pressed', activePlan === 'basico' ? 'true' : 'false');
-        if (btnBasicoPlus) btnBasicoPlus.setAttribute('aria-pressed', activePlan === 'basico-plus' ? 'true' : 'false');
+        if (!planMenu) return;
+        var inFamily = isBasicoFamily(activePlan);
+        var tiers = planMenu.querySelectorAll('[data-basico-tier]');
+        for (var i = 0; i < tiers.length; i++) {
+          var el = tiers[i];
+          var tier = el.getAttribute('data-basico-tier');
+          var pressed = inFamily ? activePlan === tier : tier === 'basico';
+          el.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+        }
       }
 
       function updateViewSwitcher() {
@@ -1069,23 +1184,6 @@
         if (activePlan !== 'digitalizacion-total') return;
         setMode('mesa', true);
       });
-
-      if (btnBasico) {
-        btnBasico.addEventListener('click', function (event) {
-          event.preventDefault();
-          if (activePlan === 'basico') return;
-          setPlan('basico', true);
-          btnBasico.blur();
-        });
-      }
-      if (btnBasicoPlus) {
-        btnBasicoPlus.addEventListener('click', function (event) {
-          event.preventDefault();
-          if (activePlan === 'basico-plus') return;
-          setPlan('basico-plus', true);
-          btnBasicoPlus.blur();
-        });
-      }
 
       window.addEventListener('message', function (event) {
         if (event.origin !== location.origin) return;
