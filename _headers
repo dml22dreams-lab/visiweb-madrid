@@ -1,26 +1,107 @@
 /
-  Cache-Control: no-cache
+  Cache-Control: public, max-age=0, must-revalidate
+
+/demo
+  Cache-Control: public, max-age=0, must-revalidate
+
+/aviso-legal
+  Cache-Control: public, max-age=0, must-revalidate
+
+/politica-privacidad
+  Cache-Control: public, max-age=0, must-revalidate
+
+/politica-cookies
+  Cache-Control: public, max-age=0, must-revalidate
+
+/panel
+  Cache-Control: public, max-age=0, must-revalidate
+
+/panel/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/mesa
+  Cache-Control: public, max-age=0, must-revalidate
+
+/mesa/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/panel/preview
+  Cache-Control: public, max-age=0, must-revalidate
+
+/panel/preview/
+  Cache-Control: public, max-age=0, must-revalidate
 
 /*.html
-  Cache-Control: no-cache
+  Cache-Control: public, max-age=0, must-revalidate
 
-/assets/*
-  Cache-Control: public, max-age=2592000
+/panel/*.html
+  Cache-Control: public, max-age=0, must-revalidate
 
-/*.css
-  Cache-Control: public, max-age=86400
+/mesa/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/panel/preview/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/panel/preview/*/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/r/*
+  Cache-Control: public, max-age=0, must-revalidate
 
 /*.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*.css
+  Cache-Control: public, max-age=0, must-revalidate
+
+/panel/*.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/panel/*.css
+  Cache-Control: public, max-age=0, must-revalidate
+
+/mesa/*.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/mesa/*.css
+  Cache-Control: public, max-age=0, must-revalidate
+
+/assets/*.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/assets/*.css
+  Cache-Control: public, max-age=0, must-revalidate
+
+/panel/preview/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*.png
   Cache-Control: public, max-age=86400
 
 /*.svg
-  Cache-Control: public, max-age=2592000
+  Cache-Control: public, max-age=86400
 
-/*.png
-  Cache-Control: public, max-age=2592000
+/*.ico
+  Cache-Control: public, max-age=86400
 
 /*.webp
-  Cache-Control: public, max-age=2592000
+  Cache-Control: public, max-age=86400
 
 /*.woff2
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=604800
+
+/assets/*.png
+  Cache-Control: public, max-age=86400
+
+/assets/*.svg
+  Cache-Control: public, max-age=86400
+
+/assets/*.ico
+  Cache-Control: public, max-age=86400
+
+/assets/*.webp
+  Cache-Control: public, max-age=86400
+
+/assets/*.woff2
+  Cache-Control: public, max-age=604800
