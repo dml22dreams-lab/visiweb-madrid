@@ -1153,16 +1153,18 @@ button.irow { font: inherit; cursor: pointer; }
   justify-content: center;
   background: #fff;
   overscroll-behavior: none;
+  touch-action: pan-y;
 }
 #socials-root .sheet-full {
   overflow-x: hidden;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior-y: none;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   padding-bottom: 0;
 }
 #socials-root .irow[data-social="tiktok"] {
-  margin-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  margin-bottom: env(safe-area-inset-bottom, 0px);
 }
 #socials-root .rev-bar h2 { text-align: left; }
 .socials-demo-hint {

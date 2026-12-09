@@ -3946,64 +3946,75 @@
     const sheetClose = document.getElementById('socials-close');
     const opener = document.getElementById('open-socials');
     if (!sheet) return;
-    let socialsScrollY = 0;
+    let clamping = false;
 
-    function placeSocialsSheet() {
-      const media = document.getElementById('hero-media');
+    function maxSocialsPageScroll() {
+      const items = sheet.querySelectorAll('[data-social]');
+      if (!items.length) return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const first = items[0];
+      const last = items[items.length - 1];
+      const pad = 12;
       const nav = document.querySelector('.site-nav');
-      const navBottom = nav ? nav.getBoundingClientRect().bottom : 0;
-      let top = media ? media.getBoundingClientRect().bottom : navBottom;
-      if (top < navBottom) top = navBottom;
-      document.documentElement.style.setProperty('--socials-top', top + 'px');
+      const topGuard = (nav ? nav.getBoundingClientRect().height : 0) + 8;
+      const firstTop = first.getBoundingClientRect().top + window.scrollY;
+      const lastBottom = last.getBoundingClientRect().bottom + window.scrollY;
+      let target = Math.ceil(lastBottom + pad - window.innerHeight);
+      if (lastBottom - firstTop + topGuard + pad <= window.innerHeight) {
+        const firstAtTarget = firstTop - target;
+        if (firstAtTarget < topGuard) target = Math.floor(firstTop - topGuard);
+      }
+      return Math.max(0, target);
+    }
+
+    function clampSocialsPageScroll() {
+      if (sheet.hidden || clamping) return;
+      const max = maxSocialsPageScroll();
+      if (window.scrollY > max) {
+        clamping = true;
+        window.scrollTo(0, max);
+        clamping = false;
+      }
+    }
+
+    function snapSocialsPageLow() {
+      if (sheet.hidden || clamping) return;
+      clamping = true;
+      window.scrollTo(0, maxSocialsPageScroll());
+      clamping = false;
     }
 
     openSocialsSheet = function () {
       const inicio = document.querySelector('[data-page="inicio"]');
       if (inicio && inicio.hidden) showPage('inicio', { quiet: true });
-      const media = document.getElementById('hero-media');
-      const nav = document.querySelector('.site-nav');
-      const navBottom = nav ? nav.getBoundingClientRect().bottom : 0;
-      if (media) {
-        const rect = media.getBoundingClientRect();
-        const desiredTop = navBottom + 8;
-        if (rect.top < desiredTop - 4 || rect.bottom > window.innerHeight - 220) {
-          window.scrollTo(0, Math.max(0, window.scrollY + rect.top - desiredTop));
-        }
-      }
-      placeSocialsSheet();
+      document.documentElement.classList.add('socials-preparing');
       sheet.hidden = false;
-      socialsScrollY = window.scrollY;
-      document.body.style.position = 'fixed';
-      document.body.style.top = '-' + socialsScrollY + 'px';
-      document.body.style.left = '0';
-      document.body.style.right = '0';
-      document.body.style.width = '100%';
       document.documentElement.classList.add('socials-open');
-      placeSocialsSheet();
-      if (sheetClose) sheetClose.focus();
+      sheet.offsetHeight;
+      snapSocialsPageLow();
+      document.documentElement.classList.remove('socials-preparing');
+      if (sheetClose) sheetClose.focus({ preventScroll: true });
     };
-
-    function releaseSocialsPage() {
-      document.body.style.position = '';
-      document.body.style.top = '';
-      document.body.style.left = '';
-      document.body.style.right = '';
-      document.body.style.width = '';
-      window.scrollTo(0, socialsScrollY);
-    }
 
     closeSocialsSheet = function (opts) {
       if (sheet.hidden) return;
       sheet.hidden = true;
-      document.documentElement.classList.remove('socials-open');
-      releaseSocialsPage();
+      document.documentElement.classList.remove('socials-open', 'socials-preparing');
       if (!(opts && opts.keepHash) && decodeURIComponent(window.location.hash.replace('#', '')) === 'redes') {
         history.replaceState(null, '', window.location.pathname + window.location.search + '#inicio');
       }
+      if (opts && opts.toTop) window.scrollTo(0, 0);
     };
 
-    if (opener) opener.addEventListener('click', openSocialsSheet);
-    if (sheetClose) sheetClose.addEventListener('click', () => closeSocialsSheet());
+    if (opener) {
+      opener.addEventListener('click', (event) => {
+        event.preventDefault();
+        if (window.location.hash !== '#redes') {
+          history.replaceState(null, '', window.location.pathname + window.location.search + '#redes');
+        }
+        openSocialsSheet();
+      });
+    }
+    if (sheetClose) sheetClose.addEventListener('click', () => closeSocialsSheet({ toTop: true }));
     sheet.querySelectorAll('[data-social]').forEach((btn) => {
       btn.addEventListener('click', (event) => {
         if (!isDemoSite() || PLAN === 'basico') return;
@@ -4015,23 +4026,16 @@
     document.querySelectorAll('[data-nav]').forEach((link) => {
       link.addEventListener('click', () => closeSocialsSheet({ keepHash: true }));
     });
-    window.addEventListener('resize', () => {
-      if (!sheet.hidden) placeSocialsSheet();
-    });
+    window.addEventListener('resize', clampSocialsPageScroll);
+    window.addEventListener('scroll', clampSocialsPageScroll, { passive: true });
     window.addEventListener('pagehide', () => closeSocialsSheet({ keepHash: true }));
     window.addEventListener('pageshow', (event) => {
       if (event.persisted) closeSocialsSheet({ keepHash: true });
     });
-    function stopPageScroll(event) {
-      if (sheet.hidden) return;
-      event.preventDefault();
-    }
-    window.addEventListener('wheel', stopPageScroll, { passive: false });
-    window.addEventListener('touchmove', stopPageScroll, { passive: false });
     document.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape' || sheet.hidden) return;
       event.preventDefault();
-      closeSocialsSheet();
+      closeSocialsSheet({ toTop: true });
     });
   }
 

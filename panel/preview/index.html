@@ -43,7 +43,7 @@
 
   <link rel="preload" href="./assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css?v=i18n2">
+  <link rel="stylesheet" href="./style.css?v=socials4">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"></noscript>
   <style>
@@ -1442,34 +1442,29 @@
       cursor: pointer;
     }
     #socials-sheet {
-      position: fixed;
-      z-index: 60;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      top: var(--socials-top, 12rem);
-      overflow-x: hidden;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      -webkit-overflow-scrolling: touch;
-      background: #fff;
+      margin-top: 1.75rem;
+      background: transparent;
       color: #171717;
     }
     #socials-sheet[hidden] { display: none; }
-    html.socials-open,
-    html.socials-open body {
-      overflow: hidden;
+    html.socials-open {
       overscroll-behavior: none;
     }
-    html.socials-open #quick-bar { visibility: hidden; }
+    html.socials-preparing body {
+      opacity: 0;
+    }
+    html.socials-open #hero-facts,
+    html.socials-open [data-page="inicio"] > section[aria-labelledby="featured-title"],
+    html.socials-open footer.site-split,
+    html.socials-open #quick-bar {
+      display: none !important;
+    }
     .socials-sheet-inner {
       width: 100%;
-      max-width: 48rem;
-      margin: 0 auto;
-      padding: 1.35rem 1.5rem 0;
+      padding: 0 0 calc(1rem + env(safe-area-inset-bottom, 0px));
     }
     #socials-sheet .hero-social[data-social="tiktok"] {
-      margin-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+      margin-bottom: 0;
     }
     .socials-sheet-bar {
       display: flex;
@@ -1565,7 +1560,7 @@
       .hero-fact { background: transparent; }
       #hero-facts > * + * { border-top-color: rgb(255 255 255 / 0.14); }
       #hero-facts > *:last-child { border-bottom-color: rgb(255 255 255 / 0.14); }
-      #socials-sheet { background: #020617; color: #f8fafc; }
+      #socials-sheet { background: transparent; color: #f8fafc; }
       button.hero-social { border-top-color: rgb(255 255 255 / 0.14); color: #d4d4d4; }
       button.hero-social:hover { color: #fafafa; }
       .hero-fact-chevron { color: #d4d4d4; }
@@ -2537,6 +2532,22 @@
             <span class="hero-fact-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span>
           </button>
         </div>
+
+        <div id="socials-sheet" hidden role="region" aria-labelledby="socials-title">
+          <div class="socials-sheet-inner">
+            <div class="socials-sheet-bar">
+              <h2 id="socials-title" data-i18n="socialsLabel">Redes sociales</h2>
+              <button type="button" id="socials-close" data-i18n-aria-label="close" aria-label="Cerrar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+              </button>
+            </div>
+            <p id="socials-demo-hint" class="socials-demo-hint" data-i18n="socialsDemoHint" hidden>Enlace de demostración: al publicar la web del restaurante, cada opción abrirá su perfil oficial.</p>
+            <button type="button" class="hero-social" data-social="instagram">Instagram<span class="hero-fact-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span></button>
+            <button type="button" class="hero-social" data-social="facebook">Facebook<span class="hero-fact-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span></button>
+            <button type="button" class="hero-social" data-social="x">X<span class="hero-fact-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span></button>
+            <button type="button" class="hero-social" data-social="tiktok">TikTok<span class="hero-fact-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span></button>
+          </div>
+        </div>
       </section>
 
       <section class="mx-auto max-w-3xl px-5 pb-16" aria-labelledby="featured-title">
@@ -2969,22 +2980,6 @@
 
   </main>
 
-  <div id="socials-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="socials-title">
-    <div class="socials-sheet-inner">
-      <div class="socials-sheet-bar">
-        <h2 id="socials-title" data-i18n="socialsLabel">Redes sociales</h2>
-        <button type="button" id="socials-close" data-i18n-aria-label="close" aria-label="Cerrar">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-        </button>
-      </div>
-      <p id="socials-demo-hint" class="socials-demo-hint" data-i18n="socialsDemoHint" hidden>Enlace de demostración: al publicar la web del restaurante, cada opción abrirá su perfil oficial.</p>
-      <button type="button" class="hero-social" data-social="instagram">Instagram<span class="hero-fact-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span></button>
-      <button type="button" class="hero-social" data-social="facebook">Facebook<span class="hero-fact-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span></button>
-      <button type="button" class="hero-social" data-social="x">X<span class="hero-fact-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span></button>
-      <button type="button" class="hero-social" data-social="tiktok">TikTok<span class="hero-fact-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span></button>
-    </div>
-  </div>
-
   <!-- ================================ PIE ================================ -->
   <footer class="site-split mt-20 bg-stone-50 pb-28 dark:bg-stone-950">
     <div class="mx-auto max-w-4xl px-6 pb-0 pt-16 sm:pt-20">
@@ -3165,7 +3160,7 @@
     if (window.VisiwebRestaurant && window.VisiwebRestaurant.dynamic === 'web') {
       window.VisiwebRestaurant.start('web');
     } else {
-      document.write('<script src="./app.js?v=i18n2"><\/script>');
+      document.write('<script src="./app.js?v=socials6"><\/script>');
     }
   </script>
   <script>

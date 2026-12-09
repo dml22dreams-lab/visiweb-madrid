@@ -1452,11 +1452,37 @@
     document.documentElement.style.setProperty('--socials-top', top + 'px');
   }
 
+  function mesaSocialsPane() {
+    const root = $('socials-root');
+    return root ? root.querySelector('.sheet-full') : null;
+  }
+
+  function maxMesaSocialsScroll(pane) {
+    if (!pane) return 0;
+    const tiktok = pane.querySelector('[data-social="tiktok"]');
+    if (!tiktok) return Math.max(0, pane.scrollHeight - pane.clientHeight);
+    const paneRect = pane.getBoundingClientRect();
+    const tiktokRect = tiktok.getBoundingClientRect();
+    const tiktokBottom = tiktokRect.bottom - paneRect.top + pane.scrollTop;
+    return Math.max(0, Math.ceil(tiktokBottom - pane.clientHeight));
+  }
+
+  function clampMesaSocialsScroll() {
+    const pane = mesaSocialsPane();
+    if (!pane) return;
+    const max = maxMesaSocialsScroll(pane);
+    if (pane.scrollTop > max) pane.scrollTop = max;
+    if (pane.scrollTop < 0) pane.scrollTop = 0;
+  }
+
   function openSocials(from) {
     socialsFrom = from || null;
     renderSocials();
     show('socials');
     placeMesaSocials();
+    const pane = mesaSocialsPane();
+    if (pane) pane.scrollTop = 0;
+    clampMesaSocialsScroll();
   }
 
   function waOutlineSvg() {
@@ -2175,9 +2201,31 @@
 
   initLegalModal();
 
+  (function bindMesaSocialsScroll() {
+    const root = $('socials-root');
+    if (!root) return;
+    root.addEventListener('scroll', clampMesaSocialsScroll, { passive: true, capture: true });
+    root.addEventListener('wheel', (event) => {
+      if (root.hidden) return;
+      const pane = mesaSocialsPane();
+      if (!pane || !pane.contains(event.target) && event.target !== pane) return;
+      const max = maxMesaSocialsScroll(pane);
+      if (event.deltaY > 0 && pane.scrollTop >= max) {
+        event.preventDefault();
+        pane.scrollTop = max;
+      } else if (event.deltaY < 0 && pane.scrollTop <= 0) {
+        event.preventDefault();
+        pane.scrollTop = 0;
+      }
+    }, { passive: false });
+  })();
+
   window.addEventListener('resize', () => {
     placeAllergen();
-    if (!$('socials-root').hidden) placeMesaSocials();
+    if (!$('socials-root').hidden) {
+      placeMesaSocials();
+      clampMesaSocialsScroll();
+    }
   });
 
   window.addEventListener('scroll', onSpy, { passive: true });
