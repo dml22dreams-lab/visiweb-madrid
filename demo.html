@@ -907,6 +907,9 @@
                 if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
                 pendingBasicoTier = tier === 'basico-plus' ? 'basico-plus' : 'basico';
                 updateBasicoSwitcher();
+                if (isBasicoFamily(activePlan)) {
+                  setPlan(pendingBasicoTier, true);
+                }
                 if (event.currentTarget && event.currentTarget.blur) event.currentTarget.blur();
               };
             }
