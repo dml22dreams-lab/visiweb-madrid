@@ -690,7 +690,7 @@
     const dock = $('dock');
     if (dock) dock.hidden = PLAN === 'basico';
     const quickBar = $('mesa-quick-bar');
-    if (quickBar) quickBar.hidden = PLAN !== 'basico';
+    if (quickBar) quickBar.hidden = !(PLAN === 'basico' || PLAN === 'basico-plus');
     if (PLAN === 'basico' && !$('sel-root').hidden) hide('sel');
   }
 
@@ -1537,18 +1537,12 @@
       else call.textContent = ui('call');
     }
     if (wa) {
-      const phoneOk = !!cleanPhone(D.business.whatsapp || D.business.phone);
+      wa.className = 'mesa-action mesa-action-wa';
       wa.href = whatsappHref();
       wa.target = '_blank';
       wa.rel = 'noopener';
-      if (PLAN === 'basico-plus') {
-        wa.className = 'mesa-action mesa-action-reserve';
-        wa.textContent = ui('reserve');
-      } else {
-        wa.className = 'mesa-action mesa-action-wa';
-        wa.textContent = ui('whatsapp');
-      }
-      wa.hidden = !phoneOk;
+      wa.textContent = ui('whatsapp');
+      wa.hidden = !cleanPhone(D.business.whatsapp || D.business.phone);
     }
     if (notice) {
       notice.href = '#';
@@ -1567,8 +1561,9 @@
     }
     if (legalModalKey) openLegalModal(legalModalKey);
     if (legalNav) legalNav.setAttribute('aria-label', ui('legalNav'));
+    const useQuickBar = PLAN === 'basico' || PLAN === 'basico-plus';
     if (quickBar) {
-      quickBar.hidden = PLAN !== 'basico';
+      quickBar.hidden = !useQuickBar;
       quickBar.setAttribute('aria-label', ui('quickActions'));
     }
     if (barCall) {
@@ -1584,7 +1579,7 @@
       barReserve.textContent = ui('reserve');
     }
     const actions = $('mesa-reserve') || document.querySelector('.mesa-actions');
-    if (actions) actions.hidden = PLAN === 'basico';
+    if (actions) actions.hidden = useQuickBar;
   }
 
   const SAMPLE_REVIEWS = [
