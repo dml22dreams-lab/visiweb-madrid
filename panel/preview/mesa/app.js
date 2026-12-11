@@ -1532,12 +1532,23 @@
     const telHref = D.business.phone ? ('tel:' + String(D.business.phone).replace(/\s/g, '')) : '#';
     if (call) {
       call.href = telHref;
-      call.textContent = ui('call');
+      const callLabel = $('mesa-call-label');
+      if (callLabel) callLabel.textContent = ui('call');
+      else call.textContent = ui('call');
     }
     if (wa) {
+      const phoneOk = !!cleanPhone(D.business.whatsapp || D.business.phone);
       wa.href = whatsappHref();
-      wa.textContent = ui('whatsapp');
-      wa.hidden = !cleanPhone(D.business.whatsapp || D.business.phone);
+      wa.target = '_blank';
+      wa.rel = 'noopener';
+      if (PLAN === 'basico-plus') {
+        wa.className = 'mesa-action mesa-action-reserve';
+        wa.textContent = ui('reserve');
+      } else {
+        wa.className = 'mesa-action mesa-action-wa';
+        wa.textContent = ui('whatsapp');
+      }
+      wa.hidden = !phoneOk;
     }
     if (notice) {
       notice.href = '#';

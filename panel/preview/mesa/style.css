@@ -1416,8 +1416,28 @@ button.irow { font: inherit; cursor: pointer; }
   background: #fff;
   color: #1c1917;
 }
+.mesa-action-call-icon {
+  display: none;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.mesa-action-call-icon svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+html[data-plan="basico-plus"] .mesa-action-call-icon,
+html.plan-basico-plus .mesa-action-call-icon {
+  display: inline-flex;
+}
 .mesa-action-wa {
   background: #25d366;
+  color: #fff;
+}
+.mesa-action-reserve {
+  border: 0;
+  background: #0f172a;
   color: #fff;
 }
 .mesa-legal {
