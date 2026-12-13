@@ -392,9 +392,16 @@
   function img(path) {
     if (!path) return '';
     const value = String(path);
-    if (/^(https?:|data:)/.test(value)) return value;
-    if (value.charAt(0) === '/') return value;
-    return '/' + value.replace(/^\.\//, '');
+    if (/^(https?:|data:|blob:)/i.test(value)) return value;
+    const cleaned = value.replace(/^\.\//, '').replace(/^\//, '');
+    if (typeof window.VISIWEB_ASSET === 'function' && /^(assets\/)?demo\//.test(cleaned)) {
+      return window.VISIWEB_ASSET(cleaned.replace(/^assets\//, ''));
+    }
+    try {
+      return new URL('../' + cleaned, location.href).href;
+    } catch (e) {
+      return '../' + cleaned;
+    }
   }
 
   function blankReview() {
@@ -666,6 +673,7 @@
 
   function mesaOn(key) {
     if (PLAN === 'basico' && key === 'selection') return false;
+    if (PLAN === 'basico' && key === 'dishDetail') return false;
     const mesa = window.VISIWEB_DESIGN && window.VISIWEB_DESIGN.mesa;
     if (!mesa || typeof mesa[key] !== 'boolean') return true;
     return mesa[key];
@@ -690,7 +698,7 @@
     const dock = $('dock');
     if (dock) dock.hidden = PLAN === 'basico';
     const quickBar = $('mesa-quick-bar');
-    if (quickBar) quickBar.hidden = !(PLAN === 'basico' || PLAN === 'basico-plus');
+    if (quickBar) quickBar.hidden = PLAN !== 'basico';
     if (PLAN === 'basico' && !$('sel-root').hidden) hide('sel');
   }
 
@@ -708,9 +716,14 @@
   function slotHtml(item) {
     const line = cart.get(item.id);
     const qty = line ? line.qty : 0;
-    const photo = item.image
-      ? '<button type="button" class="photo-hit" data-open="' + esc(item.id) + '" aria-label="' + esc(ui('see') + ' ' + L(item.name)) + '"><img src="' + esc(item.image) + '" alt=""></button>'
-      : '';
+    let photo = '';
+    if (item.image) {
+      if (mesaOn('dishDetail')) {
+        photo = '<button type="button" class="photo-hit" data-open="' + esc(item.id) + '" aria-label="' + esc(ui('see') + ' ' + L(item.name)) + '"><img src="' + esc(item.image) + '" alt=""></button>';
+      } else {
+        photo = '<div class="photo-hit"><img src="' + esc(item.image) + '" alt=""></div>';
+      }
+    }
     if (!mesaOn('selection')) return photo;
     const control = '<div class="slot-act' + (item.image ? '' : ' is-bare') + '">' + qtyControl(item, qty, openQty === item.id) + '</div>';
     return photo + control;
@@ -877,10 +890,13 @@
     const row = document.createElement('article');
     row.className = 'dish';
     row.dataset.dish = item.id;
-    const hit = document.createElement('button');
-    hit.type = 'button';
+    const canOpen = mesaOn('dishDetail');
+    const hit = document.createElement(canOpen ? 'button' : 'div');
     hit.className = 'dish-hit';
-    hit.dataset.open = item.id;
+    if (canOpen) {
+      hit.type = 'button';
+      hit.dataset.open = item.id;
+    }
     const icons = item.allergens.map(allergenIcon).join('');
     hit.innerHTML = '<h3 class="dish-name"><span>' + esc(L(item.name)) + '</span>' +
       (icons ? '<span class="algs">' + icons + '</span>' : '') + tagHtml(item) + '</h3>' +
@@ -1307,6 +1323,7 @@
   }
 
   function openDish(id) {
+    if (!mesaOn('dishDetail')) return;
     const item = ITEMS.get(id);
     if (!item) return;
     const line = cart.get(id);
@@ -1532,15 +1549,10 @@
     const telHref = D.business.phone ? ('tel:' + String(D.business.phone).replace(/\s/g, '')) : '#';
     if (call) {
       call.href = telHref;
-      const callLabel = $('mesa-call-label');
-      if (callLabel) callLabel.textContent = ui('call');
-      else call.textContent = ui('call');
+      call.textContent = ui('call');
     }
     if (wa) {
-      wa.className = 'mesa-action mesa-action-wa';
       wa.href = whatsappHref();
-      wa.target = '_blank';
-      wa.rel = 'noopener';
       wa.textContent = ui('whatsapp');
       wa.hidden = !cleanPhone(D.business.whatsapp || D.business.phone);
     }
@@ -1561,9 +1573,8 @@
     }
     if (legalModalKey) openLegalModal(legalModalKey);
     if (legalNav) legalNav.setAttribute('aria-label', ui('legalNav'));
-    const useQuickBar = PLAN === 'basico' || PLAN === 'basico-plus';
     if (quickBar) {
-      quickBar.hidden = !useQuickBar;
+      quickBar.hidden = PLAN !== 'basico';
       quickBar.setAttribute('aria-label', ui('quickActions'));
     }
     if (barCall) {
@@ -1579,7 +1590,7 @@
       barReserve.textContent = ui('reserve');
     }
     const actions = $('mesa-reserve') || document.querySelector('.mesa-actions');
-    if (actions) actions.hidden = useQuickBar;
+    if (actions) actions.hidden = PLAN === 'basico';
   }
 
   const SAMPLE_REVIEWS = [
@@ -2091,7 +2102,7 @@
       patchSlots();
       return;
     }
-    if (open) openDish(open.dataset.open);
+    if (open && mesaOn('dishDetail')) openDish(open.dataset.open);
   }
 
   $('menu').addEventListener('click', onDishClick);

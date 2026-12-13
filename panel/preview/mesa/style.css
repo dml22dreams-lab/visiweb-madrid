@@ -1416,9 +1416,6 @@ button.irow { font: inherit; cursor: pointer; }
   background: #fff;
   color: #1c1917;
 }
-.mesa-action-call-icon {
-  display: none;
-}
 .mesa-action-wa {
   background: #25d366;
   color: #fff;
@@ -1537,47 +1534,35 @@ body.legal-modal-open { overflow: hidden; }
   .sheet { animation: none; }
 }
 
-/* ---- Plan básico / básico-plus: barra fija Llamar + Reservar ---- */
+/* ---- Plan básico: sin selección / valoración; barra fija Llamar + Reservar ---- */
+html[data-plan="basico"] .dish-hit,
+html.plan-basico .dish-hit,
+html[data-plan="basico"] .photo-hit,
+html.plan-basico .photo-hit {
+  cursor: default;
+}
 html[data-plan="basico"] .col,
 html.plan-basico .col {
   padding-bottom: calc(6.25rem + env(safe-area-inset-bottom));
 }
-html[data-plan="basico-plus"] .col,
-html.plan-basico-plus .col {
-  padding-bottom: calc(11.5rem + env(safe-area-inset-bottom));
-}
 html[data-plan="basico"] #dock,
 html.plan-basico #dock,
 html[data-plan="basico"] #sel-root,
-html.plan-basico #sel-root {
-  display: none !important;
-}
+html.plan-basico #sel-root,
 html[data-plan="basico"] .mesa-actions,
 html.plan-basico .mesa-actions,
 html[data-plan="basico"] #mesa-reserve,
-html.plan-basico #mesa-reserve,
-html[data-plan="basico-plus"] .mesa-actions,
-html.plan-basico-plus .mesa-actions,
-html[data-plan="basico-plus"] #mesa-reserve,
-html.plan-basico-plus #mesa-reserve {
+html.plan-basico #mesa-reserve {
   display: none !important;
 }
 html[data-plan="basico"] .mesa-foot,
-html.plan-basico .mesa-foot,
-html[data-plan="basico-plus"] .mesa-foot,
-html.plan-basico-plus .mesa-foot {
+html.plan-basico .mesa-foot {
   padding-bottom: 0.5rem;
 }
 html[data-plan="basico"] .mesa-legal,
-html.plan-basico .mesa-legal,
-html[data-plan="basico-plus"] .mesa-legal,
-html.plan-basico-plus .mesa-legal {
+html.plan-basico .mesa-legal {
   margin-top: 0;
   padding-bottom: 0.25rem;
-}
-html[data-plan="basico-plus"] .dock,
-html.plan-basico-plus .dock {
-  bottom: calc(4.85rem + max(12px, env(safe-area-inset-bottom)));
 }
 .mesa-quick-bar {
   position: fixed;
