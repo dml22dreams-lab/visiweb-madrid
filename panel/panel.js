@@ -35,7 +35,7 @@
       featuresIntro: 'Todo lo del Plan Básico, más:',
       features: [
         'Redes sociales en Info (Teléfono, Dirección y Redes sociales)',
-        'Ficha de plato con suplementos/extras (p. ej. pan sin gluten) y «Añadir a mi selección»',
+        'Ficha ampliada del plato (con foto, descripción detallada, suplementos y alérgenos)',
         'Mi selección para enseñar al camarero',
         'Buscador de platos con resultados compatibles',
         'Idiomas en la carta (ES / EN / FR)',
