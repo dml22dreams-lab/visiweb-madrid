@@ -153,7 +153,18 @@
     saveTimer: null,
     createModal: null,
     confirmModal: null,
-    plantillaMenuOpen: false
+    plantillaMenuOpen: false,
+    exportMenuId: null,
+    exportBusy: false,
+    exportCopiedId: null,
+    panelView: 'home',
+    packages: [],
+    assignMenuId: null,
+    assignBusy: false,
+    importBusy: false,
+    importFiles: [],
+    importRecipientId: '',
+    importRecipientOpen: false
   };
 
   var app = document.getElementById('app');
@@ -817,6 +828,7 @@
     editor.previewDirty = true;
     editor.studioMode = 'chat';
     editor.ownerEmail = row.correo_colaborador || '';
+    editor.assigneeId = row.collaborator_id || '';
     editor.status = row.estado || 'borrador';
     ensureCollabChat(editor);
     return editor;
@@ -847,6 +859,7 @@
         collaborator_id: collabId || state.session.user.id,
         restaurant_data: payload,
         estado: 'borrador',
+        assigned_at: new Date().toISOString(),
         updated_at: new Date().toISOString()
       }).select('*').single();
       if (inserted.error) throw inserted.error;
@@ -1244,9 +1257,24 @@
     });
   }
 
-  function chatIconSvg(size) {
+  function iconCenterClass() {
+    return 'pointer-events-none absolute left-1/2 top-1/2 block -translate-x-1/2 -translate-y-1/2';
+  }
+
+  function chatIconSvg(size, centered) {
     var s = size || 18;
-    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg>';
+    var cls = centered ? iconCenterClass() : 'block shrink-0';
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="' + cls + '"><path d="M5 3h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg>';
+  }
+
+  function plusIconSvg(size) {
+    var s = size || 16;
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true" class="' + iconCenterClass() + '"><path d="M12 6v12M6 12h12"/></svg>';
+  }
+
+  function closeIconSvg(size) {
+    var s = size || 12;
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true" class="' + iconCenterClass() + '"><path d="M7 7l10 10M17 7L7 17"/></svg>';
   }
 
   function newChatId() {
@@ -1401,7 +1429,7 @@
         '<div id="collab-notes-panel" class="mt-2 rounded-2xl border border-stone-200 bg-[#faf7f2] p-3' + (open ? '' : ' hidden') + '">' +
           '<div class="flex items-start justify-between gap-2 border-b border-stone-300/90 pb-2.5">' +
             '<p class="text-sm font-semibold text-stone-800">Carta o notas iniciales</p>' +
-            '<button type="button" id="collab-notes-close" class="grid h-7 w-7 shrink-0 place-items-center rounded-full text-base leading-none text-stone-500 hover:bg-white hover:text-stone-700" aria-label="Cerrar">×</button>' +
+            '<button type="button" id="collab-notes-close" class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-transparent text-base leading-none text-black hover:opacity-60" aria-label="Cerrar">×</button>' +
           '</div>' +
           '<label class="sr-only" for="collab-notes-input">Apuntes de la libreta</label>' +
           '<textarea id="collab-notes-input" rows="5" class="mt-3 w-full resize-y rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm leading-relaxed text-stone-800 outline-none focus:border-[#7c4a27]" placeholder="Edita o añade apuntes, carta, tono… Sin borrar lo ya escrito si no quieres.">' + esc(notes) + '</textarea>' +
@@ -1424,12 +1452,12 @@
           (active ? 'bg-white text-stone-900' : 'bg-stone-100 text-stone-500 hover:bg-stone-50 hover:text-stone-700') + '">' +
           '<span class="shrink-0 opacity-70">' + chatIconSvg(13) + '</span>' +
           '<span class="min-w-0 flex-1 truncate font-medium">' + esc(chatTabTitle(tab, i)) + '</span>' +
-          '<button type="button" data-close-chat="' + esc(tab.id) + '" aria-label="Cerrar chat" class="grid h-5 w-5 shrink-0 place-items-center rounded text-stone-400 hover:bg-stone-200 hover:text-stone-800">×</button>' +
+          '<button type="button" data-close-chat="' + esc(tab.id) + '" aria-label="Cerrar chat" class="relative h-5 w-5 shrink-0 overflow-hidden rounded-full bg-transparent p-0 leading-[0] text-black hover:opacity-60">' + closeIconSvg(10) + '</button>' +
         '</div>'
       );
     }).join('');
     var addBtn = tabs.length < MAX_CHAT_TABS
-      ? '<button type="button" id="chat-tab-add" aria-label="Nuevo chat" class="grid h-9 w-9 shrink-0 place-items-center text-stone-500 hover:bg-stone-50 hover:text-stone-800">+</button>'
+      ? '<button type="button" id="chat-tab-add" aria-label="Nuevo chat" class="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-transparent p-0 leading-[0] text-black hover:opacity-60">' + plusIconSvg(16) + '</button>'
       : '';
     return (
       '<div id="collab-chat-tabs" class="flex h-9 shrink-0 items-stretch border-b border-stone-200 bg-stone-100">' +
@@ -1558,8 +1586,7 @@
     }
     var toggle = document.getElementById('toggle-chat-panel');
     if (toggle) {
-      toggle.className = 'ml-auto grid h-8 w-8 place-items-center rounded-md border border-stone-200 text-stone-800 hover:bg-stone-50 ' +
-        (open ? 'bg-stone-100' : 'bg-white');
+      toggle.className = 'relative ml-auto h-8 w-8 overflow-hidden rounded-full border-0 bg-transparent p-0 leading-[0] text-black hover:opacity-60';
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     }
     bindChatSheetDrag();
@@ -1861,7 +1888,7 @@
                 '<button type="button" data-collab-viewport="desktop" class="h-7 rounded px-2 text-xs font-medium">Escritorio · 100%</button>' +
               '</div>' +
               '<button type="button" id="ampliar-preview" class="h-8 rounded-md border border-stone-200 bg-white px-3 text-xs font-semibold text-stone-800">Ampliar</button>' +
-              '<button type="button" id="toggle-chat-panel" aria-label="Abrir chat" aria-expanded="' + (open ? 'true' : 'false') + '" class="ml-auto grid h-8 w-8 place-items-center rounded-md border border-stone-200 text-stone-800 hover:bg-stone-50 ' + (open ? 'bg-stone-100' : 'bg-white') + '">' + chatIconSvg(16) + '</button>' +
+              '<button type="button" id="toggle-chat-panel" aria-label="Abrir chat" aria-expanded="' + (open ? 'true' : 'false') + '" class="relative ml-auto h-8 w-8 overflow-hidden rounded-full border-0 bg-transparent p-0 leading-[0] text-black hover:opacity-60">' + chatIconSvg(16, true) + '</button>' +
             '</div>' +
             '<div id="collab-preview-stage" class="' + (editor.viewport === 'desktop' ? 'flex min-h-0 flex-1 bg-white p-0' : 'flex min-h-0 flex-1 justify-center overflow-auto bg-stone-100 p-4') + '">' +
               '<iframe id="collab-preview" title="Vista previa" data-surface="' + (editor.preview === 'mesa' ? 'mesa' : 'web') + '" src="' + collabFrameSrc(editor) + '" class="' + (editor.viewport === 'desktop' ? 'h-full w-full border-0 bg-white' : 'h-full border border-stone-200 bg-white shadow-sm') + '" style="width:' + (editor.viewport === 'desktop' ? '100%' : '390px') + ';max-width:' + (editor.viewport === 'desktop' ? '100%' : '390px') + ';height:100%"></iframe>' +
@@ -2169,6 +2196,1040 @@
     updateProposalsChrome();
   }
 
+  function findProjectRow(id) {
+    if (!id) return null;
+    if (id === '__editor__' && state.editor && state.editor.studioMode === 'chat') {
+      return {
+        id: state.editor.proposalId || 'editor',
+        nombre_local: state.editor.name || '',
+        estado: 'borrador',
+        correo_colaborador: state.editor.ownerEmail || currentEmail(),
+        restaurant_data: restaurantPayloadFromEditor(state.editor),
+        updated_at: new Date().toISOString()
+      };
+    }
+    return (state.proposals || []).filter(function (item) { return item.id === id; })[0]
+      || (state.myProjects || []).filter(function (item) { return item.id === id; })[0]
+      || null;
+  }
+
+  function projectSlugFromRow(row) {
+    if (!row) return 'restaurante';
+    var data = row.restaurant_data || {};
+    var meta = data._meta || {};
+    return slugify(meta.slug || data.slug || row.nombre_local || data.name || 'restaurante') || 'restaurante';
+  }
+
+  function buildClientExportBundle(row) {
+    var data = Object.assign({}, (row && row.restaurant_data) || {});
+    var slug = projectSlugFromRow(row);
+    var plan = projectPlanFromRow(row);
+    var name = (row && row.nombre_local) || data.name || 'Sin nombre';
+    var exportPayload = {
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      source: 'visiweb-panel',
+      project: {
+        id: (row && row.id) || null,
+        nombre_local: name,
+        estado: (row && row.estado) || null,
+        correo_colaborador: (row && row.correo_colaborador) || null,
+        updated_at: (row && (row.updated_at || row.created_at)) || null
+      },
+      slug: slug,
+      plan_tier: (plan && plan.id) || data.plan_tier || '',
+      restaurant_data: data,
+      demoShape: demoShapeFromPayload(data)
+    };
+    var dataJs = buildDataJsFile(data);
+    var prompt = buildClientEditorPrompt(exportPayload);
+    var readme =
+      'VisiWeb Madrid · Exportación de cliente\n' +
+      '=====================================\n\n' +
+      'Local: ' + name + '\n' +
+      'Slug: ' + slug + '\n' +
+      'Plan: ' + ((plan && plan.name) || exportPayload.plan_tier || '—') + '\n\n' +
+      'Contenido:\n' +
+      '- restaurant.json → datos estructurados del local\n' +
+      '- data.js → listo para la plantilla / editor\n' +
+      '- PROMPT.txt → prompt rellenado con los datos del cliente\n' +
+      '- (si hay plantilla) archivos base para abrir en el editor\n\n' +
+      'Cómo usarlo:\n' +
+      '1. Abre la carpeta en el editor.\n' +
+      '2. Sustituye o revisa data.js.\n' +
+      '3. Pega PROMPT.txt si quieres continuar con IA.\n';
+    return {
+      slug: slug,
+      name: name,
+      exportPayload: exportPayload,
+      restaurantJson: JSON.stringify(exportPayload, null, 2),
+      dataJs: dataJs,
+      prompt: prompt,
+      readme: readme
+    };
+  }
+
+  function buildClientEditorPrompt(bundleOrPayload) {
+    var payload = bundleOrPayload && bundleOrPayload.exportPayload
+      ? bundleOrPayload.exportPayload
+      : bundleOrPayload;
+    var data = (payload && payload.restaurant_data) || {};
+    var plan = payload && payload.plan_tier ? planById(payload.plan_tier) : null;
+    var cats = Array.isArray(data.categories) ? data.categories : [];
+    var dishCount = cats.reduce(function (sum, cat) {
+      return sum + ((cat && cat.items && cat.items.length) || 0);
+    }, 0);
+    var lines = [
+      'Contexto VisiWeb Madrid — proyecto de cliente listo para el editor.',
+      '',
+      'Local: ' + (payload.project && payload.project.nombre_local || data.name || 'Sin nombre'),
+      'Slug: ' + (payload.slug || data.slug || ''),
+      'Plan: ' + ((plan && plan.name) || payload.plan_tier || data.plan_tier || '—'),
+      'Estado: ' + ((payload.project && payload.project.estado) || '—'),
+      'Colaborador: ' + ((payload.project && payload.project.correo_colaborador) || '—'),
+      '',
+      'Datos del local:',
+      '- Teléfono: ' + (data.phone || '—'),
+      '- WhatsApp: ' + (data.whatsapp || '—'),
+      '- Dirección: ' + (data.address || '—'),
+      '- Horario: ' + (data.schedule || '—'),
+      '- Instagram: ' + (data.instagram || '—'),
+      '- Tagline: ' + (data.tagline || '—'),
+      '- Descripción: ' + (data.description || '—'),
+      '- Categorías carta: ' + cats.length,
+      '- Platos: ' + dishCount,
+      '',
+      'Archivos exportados:',
+      '- restaurant.json (fuente estructurada)',
+      '- data.js (plantilla VISIWEB_DEMO)',
+      '',
+      'Tarea:',
+      'Usa restaurant.json / data.js como base. Mantén la estructura de la plantilla VisiWeb.',
+      'No inventes datos del local si ya están en el JSON. Mejora textos solo si se pide.',
+      'Si creas o ajustas la web del cliente, trabaja en clientes/<slug>/ (nunca en la demo comercial).',
+      '',
+      'JSON resumido del restaurante:',
+      JSON.stringify({
+        name: data.name || '',
+        slug: payload.slug || data.slug || '',
+        plan_tier: payload.plan_tier || data.plan_tier || '',
+        phone: data.phone || '',
+        whatsapp: data.whatsapp || '',
+        address: data.address || '',
+        schedule: data.schedule || '',
+        instagram: data.instagram || '',
+        tagline: data.tagline || '',
+        description: data.description || '',
+        categories: cats.map(function (cat) {
+          return {
+            name: cat.name || '',
+            items: ((cat.items || []).slice(0, 8)).map(function (item) {
+              return {
+                name: item.name || '',
+                price: item.price,
+                description: item.description || ''
+              };
+            })
+          };
+        })
+      }, null, 2)
+    ];
+    return lines.join('\n');
+  }
+
+  function downloadBlobFile(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function textToZipBytes(text) {
+    return new TextEncoder().encode(String(text || ''));
+  }
+
+  function crc32TableClient() {
+    var table = new Uint32Array(256);
+    for (var i = 0; i < 256; i++) {
+      var c = i;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      table[i] = c >>> 0;
+    }
+    return table;
+  }
+
+  var CRC32_TABLE_CLIENT = crc32TableClient();
+
+  function crc32Client(bytes) {
+    var c = 0xffffffff;
+    for (var i = 0; i < bytes.length; i++) {
+      c = CRC32_TABLE_CLIENT[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+    }
+    return (c ^ 0xffffffff) >>> 0;
+  }
+
+  function zipU16(n) { return new Uint8Array([n & 0xff, (n >>> 8) & 0xff]); }
+  function zipU32(n) {
+    return new Uint8Array([n & 0xff, (n >>> 8) & 0xff, (n >>> 16) & 0xff, (n >>> 24) & 0xff]);
+  }
+
+  function concatUint8(parts) {
+    var total = 0;
+    for (var i = 0; i < parts.length; i++) total += parts[i].length;
+    var out = new Uint8Array(total);
+    var offset = 0;
+    for (var j = 0; j < parts.length; j++) {
+      out.set(parts[j], offset);
+      offset += parts[j].length;
+    }
+    return out;
+  }
+
+  function buildZipStore(files) {
+    var localParts = [];
+    var centralParts = [];
+    var offset = 0;
+    var now = new Date();
+    var dosTime = ((now.getHours() & 0x1f) << 11) | ((now.getMinutes() & 0x3f) << 5) | ((Math.floor(now.getSeconds() / 2) || 0) & 0x1f);
+    var dosDate = (((now.getFullYear() - 1980) & 0x7f) << 9) | (((now.getMonth() + 1) & 0xf) << 5) | (now.getDate() & 0x1f);
+    for (var i = 0; i < files.length; i++) {
+      var name = String(files[i].name || '').replace(/^\/+/, '');
+      if (!name) continue;
+      var data = files[i].data instanceof Uint8Array ? files[i].data : textToZipBytes(files[i].data || '');
+      var nameBytes = textToZipBytes(name);
+      var crc = crc32Client(data);
+      var size = data.length;
+      var localHeader = concatUint8([
+        new Uint8Array([0x50, 0x4b, 0x03, 0x04]),
+        zipU16(20), zipU16(0), zipU16(0), zipU16(dosTime), zipU16(dosDate),
+        zipU32(crc), zipU32(size), zipU32(size), zipU16(nameBytes.length), zipU16(0),
+        nameBytes, data
+      ]);
+      var centralHeader = concatUint8([
+        new Uint8Array([0x50, 0x4b, 0x01, 0x02]),
+        zipU16(20), zipU16(20), zipU16(0), zipU16(0), zipU16(dosTime), zipU16(dosDate),
+        zipU32(crc), zipU32(size), zipU32(size), zipU16(nameBytes.length), zipU16(0),
+        zipU16(0), zipU16(0), zipU16(0), zipU32(0), zipU32(offset),
+        nameBytes
+      ]);
+      localParts.push(localHeader);
+      centralParts.push(centralHeader);
+      offset += localHeader.length;
+    }
+    var central = concatUint8(centralParts);
+    var end = concatUint8([
+      new Uint8Array([0x50, 0x4b, 0x05, 0x06]),
+      zipU16(0), zipU16(0), zipU16(centralParts.length), zipU16(centralParts.length),
+      zipU32(central.length), zipU32(offset), zipU16(0)
+    ]);
+    return concatUint8(localParts.concat([central, end]));
+  }
+
+  function buildLiteClientZip(bundle) {
+    var folder = bundle.slug + '/';
+    return buildZipStore([
+      { name: folder + 'restaurant.json', data: bundle.restaurantJson },
+      { name: folder + 'data.js', data: bundle.dataJs },
+      { name: folder + 'PROMPT.txt', data: bundle.prompt },
+      { name: folder + 'LEEME.txt', data: bundle.readme }
+    ]);
+  }
+
+  function exportApiUrl() {
+    var isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    return isLocal ? 'https://visiwebmadrid.com/api/exportar-cliente' : '/api/exportar-cliente';
+  }
+
+  function refreshAfterExport() {
+    if (document.getElementById('admin-proposals')) updateProposalsChrome();
+    else render();
+  }
+
+  function downloadClientJson(id) {
+    var row = findProjectRow(id);
+    if (!row) {
+      setError('No se ha encontrado el proyecto para exportar.');
+      return;
+    }
+    var bundle = buildClientExportBundle(row);
+    downloadBlobFile(
+      new Blob([bundle.restaurantJson], { type: 'application/json;charset=utf-8' }),
+      bundle.slug + '-restaurant.json'
+    );
+    state.exportMenuId = null;
+    setNotice('JSON exportado (' + bundle.slug + ').');
+    refreshAfterExport();
+  }
+
+  function copyTextFallback(text) {
+    var input = document.createElement('textarea');
+    input.value = text;
+    input.setAttribute('readonly', '');
+    input.style.position = 'fixed';
+    input.style.left = '-9999px';
+    document.body.appendChild(input);
+    input.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (error) { ok = false; }
+    input.remove();
+    return ok;
+  }
+
+  function copyClientPrompt(id) {
+    var row = findProjectRow(id);
+    if (!row) {
+      setError('No se ha encontrado el proyecto para copiar el prompt.');
+      return;
+    }
+    var bundle = buildClientExportBundle(row);
+    var done = function () {
+      state.exportMenuId = null;
+      state.exportCopiedId = id;
+      setNotice('Prompt copiado (' + bundle.slug + ').');
+      refreshAfterExport();
+      setTimeout(function () {
+        if (state.exportCopiedId === id) {
+          state.exportCopiedId = null;
+          refreshAfterExport();
+        }
+      }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(bundle.prompt).then(done).catch(function () {
+        if (copyTextFallback(bundle.prompt)) done();
+        else setError('No se pudo copiar el prompt.');
+      });
+    } else if (copyTextFallback(bundle.prompt)) {
+      done();
+    } else {
+      setError('No se pudo copiar el prompt.');
+    }
+  }
+
+  async function downloadClientZip(id) {
+    var row = findProjectRow(id);
+    if (!row || state.exportBusy) return;
+    var bundle = buildClientExportBundle(row);
+    state.exportBusy = true;
+    state.exportMenuId = null;
+    refreshAfterExport();
+    try {
+      if (isAdmin()) {
+        var token = state.session && state.session.access_token;
+        var res = await fetch(exportApiUrl(), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: token ? ('Bearer ' + token) : ''
+          },
+          body: JSON.stringify({
+            slug: bundle.slug,
+            dataJs: bundle.dataJs,
+            restaurantJson: bundle.restaurantJson,
+            promptText: bundle.prompt,
+            readmeText: bundle.readme
+          })
+        });
+        var type = (res.headers.get('content-type') || '').toLowerCase();
+        if (res.ok && type.indexOf('application/zip') >= 0) {
+          var zipBlob = await res.blob();
+          downloadBlobFile(zipBlob, bundle.slug + '-visiweb.zip');
+          setNotice('ZIP exportado con plantilla (' + bundle.slug + ').');
+          state.exportBusy = false;
+          refreshAfterExport();
+          return;
+        }
+        var errBody = await res.json().catch(function () { return {}; });
+        throw new Error((errBody && errBody.error) || ('Error ' + res.status));
+      }
+      downloadBlobFile(
+        new Blob([buildLiteClientZip(bundle)], { type: 'application/zip' }),
+        bundle.slug + '-visiweb.zip'
+      );
+      setNotice('ZIP exportado (' + bundle.slug + ').');
+    } catch (error) {
+      try {
+        downloadBlobFile(
+          new Blob([buildLiteClientZip(bundle)], { type: 'application/zip' }),
+          bundle.slug + '-visiweb.zip'
+        );
+        setNotice('ZIP ligero exportado (' + bundle.slug + '). La plantilla completa no estuvo disponible.');
+      } catch (zipError) {
+        setError((error && error.message) || 'No se ha podido exportar el ZIP.');
+      }
+    }
+    state.exportBusy = false;
+    refreshAfterExport();
+  }
+
+  function exportMenuHtml(projectId, compact) {
+    var busy = !!state.exportBusy;
+    var btnClass = compact
+      ? 'rounded-full bg-stone-100 px-3 py-1.5 text-xs font-semibold text-stone-800'
+      : 'rounded-full bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-800';
+    return (
+      '<button type="button" data-export-json="' + esc(projectId) + '" class="' + btnClass + '"' + (busy ? ' disabled' : '') + '>' +
+        (busy ? 'Exportando…' : 'Descargar JSON') +
+      '</button>'
+    );
+  }
+
+  function pendingPackagesCount() {
+    var uid = userId();
+    return (state.packages || []).filter(function (row) {
+      return row.status === 'pendiente' && row.to_user_id === uid;
+    }).length;
+  }
+
+  function downloadsDotHtml() {
+    var pending = pendingPackagesCount() > 0;
+    return '<span class="ml-1.5 inline-block h-2 w-2 shrink-0 rounded-full ' +
+      (pending ? 'bg-emerald-500' : 'bg-stone-300') +
+      '" title="' + (pending ? 'Hay paquetes pendientes' : 'Sin pendientes') + '" aria-hidden="true"></span>';
+  }
+
+  function projectAssigneeInfo(row) {
+    var id = row && row.collaborator_id;
+    var person = id && state.owners ? state.owners[id] : null;
+    var email = (person && person.email) || (row && row.correo_colaborador) || '';
+    var label = (person && (person.full_name || person.email)) || email || 'Sin asignar';
+    if (id && id === userId()) label = 'Tú' + (email ? ' · ' + email : '');
+    return {
+      id: id || '',
+      label: label,
+      email: email,
+      assignedAt: (row && row.assigned_at) || null
+    };
+  }
+
+  function assignMenuHtml(projectId, compact) {
+    if (!isAdmin()) return '';
+    var open = state.assignMenuId === projectId;
+    var busy = !!state.assignBusy;
+    var btnClass = compact
+      ? 'rounded-full bg-stone-100 px-3 py-1.5 text-xs font-semibold text-stone-800'
+      : 'rounded-full bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-800';
+    var people = assigneeOptions();
+    var options = people.map(function (person) {
+      var text = person.label || person.email || 'Usuario';
+      if (person.email && text.indexOf(person.email) < 0) text += ' · ' + person.email;
+      return (
+        '<div class="border-b border-stone-100 px-3 py-2.5 last:border-0">' +
+          '<p class="truncate text-xs font-medium text-stone-700">' + esc(text) + '</p>' +
+          '<div class="mt-2 flex flex-col gap-1.5">' +
+            '<button type="button" data-assign-user="' + esc(projectId) + '" data-user-id="' + esc(person.id) + '" class="w-full rounded-full bg-[#f2ece3] px-3 py-2 text-xs font-semibold text-[#7c4a27] hover:bg-[#ebdfd0]"' + (busy ? ' disabled' : '') + '>Asignar</button>' +
+            '<button type="button" data-send-package="' + esc(projectId) + '" data-user-id="' + esc(person.id) + '" class="w-full rounded-full bg-[#7c4a27] px-3 py-2 text-xs font-semibold text-white hover:bg-[#653b1e]"' + (busy ? ' disabled' : '') + '>Enviar paquete</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+    return (
+      '<div class="relative" data-assign-root="' + esc(projectId) + '">' +
+        '<button type="button" data-assign-menu="' + esc(projectId) + '" class="' + btnClass + '"' + (busy ? ' disabled' : '') + '>' +
+          (busy ? 'Guardando…' : 'Pasar / asignar') +
+        '</button>' +
+        (open
+          ? '<div data-assign-panel class="absolute right-0 z-[200] mt-2 w-[min(20rem,calc(100vw-1.5rem))] rounded-2xl bg-white py-1 shadow-lg shadow-stone-900/15 ring-1 ring-stone-200/90" role="menu">' +
+              '<p class="px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-stone-400">Usuario destino</p>' +
+              options +
+            '</div>'
+          : '') +
+      '</div>'
+    );
+  }
+
+  function pinOpenAssignMenu() {
+    if (!state.assignMenuId) return;
+    var root = document.querySelector('[data-assign-root="' + state.assignMenuId + '"]');
+    if (!root) return;
+    var btn = root.querySelector('[data-assign-menu]');
+    var panel = root.querySelector('[data-assign-panel]');
+    if (!btn || !panel) return;
+    var rect = btn.getBoundingClientRect();
+    var width = Math.min(320, window.innerWidth - 24);
+    var left = Math.min(Math.max(12, rect.right - width), window.innerWidth - width - 12);
+    var top = rect.bottom + 8;
+    var maxH = Math.max(160, window.innerHeight - top - 16);
+    panel.style.position = 'fixed';
+    panel.style.top = top + 'px';
+    panel.style.left = left + 'px';
+    panel.style.right = 'auto';
+    panel.style.width = width + 'px';
+    panel.style.maxHeight = maxH + 'px';
+    panel.style.overflowY = 'auto';
+    panel.style.zIndex = '200';
+  }
+
+  async function loadPackages() {
+    var result = await supabase
+      .from('panel_paquetes')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (result.error) throw result.error;
+    state.packages = result.data || [];
+  }
+
+  async function assignProjectToUser(projectId, userIdTarget) {
+    if (!isAdmin() || state.assignBusy) return;
+    var row = findProjectRow(projectId);
+    var person = state.owners[userIdTarget];
+    if (!row || !person) {
+      setError('No se pudo asignar el proyecto.');
+      return;
+    }
+    state.assignBusy = true;
+    state.assignMenuId = null;
+    render();
+    try {
+      var updated = await supabase.from('propuestas_webs').update({
+        collaborator_id: userIdTarget,
+        correo_colaborador: person.email || '',
+        assigned_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      }).eq('id', projectId).select('*').single();
+      if (updated.error) throw updated.error;
+      mergeProjectIntoLists(updated.data);
+      rebuildAdminPeople();
+      setNotice('Proyecto asignado a ' + (person.full_name || person.email || 'usuario') + '.');
+    } catch (error) {
+      setError(dbMessage(error) || 'No se ha podido asignar el proyecto.');
+    }
+    state.assignBusy = false;
+    render();
+  }
+
+  async function sendPackageToUser(projectId, userIdTarget) {
+    if (!isAdmin() || state.assignBusy) return;
+    var row = findProjectRow(projectId);
+    var person = state.owners[userIdTarget];
+    if (!row || !person) {
+      setError('No se pudo enviar el paquete.');
+      return;
+    }
+    state.assignBusy = true;
+    state.assignMenuId = null;
+    render();
+    try {
+      var assign = await supabase.from('propuestas_webs').update({
+        collaborator_id: userIdTarget,
+        correo_colaborador: person.email || '',
+        assigned_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      }).eq('id', projectId).select('*').single();
+      if (assign.error) throw assign.error;
+      mergeProjectIntoLists(assign.data);
+      rebuildAdminPeople();
+
+      var bundle = buildClientExportBundle(assign.data);
+      var payload = Object.assign({}, bundle.exportPayload, {
+        _package_meta: {
+          from_email: currentEmail(),
+          from_name: (state.profile && state.profile.full_name) || currentEmail(),
+          to_email: person.email || '',
+          to_name: person.full_name || person.email || '',
+          prompt: bundle.prompt,
+          dataJs: bundle.dataJs
+        }
+      });
+      var inserted = await supabase.from('panel_paquetes').insert({
+        project_id: projectId,
+        slug: bundle.slug,
+        nombre_local: bundle.name,
+        from_user_id: userId(),
+        to_user_id: userIdTarget,
+        correo_destino: person.email || '',
+        kind: 'bundle',
+        payload: payload,
+        status: 'pendiente',
+        note: 'Enviado desde el panel'
+      }).select('*').single();
+      if (inserted.error) throw inserted.error;
+      state.packages = [inserted.data].concat(state.packages || []);
+      setNotice('Paquete enviado a ' + (person.full_name || person.email || 'usuario') + '.');
+    } catch (error) {
+      setError(dbMessage(error) || 'No se ha podido enviar el paquete.');
+    }
+    state.assignBusy = false;
+    render();
+  }
+
+  function packageMeta(row) {
+    var meta = (row && row.payload && row.payload._package_meta) || {};
+    return meta;
+  }
+
+  function packageStatusLabel(status) {
+    if (status === 'importado') return 'Importado';
+    if (status === 'descargado') return 'Descargado';
+    return 'Pendiente';
+  }
+
+  async function downloadPackageRow(packageId) {
+    var row = (state.packages || []).filter(function (item) { return item.id === packageId; })[0];
+    if (!row) return;
+    var payload = row.payload || {};
+    var meta = packageMeta(row);
+    var slug = row.slug || payload.slug || 'paquete';
+    var zipFiles = [];
+    var nested = Array.isArray(payload.files) ? payload.files : null;
+    if (nested && nested.length) {
+      nested.forEach(function (item, index) {
+        var fileName = item.fileName || ('archivo-' + (index + 1) + '.json');
+        var body = item.text || JSON.stringify(item.restaurant_data || item, null, 2);
+        zipFiles.push({ name: slug + '/' + fileName, data: body });
+      });
+    } else {
+      zipFiles.push({ name: slug + '/restaurant.json', data: JSON.stringify(payload, null, 2) });
+      zipFiles.push({
+        name: slug + '/data.js',
+        data: meta.dataJs || buildDataJsFile(payload.restaurant_data || payload)
+      });
+    }
+    zipFiles.push({
+      name: slug + '/LEEME.txt',
+      data: 'Paquete VisiWeb · ' + (row.nombre_local || slug) + '\nEstado: ' + packageStatusLabel(row.status) + '\nArchivos: ' + packageFileNames(row).join(', ') + '\n'
+    });
+    if (meta.prompt) zipFiles.push({ name: slug + '/PROMPT.txt', data: meta.prompt });
+    var zipBytes = buildZipStore(zipFiles);
+    downloadBlobFile(new Blob([zipBytes], { type: 'application/zip' }), slug + '-paquete.zip');
+    if (row.status === 'pendiente') {
+      var updated = await supabase.from('panel_paquetes').update({
+        status: 'descargado',
+        downloaded_at: new Date().toISOString()
+      }).eq('id', packageId).select('*').single();
+      if (!updated.error && updated.data) {
+        state.packages = (state.packages || []).map(function (item) {
+          return item.id === packageId ? updated.data : item;
+        });
+      }
+    }
+    setNotice('Paquete descargado (' + slug + ').');
+    render();
+  }
+
+  async function importPackageRow(packageId) {
+    if (state.importBusy) return;
+    var row = (state.packages || []).filter(function (item) { return item.id === packageId; })[0];
+    if (!row) return;
+    state.importBusy = true;
+    render();
+    try {
+      var imported = await importRestaurantPayload(row.payload || {}, {
+        nombre: row.nombre_local,
+        packageId: packageId
+      });
+      if (row.status !== 'importado') {
+        var updated = await supabase.from('panel_paquetes').update({
+          status: 'importado',
+          imported_at: new Date().toISOString(),
+          downloaded_at: row.downloaded_at || new Date().toISOString()
+        }).eq('id', packageId).select('*').single();
+        if (!updated.error && updated.data) {
+          state.packages = (state.packages || []).map(function (item) {
+            return item.id === packageId ? updated.data : item;
+          });
+        }
+      }
+      setNotice('Proyecto importado · ' + (imported.nombre_local || 'listo'));
+      state.panelView = 'home';
+    } catch (error) {
+      setError(dbMessage(error) || 'No se ha podido importar el paquete.');
+    }
+    state.importBusy = false;
+    render();
+  }
+
+  async function importRestaurantPayload(rawPayload, opts) {
+    opts = opts || {};
+    var payload = rawPayload || {};
+    if (payload.restaurant_data && typeof payload.restaurant_data === 'object') {
+      payload = Object.assign({}, payload.restaurant_data, {
+        _meta: Object.assign({}, (payload.restaurant_data._meta || {}), {
+          plan_tier: payload.plan_tier || (payload.restaurant_data._meta && payload.restaurant_data._meta.plan_tier) || payload.restaurant_data.plan_tier || ''
+        })
+      });
+    }
+    delete payload._package_meta;
+    var name = opts.nombre || payload.name || 'Proyecto importado';
+    var slug = slugify(payload.slug || (payload._meta && payload._meta.slug) || name) || 'proyecto-importado';
+    if (!payload._meta) payload._meta = {};
+    payload._meta.slug = slug;
+    payload.slug = slug;
+    payload.name = name;
+    var inserted = await supabase.from('propuestas_webs').insert({
+      nombre_local: name,
+      correo_colaborador: currentEmail(),
+      collaborator_id: userId(),
+      restaurant_data: payload,
+      estado: 'borrador',
+      assigned_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
+    }).select('*').single();
+    if (inserted.error) throw inserted.error;
+    mergeProjectIntoLists(inserted.data);
+    rebuildAdminPeople();
+    return inserted.data;
+  }
+
+  var MAX_IMPORT_FILES = 10;
+
+  function clearImportDraft() {
+    state.importFiles = [];
+    state.importRecipientId = '';
+    state.importRecipientOpen = false;
+    var input = document.getElementById('import-package-file');
+    if (input) input.value = '';
+  }
+
+  function removeImportFile(fileId) {
+    state.importFiles = (state.importFiles || []).filter(function (item) {
+      return item.id !== fileId;
+    });
+    if (!state.importFiles.length) {
+      clearImportDraft();
+    }
+    var input = document.getElementById('import-package-file');
+    if (input) input.value = '';
+  }
+
+  function readImportFile(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var text = String(reader.result || '');
+          var parsed = JSON.parse(text);
+          resolve({
+            id: 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+            fileName: file.name || 'archivo.json',
+            parsed: parsed,
+            text: text
+          });
+        } catch (error) {
+          reject(new Error('JSON inválido'));
+        }
+      };
+      reader.onerror = function () {
+        reject(new Error('No se pudo leer el archivo.'));
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  function resetImportFileInput() {
+    var input = document.getElementById('import-package-file');
+    if (input) input.value = '';
+  }
+
+  function attachImportFiles(fileList) {
+    var incoming = Array.isArray(fileList)
+      ? fileList.slice()
+      : Array.prototype.slice.call(fileList || []);
+    if (!incoming.length || state.importBusy) return;
+    var current = state.importFiles || [];
+    var room = MAX_IMPORT_FILES - current.length;
+    if (room <= 0) {
+      setError('Máximo ' + MAX_IMPORT_FILES + ' archivos por entrega.');
+      resetImportFileInput();
+      return;
+    }
+    var truncated = false;
+    var selectedCount = incoming.length;
+    if (incoming.length > room) {
+      incoming = incoming.slice(0, room);
+      truncated = true;
+    }
+    Promise.all(incoming.map(function (file) {
+      return readImportFile(file).then(function (item) {
+        return { ok: true, item: item };
+      }).catch(function (error) {
+        return {
+          ok: false,
+          name: (file && file.name) || 'archivo',
+          error: error
+        };
+      });
+    })).then(function (results) {
+      var added = [];
+      var failed = [];
+      results.forEach(function (result) {
+        if (result.ok) added.push(result.item);
+        else failed.push(result.name);
+      });
+      state.importFiles = current.concat(added).slice(0, MAX_IMPORT_FILES);
+      var people = assigneeOptions();
+      if (!state.importRecipientId && people.length) {
+        state.importRecipientId = people[0].id || '';
+      }
+      state.importRecipientOpen = false;
+      if (truncated || selectedCount > room) {
+        setError('Máximo ' + MAX_IMPORT_FILES + ' archivos por entrega. Solo se han adjuntado ' + state.importFiles.length + '.');
+      } else if (failed.length && !added.length) {
+        setError('No se pudo leer o el archivo no es un JSON válido: ' + failed.join(', ') + '.');
+      } else if (failed.length) {
+        setError('Algunos no se adjuntaron (JSON inválido o ilegible): ' + failed.join(', ') + '.');
+      } else {
+        state.error = '';
+        if (added.length) setNotice(added.length === 1 ? '1 archivo adjunto.' : added.length + ' archivos adjuntos.');
+      }
+      resetImportFileInput();
+      render();
+    }).catch(function () {
+      setError('No se pudieron leer los archivos seleccionados.');
+      resetImportFileInput();
+      render();
+    });
+  }
+
+  function buildPayloadFromImportFile(item, person) {
+    var raw = item.parsed;
+    var data;
+    if (raw && typeof raw === 'object' && !Array.isArray(raw) && raw.restaurant_data && typeof raw.restaurant_data === 'object') {
+      data = raw.restaurant_data;
+    } else if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+      data = raw;
+    } else {
+      data = { name: String(item.fileName || '').replace(/\.json$/i, '') || 'Paquete', import_value: raw };
+    }
+    var name = (raw && raw.project && raw.project.nombre_local) || data.name || String(item.fileName || '').replace(/\.json$/i, '') || 'Paquete';
+    var slug = slugify((raw && raw.slug) || data.slug || (data._meta && data._meta.slug) || name) || 'paquete';
+    var exportPayload = {
+      version: raw.version || 1,
+      exportedAt: new Date().toISOString(),
+      source: 'visiweb-panel-import',
+      project: {
+        id: null,
+        nombre_local: name,
+        estado: 'pendiente',
+        correo_colaborador: (person && person.email) || '',
+        updated_at: new Date().toISOString()
+      },
+      slug: slug,
+      plan_tier: raw.plan_tier || data.plan_tier || (data._meta && data._meta.plan_tier) || '',
+      restaurant_data: data,
+      demoShape: raw.demoShape || null,
+      _package_meta: {
+        from_email: currentEmail(),
+        from_name: (state.profile && state.profile.full_name) || currentEmail(),
+        to_email: (person && person.email) || '',
+        to_name: (person && (person.label || person.email)) || '',
+        prompt: '',
+        dataJs: buildDataJsFile(data),
+        fileName: item.fileName
+      }
+    };
+    exportPayload._package_meta.prompt = buildClientEditorPrompt(exportPayload);
+    return { name: name, slug: slug, exportPayload: exportPayload, text: item.text || JSON.stringify(raw, null, 2) };
+  }
+
+  async function sendImportDraft() {
+    var files = state.importFiles || [];
+    if (!files.length || state.importBusy) return;
+    var people = assigneeOptions();
+    var recipientId = state.importRecipientId || (people[0] && people[0].id) || '';
+    var person = null;
+    people.forEach(function (item) {
+      if (item.id === recipientId) person = item;
+    });
+    if (!recipientId || !person) {
+      setError('Elige un destinatario antes de enviar.');
+      return;
+    }
+    state.importBusy = true;
+    render();
+    try {
+      var built = files.map(function (item) {
+        return buildPayloadFromImportFile(item, person);
+      });
+      var first = built[0];
+      var fileNames = files.map(function (item) { return item.fileName; });
+      var deliveryName = built.length === 1
+        ? first.name
+        : ('Entrega · ' + built.length + ' archivos');
+      var exportPayload = Object.assign({}, first.exportPayload, {
+        files: built.map(function (item, index) {
+          return {
+            fileName: fileNames[index],
+            slug: item.slug,
+            nombre_local: item.name,
+            restaurant_data: item.exportPayload.restaurant_data,
+            text: item.text
+          };
+        }),
+        _package_meta: Object.assign({}, first.exportPayload._package_meta, {
+          fileName: fileNames[0],
+          fileNames: fileNames,
+          fileCount: built.length
+        })
+      });
+      var inserted = await supabase.from('panel_paquetes').insert({
+        project_id: null,
+        slug: first.slug,
+        nombre_local: deliveryName,
+        from_user_id: userId(),
+        to_user_id: recipientId,
+        correo_destino: person.email || '',
+        kind: 'json',
+        payload: exportPayload,
+        status: 'pendiente',
+        note: 'Entrega con ' + built.length + ' archivo' + (built.length === 1 ? '' : 's')
+      }).select('*').single();
+      if (inserted.error) throw inserted.error;
+      state.packages = [inserted.data].concat(state.packages || []);
+      clearImportDraft();
+      setNotice('Entrega enviada a ' + (person.label || person.email || 'usuario') + ' (' + built.length + ' archivo' + (built.length === 1 ? '' : 's') + ').');
+    } catch (error) {
+      setError(dbMessage(error) || 'No se ha podido enviar la entrega.');
+    }
+    state.importBusy = false;
+    render();
+  }
+
+  function importDraftCardHtml() {
+    var files = state.importFiles || [];
+    if (!files.length) return '';
+    var people = assigneeOptions();
+    var selectedId = state.importRecipientId || (people[0] && people[0].id) || '';
+    var selected = null;
+    people.forEach(function (person) {
+      if (person.id === selectedId) selected = person;
+    });
+    if (!selected) selected = people[0] || { id: '', label: 'Sin usuarios', email: '' };
+    var selectedLabel = selected.label || selected.email || 'Usuario';
+    if (selected.email && selectedLabel.indexOf(selected.email) < 0) selectedLabel += ' · ' + selected.email;
+    var open = !!state.importRecipientOpen;
+    var options = people.map(function (person) {
+      var text = person.label || person.email || 'Usuario';
+      if (person.email && text.indexOf(person.email) < 0) text += ' · ' + person.email;
+      var on = person.id === selected.id;
+      return (
+        '<button type="button" data-import-recipient="' + esc(person.id) + '" role="option" aria-selected="' + (on ? 'true' : 'false') + '" class="flex w-full items-center px-4 py-2.5 text-left text-sm transition ' +
+          (on ? 'bg-[#f2ece3] font-semibold text-[#7c4a27]' : 'text-stone-800 hover:bg-[#faf7f2]') + '">' +
+          esc(text) +
+        '</button>'
+      );
+    }).join('');
+    var chevron = open
+      ? '<svg class="h-4 w-4 shrink-0 text-stone-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>'
+      : '<svg class="h-4 w-4 shrink-0 text-stone-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6"/></svg>';
+    var tiles = files.map(function (item) {
+      return (
+        '<div class="relative aspect-square min-w-0 overflow-hidden rounded-xl border border-[#dfd6c7] bg-[#faf7f2] p-3">' +
+          '<button type="button" data-remove-import-file="' + esc(item.id) + '" class="absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-full bg-white/90 text-base leading-none text-black shadow-sm hover:opacity-70" aria-label="Quitar archivo">×</button>' +
+          '<p class="pr-6 text-[10px] font-semibold uppercase tracking-[0.12em] text-stone-400">JSON</p>' +
+          '<p class="mt-2 line-clamp-3 break-all text-xs font-semibold leading-snug text-stone-900" title="' + esc(item.fileName) + '">' + esc(item.fileName) + '</p>' +
+          '<p class="absolute bottom-3 left-3 right-3 truncate text-[11px] text-stone-500">Pendiente</p>' +
+        '</div>'
+      );
+    }).join('');
+    return (
+      '<div class="mt-5 overflow-hidden rounded-2xl border border-stone-200/90 bg-white p-4 shadow-sm">' +
+        '<div class="flex items-center justify-between gap-2">' +
+          '<p class="text-xs font-semibold uppercase tracking-[0.12em] text-stone-400">Adjuntos · ' + files.length + '/' + MAX_IMPORT_FILES + '</p>' +
+        '</div>' +
+        '<div class="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4">' + tiles + '</div>' +
+        '<div class="mt-4">' +
+          '<p class="text-sm font-semibold text-stone-800">Enviar a</p>' +
+          '<div class="relative mt-1.5" id="import-recipient-select">' +
+            '<button type="button" id="import-recipient-toggle" aria-haspopup="listbox" aria-expanded="' + (open ? 'true' : 'false') + '" class="flex w-full items-center gap-3 rounded-xl border border-stone-200 bg-white py-3 pl-4 pr-5 text-left text-base text-[#653b1e] outline-none transition hover:border-stone-300 focus:border-[#7c4a27]">' +
+              '<span class="min-w-0 flex-1 truncate font-medium">' + esc(selectedLabel) + '</span>' +
+              chevron +
+            '</button>' +
+            (open
+              ? '<div id="import-recipient-menu" role="listbox" class="absolute left-0 right-0 z-[100] mt-1.5 max-h-56 overflow-auto rounded-xl border border-stone-200 bg-white py-1 shadow-lg shadow-stone-900/10">' +
+                  (options || '<p class="px-4 py-2.5 text-sm text-stone-500">Sin usuarios</p>') +
+                '</div>'
+              : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="mt-3">' +
+          '<button type="button" id="send-import-draft" class="rounded-full bg-[#7c4a27] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#653b1e]"' +
+            (state.importBusy || !people.length ? ' disabled' : '') + '>' +
+            (state.importBusy ? 'Enviando…' : 'Enviar') +
+          '</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function packageFileNames(row) {
+    var meta = packageMeta(row);
+    if (Array.isArray(meta.fileNames) && meta.fileNames.length) return meta.fileNames;
+    if (Array.isArray(row.payload && row.payload.files)) {
+      return row.payload.files.map(function (item) { return item.fileName || 'archivo.json'; });
+    }
+    if (meta.fileName) return [meta.fileName];
+    return [row.nombre_local || row.slug || 'paquete.json'];
+  }
+
+  function mailboxRows() {
+    var uid = userId();
+    return (state.packages || []).filter(function (row) {
+      return row.to_user_id === uid;
+    });
+  }
+
+  function downloadsSectionHtml() {
+    var pending = pendingPackagesCount();
+    var inbox = mailboxRows();
+    var list = inbox.length
+      ? inbox.map(function (row) {
+          var meta = packageMeta(row);
+          var fromLabel = meta.from_name || meta.from_email || 'Panel';
+          var names = packageFileNames(row);
+          var pendingRow = row.status === 'pendiente';
+          var mine = row.to_user_id === userId();
+          return (
+            '<article class="rounded-2xl border border-stone-200/90 bg-white p-4 shadow-sm sm:p-5">' +
+              '<div class="flex flex-wrap items-start justify-between gap-3">' +
+                '<div class="min-w-0 flex-1">' +
+                  '<div class="flex items-center gap-2">' +
+                    '<span class="inline-block h-2.5 w-2.5 shrink-0 rounded-full ' + (pendingRow ? 'bg-emerald-500' : 'bg-stone-300') + '" aria-hidden="true"></span>' +
+                    '<h2 class="truncate font-serif text-xl tracking-tight text-stone-900">' + esc(row.nombre_local || names[0] || 'Entrega') + '</h2>' +
+                  '</div>' +
+                  '<p class="mt-1.5 text-sm text-stone-500">De <span class="font-medium text-stone-700">' + esc(fromLabel) + '</span> · ' + esc(formatProposalDate(row.created_at)) + '</p>' +
+                  '<p class="mt-1 truncate text-xs text-stone-500" title="' + esc(names.join(', ')) + '">' +
+                    esc(names.length === 1 ? names[0] : (names.length + ' archivos · ' + names[0] + (names.length > 1 ? '…' : ''))) +
+                  '</p>' +
+                  '<p class="mt-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-stone-400">' + esc(packageStatusLabel(row.status)) + '</p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="mt-4 flex flex-wrap gap-2">' +
+                '<button type="button" data-download-package="' + esc(row.id) + '" class="rounded-full bg-[#7c4a27] px-4 py-2 text-sm font-semibold text-white">Descargar</button>' +
+                (mine || isAdmin()
+                  ? '<button type="button" data-import-package="' + esc(row.id) + '" class="rounded-full bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-800"' + (state.importBusy ? ' disabled' : '') + '>Importar al panel</button>'
+                  : '') +
+              '</div>' +
+            '</article>'
+          );
+        }).join('')
+      : '<p class="rounded-2xl border border-dashed border-stone-300 px-5 py-10 text-center text-sm text-stone-500">El buzón está vacío. Aquí aparecerán las entregas recibidas.</p>';
+    return (
+      '<div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">' +
+        '<div>' +
+          '<h1 class="font-serif text-2xl tracking-tight text-stone-900">Descargas e importación</h1>' +
+          '<p class="mt-1 text-sm text-stone-500">' +
+            (pending ? (pending + ' pendiente' + (pending === 1 ? '' : 's') + ' de descargar') : 'Sin elementos pendientes') +
+          '</p>' +
+        '</div>' +
+        '<label class="inline-flex cursor-pointer items-center justify-center rounded-full bg-[#7c4a27] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#653b1e]">' +
+          'Importar archivo JSON' +
+          '<input id="import-package-file" type="file" accept="application/json,.json" multiple class="sr-only"' + (state.importBusy ? ' disabled' : '') + '>' +
+        '</label>' +
+      '</div>' +
+      importDraftCardHtml() +
+      '<div class="mt-8">' +
+        '<h2 class="font-serif text-xl tracking-tight text-stone-900">Buzón</h2>' +
+        '<p class="mt-1 text-sm text-stone-500">Entregas recibidas listas para descargar</p>' +
+        '<div class="mt-4 grid gap-3.5">' + list + '</div>' +
+      '</div>'
+    );
+  }
+
   async function approveProposal() {
     var row = selectedProposal();
     if (!row || state.busy) return;
@@ -2238,6 +3299,12 @@
     var approve = document.getElementById('approve-proposal');
     var has = !!selectedProposal();
     if (download) download.disabled = !has || state.busy;
+    var exportSlot = document.getElementById('proposal-export-slot');
+    if (exportSlot) {
+      exportSlot.innerHTML = has
+        ? exportMenuHtml(selectedProposal().id, true)
+        : '';
+    }
     if (approve) {
       approve.disabled = !has || state.busy;
       var current = selectedProposal();
@@ -2280,6 +3347,7 @@
                 '<button type="button" data-proposal-viewport="desktop" class="h-7 rounded px-2 text-xs font-medium">Escritorio · 100%</button>' +
               '</div>' +
               '<button type="button" id="download-data-js" class="ml-auto rounded-full bg-[#7c4a27] px-4 py-2 text-xs font-semibold text-white">Descargar data.js</button>' +
+              '<span id="proposal-export-slot"></span>' +
               '<button type="button" id="approve-proposal" class="rounded-full bg-[#7c4a27] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#653b1e]">Aprobada / Publicada</button>' +
             '</div>' +
             '<div class="relative flex min-h-0 flex-1 justify-center overflow-auto bg-stone-100 p-4">' +
@@ -2494,6 +3562,7 @@
     var name = row.nombre_local || ((row.restaurant_data && row.restaurant_data.name) || 'Sin nombre');
     var plan = projectPlanFromRow(row);
     var slug = ((row.restaurant_data && row.restaurant_data._meta && row.restaurant_data._meta.slug) || (row.restaurant_data && row.restaurant_data.slug) || '');
+    var assignee = projectAssigneeInfo(row);
     return (
       '<article class="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm sm:p-6">' +
         '<div class="flex items-start gap-3">' +
@@ -2506,10 +3575,15 @@
               (plan ? planBadge(plan.id) : planBadge('')) +
             '</div>' +
             '<p class="mt-1.5 text-sm text-stone-500">' + esc(projectStatusLabel(row.estado)) + ' · ' + esc(formatProposalDate(row.updated_at || row.created_at)) + '</p>' +
+            '<p class="mt-1 text-sm text-stone-600">Asignado a <span class="font-semibold text-stone-900">' + esc(assignee.label) + '</span>' +
+              (assignee.assignedAt ? ' · ' + esc(formatProposalDate(assignee.assignedAt)) : '') +
+            '</p>' +
             (plan ? '<p class="mt-2 text-xs leading-snug text-stone-500">' + esc(plan.summary) + '</p>' : '') +
-            '<div class="mt-5 flex flex-wrap gap-2">' +
+            '<div class="relative z-0 mt-5 flex flex-wrap items-center gap-2 overflow-visible">' +
               '<button type="button" data-open-project="' + esc(row.id) + '" class="rounded-full bg-[#7c4a27] px-4 py-2 text-sm font-semibold text-white">Abrir</button>' +
               (plan ? '<a href="' + esc(demoUrl(slug, plan.id)) + '" target="_blank" rel="noopener" class="rounded-full bg-stone-100 px-4 py-2 text-sm font-semibold text-stone-800">Vista previa</a>' : '') +
+              exportMenuHtml(row.id, false) +
+              assignMenuHtml(row.id, false) +
             '</div>' +
           '</div>' +
           '<button type="button" data-delete-project="' + esc(row.id) + '" class="shrink-0 rounded-full p-2 text-stone-400 transition hover:bg-red-50 hover:text-red-700" title="Eliminar" aria-label="Eliminar proyecto">' + trashIcon() + '</button>' +
@@ -2527,7 +3601,7 @@
     var subtitle = mine ? 'Tú' : (person.email || '');
     var count = (person.projects || []).length;
     return (
-      '<article class="overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-sm">' +
+      '<article class="rounded-2xl border border-stone-200/90 bg-white shadow-sm">' +
         '<button type="button" data-expand-person="' + esc(person.id) + '" class="flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition hover:bg-stone-50/80 sm:px-6">' +
           '<span class="min-w-0">' +
             '<span class="block truncate font-serif text-xl tracking-tight text-stone-900">' + esc(label) + '</span>' +
@@ -2541,16 +3615,23 @@
                 ? person.projects.map(function (row) {
                     var name = row.nombre_local || 'Sin nombre';
                     var plan = projectPlanFromRow(row);
+                    var assignee = projectAssigneeInfo(row);
                     return (
-                      '<div class="flex items-center gap-2.5 rounded-xl border border-stone-100 bg-stone-50/80 px-3.5 py-3">' +
+                      '<div class="relative z-0 flex flex-wrap items-center gap-2.5 overflow-visible rounded-xl border border-stone-100 bg-stone-50/80 px-3.5 py-3">' +
                         '<div class="min-w-0 flex-1">' +
                           '<p class="truncate text-sm font-semibold text-stone-900">' + esc(name) + '</p>' +
                           '<p class="mt-1 flex flex-wrap items-center gap-2 text-xs text-stone-500">' +
                             '<span>' + esc(projectStatusLabel(row.estado)) + '</span>' +
+                            '<span>· ' + esc(formatProposalDate(row.updated_at || row.created_at)) + '</span>' +
                             (plan ? planBadge(plan.id) : '') +
+                          '</p>' +
+                          '<p class="mt-1 truncate text-xs text-stone-600">Asignado a <span class="font-semibold">' + esc(assignee.label) + '</span>' +
+                            (assignee.assignedAt ? ' · ' + esc(formatProposalDate(assignee.assignedAt)) : '') +
                           '</p>' +
                         '</div>' +
                         '<button type="button" data-open-project="' + esc(row.id) + '" class="rounded-full bg-[#7c4a27] px-3 py-1.5 text-xs font-semibold text-white">Abrir</button>' +
+                        exportMenuHtml(row.id, true) +
+                        assignMenuHtml(row.id, true) +
                         '<button type="button" data-delete-project="' + esc(row.id) + '" class="rounded-full p-2 text-stone-400 transition hover:bg-red-50 hover:text-red-700" title="Eliminar" aria-label="Eliminar">' + trashIcon() + '</button>' +
                       '</div>'
                     );
@@ -2573,17 +3654,18 @@
       '<div class="fixed inset-x-0 top-0 z-[80] transition-transform duration-200 ' + (open ? 'translate-y-0' : '-translate-y-full') + '">' +
         '<div class="border-b border-stone-200 bg-white px-4 py-3 shadow-lg sm:px-6">' +
           '<div class="relative mx-auto w-full max-w-3xl">' +
-            '<button type="button" id="github-close" class="absolute right-0 top-0 z-10 grid h-9 w-9 place-items-center rounded-full text-lg leading-none text-stone-500 hover:bg-stone-100 hover:text-stone-800" aria-label="Cerrar">×</button>' +
+            '<button type="button" id="github-close" class="absolute right-0 top-0 z-10 grid h-9 w-9 place-items-center rounded-full bg-transparent text-lg leading-none text-black hover:opacity-60" aria-label="Cerrar">×</button>' +
             '<div class="flex flex-col gap-3 pr-10 sm:flex-row sm:items-end sm:pr-12">' +
               '<label class="block min-w-0 flex-1 text-xs font-semibold uppercase tracking-[0.12em] text-stone-500">Carpeta / slug del local' +
                 '<input id="github-slug" type="text" value="' + esc(state.githubSlug || '') + '" placeholder="bar-el-roble" class="mt-1 w-full rounded-2xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold normal-case tracking-normal text-stone-900 outline-none focus:border-stone-400">' +
               '</label>' +
+              (state.editor && state.editor.studioMode === 'chat' ? '<div class="shrink-0">' + exportMenuHtml('__editor__', false) + '</div>' : '') +
               '<button type="button" id="github-publish" class="rounded-full bg-[#7c4a27] px-4 py-2.5 text-sm font-semibold text-white"' + (state.githubBusy ? ' disabled' : '') + '>' + (state.githubBusy ? 'Subiendo…' : 'Subir cambios a GitHub') + '</button>' +
             '</div>' +
           '</div>' +
           (state.githubNotice ? '<p class="mx-auto mt-2 max-w-3xl text-sm text-emerald-700">' + esc(state.githubNotice) + '</p>' : '') +
           (state.error && open ? '<p class="mx-auto mt-2 max-w-3xl text-sm text-red-700">' + esc(state.error) + '</p>' : '') +
-          '<p class="mx-auto mt-2 max-w-3xl text-xs text-stone-400">Atajo: Ctrl + Ñ · Repo visiweb-clientes · rama main</p>' +
+          '<p class="mx-auto mt-2 max-w-3xl text-xs text-stone-400">Atajo: Ctrl + Ñ · Repo visiweb-clientes · rama main · Exportar JSON / ZIP / prompt</p>' +
         '</div>' +
       '</div>';
     document.body.appendChild(drawer);
@@ -2859,7 +3941,7 @@
               '<h2 id="create-restaurant-title" class="font-serif text-2xl tracking-tight text-stone-900 sm:text-[1.65rem]">Nuevo restaurante</h2>' +
               '<p class="mt-1.5 text-sm leading-relaxed text-stone-500">Crea el local, elige el plan y abre el editor.</p>' +
             '</div>' +
-            '<button type="button" id="create-modal-close" class="grid h-9 w-9 shrink-0 place-items-center rounded-full text-lg leading-none text-stone-500 hover:bg-white/70 hover:text-stone-700" aria-label="Cerrar">×</button>' +
+            '<button type="button" id="create-modal-close" class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-transparent text-lg leading-none text-black hover:opacity-60" aria-label="Cerrar">×</button>' +
           '</div>' +
           '<form id="create-restaurant-form" class="space-y-5 px-5 py-5 sm:space-y-6 sm:px-7 sm:py-6">' +
             (modal.error ? '<p class="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">' + esc(modal.error) + '</p>' : '') +
@@ -3018,7 +4100,9 @@
     var admin = isAdmin();
     var homeBody = '';
     if (admin && state.adminTab === 'proposals') state.adminTab = 'people';
-    if (admin && state.adminTab === 'people') {
+    if (state.panelView === 'downloads') {
+      homeBody = downloadsSectionHtml();
+    } else if (admin && state.adminTab === 'people') {
       homeBody =
         '<div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">' +
           '<h1 class="font-serif text-2xl tracking-tight text-stone-900">Personas y colaboradores</h1>' +
@@ -3061,23 +4145,27 @@
             '<p class="font-serif text-3xl tracking-tight text-stone-900">VisiWeb</p>' +
             '<p class="mt-1.5 truncate text-sm text-stone-500">' + (admin ? 'Administrador' : 'Colaborador') + ' · ' + esc(state.profile.email || state.session.user.email || '') + '</p>' +
           '</div>' +
-          '<div class="flex shrink-0 items-center gap-2">' +
+          '<div class="flex shrink-0 flex-wrap items-center justify-end gap-2">' +
             plantillaMenuHtml() +
             '<button type="button" id="sign-out" class="rounded-full px-3.5 py-2 text-sm font-semibold text-stone-500 hover:bg-stone-100 hover:text-stone-700">Salir</button>' +
           '</div>' +
         '</header>' +
-        (admin
-          ? '<div class="mt-7 flex gap-1 rounded-full bg-stone-100/90 p-1 text-sm font-semibold shadow-inner">' +
-              '<button type="button" data-admin-tab="people" class="flex-1 rounded-full px-3 py-2.5 transition ' + (state.adminTab === 'people' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-700') + '">Personas</button>' +
-              '<button type="button" data-admin-tab="restaurants" class="flex-1 rounded-full px-3 py-2.5 transition ' + (state.adminTab === 'restaurants' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-700') + '">Restaurantes</button>' +
-            '</div>'
-          : '') +
+        '<div class="mt-7 flex gap-1 rounded-full bg-stone-100/90 p-1 text-sm font-semibold shadow-inner">' +
+          (admin
+            ? '<button type="button" data-admin-tab="people" class="flex-1 rounded-full px-3 py-2.5 transition ' + (state.panelView === 'home' && state.adminTab === 'people' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-700') + '">Personas</button>' +
+              '<button type="button" data-admin-tab="restaurants" class="flex-1 rounded-full px-3 py-2.5 transition ' + (state.panelView === 'home' && state.adminTab === 'restaurants' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-700') + '">Restaurantes</button>'
+            : '<button type="button" data-panel-view="home" class="flex-1 rounded-full px-3 py-2.5 transition ' + (state.panelView === 'home' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-700') + '">Proyectos</button>') +
+          '<button type="button" data-panel-view="downloads" class="inline-flex flex-1 items-center justify-center rounded-full px-3 py-2.5 transition ' + (state.panelView === 'downloads' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-700') + '">' +
+            '<span>Descargas e importación</span>' + downloadsDotHtml() +
+          '</button>' +
+        '</div>' +
         '<div class="mt-6 space-y-3">' + banner() + '</div>' +
         homeBody +
       '</div>';
     renderGithubDrawer();
     renderCreateModal();
     renderConfirmModal();
+    requestAnimationFrame(pinOpenAssignMenu);
   }
 
   function field(label, control) {
@@ -3438,6 +4526,14 @@
     if (state.selectedProposalId && !selectedProposal()) state.selectedProposalId = null;
   }
 
+  async function loadPanelPackagesSafe() {
+    try {
+      await loadPackages();
+    } catch (error) {
+      state.packages = state.packages || [];
+    }
+  }
+
   function applyLocalChatState(editor, localEditor) {
     if (!editor || !localEditor) return;
     if (localEditor.initialNotes != null && String(localEditor.initialNotes).trim()) {
@@ -3493,6 +4589,7 @@
     try {
       await loadRestaurants();
       await loadProposals();
+      await loadPanelPackagesSafe();
       state.error = '';
     } catch (error) {
       setError('No se han podido cargar los datos del panel.');
@@ -4134,6 +5231,24 @@
         render();
         return;
       }
+      if (state.exportMenuId) {
+        event.preventDefault();
+        state.exportMenuId = null;
+        render();
+        return;
+      }
+      if (state.assignMenuId) {
+        event.preventDefault();
+        state.assignMenuId = null;
+        render();
+        return;
+      }
+      if (state.importRecipientOpen) {
+        event.preventDefault();
+        state.importRecipientOpen = false;
+        render();
+        return;
+      }
     }
     if (!isAdmin()) return;
     if (!(event.ctrlKey || event.metaKey)) return;
@@ -4245,9 +5360,21 @@
       state.plantillaMenuOpen = false;
       render();
     }
+    if (state.exportMenuId && !(event.target && event.target.closest && event.target.closest('[data-export-root]'))) {
+      state.exportMenuId = null;
+      render();
+    }
+    if (state.assignMenuId && !(event.target && event.target.closest && event.target.closest('[data-assign-root]'))) {
+      state.assignMenuId = null;
+      render();
+    }
     if (state.createModal && state.createModal.assigneeOpen && !(event.target && event.target.closest && event.target.closest('#assignee-select'))) {
       state.createModal.assigneeOpen = false;
       renderCreateModal();
+    }
+    if (state.importRecipientOpen && !(event.target && event.target.closest && event.target.closest('#import-recipient-select'))) {
+      state.importRecipientOpen = false;
+      render();
     }
     if (event.target && event.target.id === 'confirm-modal-backdrop') {
       closeConfirmModal(false);
@@ -4413,6 +5540,12 @@
 
   app.addEventListener('change', function (event) {
     var target = event.target;
+    if (target && target.id === 'import-package-file') {
+      var importList = Array.prototype.slice.call((target.files && target.files.length) ? target.files : []);
+      if (importList.length) attachImportFiles(importList);
+      else resetImportFileInput();
+      return;
+    }
     if (target.dataset.status) {
       var id = target.dataset.status;
       var next = target.value;
@@ -4528,9 +5661,66 @@
     }
     if (button.dataset.adminTab && isAdmin()) {
       state.adminTab = button.dataset.adminTab;
+      state.panelView = 'home';
       state.notice = '';
       state.error = '';
       render();
+      return;
+    }
+    if (button.dataset.panelView) {
+      state.panelView = button.dataset.panelView === 'downloads' ? 'downloads' : 'home';
+      state.assignMenuId = null;
+      state.exportMenuId = null;
+      state.notice = '';
+      state.error = '';
+      render();
+      return;
+    }
+    if (button.dataset.assignMenu) {
+      state.assignMenuId = state.assignMenuId === button.dataset.assignMenu ? null : button.dataset.assignMenu;
+      state.exportMenuId = null;
+      render();
+      return;
+    }
+    if (button.dataset.assignUser && button.dataset.userId) {
+      assignProjectToUser(button.dataset.assignUser, button.dataset.userId);
+      return;
+    }
+    if (button.dataset.sendPackage && button.dataset.userId) {
+      sendPackageToUser(button.dataset.sendPackage, button.dataset.userId);
+      return;
+    }
+    if (button.dataset.downloadPackage) {
+      downloadPackageRow(button.dataset.downloadPackage);
+      return;
+    }
+    if (button.dataset.importPackage) {
+      importPackageRow(button.dataset.importPackage);
+      return;
+    }
+    if (button.id === 'clear-import-draft') {
+      clearImportDraft();
+      render();
+      return;
+    }
+    if (button.dataset.removeImportFile) {
+      removeImportFile(button.dataset.removeImportFile);
+      render();
+      return;
+    }
+    if (button.id === 'import-recipient-toggle') {
+      state.importRecipientOpen = !state.importRecipientOpen;
+      render();
+      return;
+    }
+    if (button.dataset.importRecipient) {
+      state.importRecipientId = button.dataset.importRecipient;
+      state.importRecipientOpen = false;
+      render();
+      return;
+    }
+    if (button.id === 'send-import-draft') {
+      sendImportDraft();
       return;
     }
     if (button.id === 'close-proposals') {
@@ -4547,6 +5737,24 @@
     }
     if (button.dataset.openProject) {
       openProject(button.dataset.openProject);
+      return;
+    }
+    if (button.dataset.exportMenu) {
+      state.exportMenuId = state.exportMenuId === button.dataset.exportMenu ? null : button.dataset.exportMenu;
+      if (document.getElementById('admin-proposals')) updateProposalsChrome();
+      else render();
+      return;
+    }
+    if (button.dataset.exportJson) {
+      downloadClientJson(button.dataset.exportJson);
+      return;
+    }
+    if (button.dataset.exportZip) {
+      downloadClientZip(button.dataset.exportZip);
+      return;
+    }
+    if (button.dataset.exportPrompt) {
+      copyClientPrompt(button.dataset.exportPrompt);
       return;
     }
     if (button.dataset.deleteProject) {
