@@ -807,7 +807,7 @@
 
   <header class="sticky top-0 z-50 w-full border-b border-stone-200 bg-white/95 transition-colors duration-300 dark:border-stone-800 dark:bg-stone-950/95">
     <div class="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-2.5">
-      <a href="#" class="group flex shrink-0 items-center gap-2">
+      <a href="/" class="group flex shrink-0 items-center gap-2" aria-label="Inicio">
         <div class="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-stone-900 p-1.5 shadow-sm transition-transform group-hover:scale-105 dark:bg-stone-100">
           <svg class="h-full w-full" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M5 7L11.5 20L18 7" stroke="#ffffff" class="dark:stroke-stone-900" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1720,6 +1720,16 @@
           event.preventDefault();
           scrollToPlanesSection('smooth');
           history.pushState(null, '', '#planes');
+        });
+      });
+
+      document.querySelectorAll('header a[href="/"]').forEach(function (homeLink) {
+        homeLink.addEventListener('click', function (event) {
+          event.preventDefault();
+          if (window.location.hash || window.location.search) {
+            history.replaceState(null, '', '/');
+          }
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         });
       });
 
