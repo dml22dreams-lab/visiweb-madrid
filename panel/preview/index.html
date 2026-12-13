@@ -1594,6 +1594,11 @@
       object-fit: cover;
       object-position: center 65%;
     }
+    html[data-plan="gastro-premium"] #hero-media img,
+    html[data-plan="digitalizacion-total"] #hero-media img {
+      object-fit: cover;
+      object-position: 46% 66%;
+    }
     .hero-kicker { display: none; }
     @media (max-width: 639px) {
       .hero-intro { display: none; }
@@ -1620,6 +1625,11 @@
         height: 100%;
         max-height: none;
         object-position: center 60%;
+      }
+      html[data-plan="gastro-premium"] #hero-media img,
+      html[data-plan="digitalizacion-total"] #hero-media img {
+        object-fit: cover;
+        object-position: 48% 62%;
       }
       .hero-kicker {
         display: block;
