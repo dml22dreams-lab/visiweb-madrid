@@ -3083,6 +3083,58 @@
     return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
   }
 
+  function siteNavBottom() {
+    const nav = document.querySelector('.site-nav');
+    return nav ? nav.getBoundingClientRect().bottom : 0;
+  }
+
+  function ensureDateInputBelowNav(inputEl) {
+    if (!inputEl) return;
+    const gap = 8;
+    const navBottom = siteNavBottom();
+    const rect = inputEl.getBoundingClientRect();
+    if (rect.top < navBottom + gap) {
+      window.scrollBy(0, rect.top - navBottom - gap);
+    }
+  }
+
+  function placeDatePickerBelow(instance) {
+    const inputEl = instance && instance._input;
+    const cal = instance && instance.calendarContainer;
+    if (!inputEl || !cal) return;
+    const input = inputEl.getBoundingClientRect();
+    const gap = 6;
+    const navBottom = siteNavBottom();
+    const width = cal.offsetWidth || 308;
+    let left = Math.max(8, Math.min(input.left, window.innerWidth - width - 8));
+    let top = input.bottom + gap;
+    if (top < navBottom + gap) top = navBottom + gap;
+    cal.style.position = 'fixed';
+    cal.style.right = 'auto';
+    cal.style.bottom = 'auto';
+    cal.style.width = '';
+    cal.style.zIndex = '40';
+    cal.style.left = left + 'px';
+    cal.style.top = top + 'px';
+    cal.classList.remove('arrowTop');
+    cal.classList.add('arrowBottom');
+  }
+
+  function bindDatePickerReposition() {
+    if (bindDatePickerReposition.bound) return;
+    bindDatePickerReposition.bound = true;
+    const reposition = () => {
+      if (bookDatePicker && bookDatePicker.isOpen) placeDatePickerBelow(bookDatePicker);
+      if (eventDatePicker && eventDatePicker.isOpen) placeDatePickerBelow(eventDatePicker);
+    };
+    window.addEventListener('scroll', reposition, true);
+    window.addEventListener('resize', reposition);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', reposition);
+      window.visualViewport.addEventListener('scroll', reposition);
+    }
+  }
+
   function initBookDatePicker() {
     const visible = $('#fecha-reserva');
     const hidden = $('#book-date');
@@ -3094,6 +3146,7 @@
     if (!hidden.value) hidden.value = nextOpenYmd();
     visible.placeholder = t('bookDatePlaceholder');
     const selected = ymdToDate(hidden.value);
+    bindDatePickerReposition();
     bookDatePicker = flatpickr(visible, {
       locale: lang === 'es' && window.flatpickr && flatpickr.l10ns && flatpickr.l10ns.es ? 'es' : 'default',
       dateFormat: 'd/m/Y',
@@ -3108,31 +3161,14 @@
           return date.getDay() === 1;
         }
       ],
-      position: function (instance) {
-        const input = instance._input.getBoundingClientRect();
-        const cal = instance.calendarContainer;
-        cal.style.width = '';
-        cal.style.right = 'auto';
-        const width = cal.offsetWidth;
-        const gap = 6;
-        const height = cal.offsetHeight;
-        const spaceBelow = window.innerHeight - input.bottom;
-        const above = spaceBelow < height + gap && input.top > height + gap;
-        let left = input.left;
-        const time = document.querySelector('#hora-reserva');
-        if (time) {
-          const tb = time.getBoundingClientRect();
-          if (Math.abs(tb.top - input.top) < 12 && left + width > tb.left) left = tb.left - width - 8;
-        }
-        left = Math.max(8, Math.min(left, window.innerWidth - width - 8));
-        cal.style.left = (left + window.scrollX) + 'px';
-        cal.style.top = (window.scrollY + (above ? input.top - height - gap : input.bottom + gap)) + 'px';
-      },
-      onOpen: function () {
+      position: placeDatePickerBelow,
+      onOpen: function (selectedDates, dateStr, instance) {
         closeAllBookSelects();
         setTimePickerOpen(false);
         setGuestsPickerOpen(false);
         if (eventDatePicker && eventDatePicker.isOpen) eventDatePicker.close();
+        ensureDateInputBelowNav(instance._input);
+        requestAnimationFrame(() => placeDatePickerBelow(instance));
       },
       onChange: function (dates) {
         if (!dates[0]) return;
@@ -3153,6 +3189,7 @@
       eventDatePicker = null;
     }
     visible.placeholder = t('bookDatePlaceholder');
+    bindDatePickerReposition();
     eventDatePicker = flatpickr(visible, {
       locale: lang === 'es' && window.flatpickr && flatpickr.l10ns && flatpickr.l10ns.es ? 'es' : 'default',
       dateFormat: 'd/m/Y',
@@ -3161,25 +3198,14 @@
       clickOpens: false,
       monthSelectorType: 'static',
       appendTo: document.body,
-      position: function (instance) {
-        const input = instance._input.getBoundingClientRect();
-        const cal = instance.calendarContainer;
-        cal.style.width = '';
-        cal.style.right = 'auto';
-        const width = cal.offsetWidth;
-        const gap = 6;
-        const height = cal.offsetHeight;
-        const spaceBelow = window.innerHeight - input.bottom;
-        const above = spaceBelow < height + gap && input.top > height + gap;
-        const left = Math.max(8, Math.min(input.left, window.innerWidth - width - 8));
-        cal.style.left = (left + window.scrollX) + 'px';
-        cal.style.top = (window.scrollY + (above ? input.top - height - gap : input.bottom + gap)) + 'px';
-      },
-      onOpen: function () {
+      position: placeDatePickerBelow,
+      onOpen: function (selectedDates, dateStr, instance) {
         closeAllBookSelects();
         setTimePickerOpen(false);
         setGuestsPickerOpen(false);
         if (bookDatePicker && bookDatePicker.isOpen) bookDatePicker.close();
+        ensureDateInputBelowNav(instance._input);
+        requestAnimationFrame(() => placeDatePickerBelow(instance));
       },
       onChange: function (dates) {
         if (!dates[0]) return;

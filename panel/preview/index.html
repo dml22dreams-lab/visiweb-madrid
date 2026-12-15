@@ -47,8 +47,12 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"></noscript>
   <style>
+    .book-date-wrap {
+      position: relative;
+    }
     .flatpickr-calendar {
-      z-index: 80;
+      position: fixed;
+      z-index: 40;
       width: min(308px, calc(100vw - 1.5rem));
       max-width: calc(100vw - 1.5rem);
       padding: 1.05rem 0.85rem 0.7rem;
