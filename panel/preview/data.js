@@ -14,7 +14,7 @@ window.VISIWEB_DEMO = (function () {
   const DEVELOPER = {
     name: 'VisiWeb Madrid',
     plansUrl: 'https://visiwebmadrid.com/#planes',
-    whatsapp: '34608975906'
+    whatsapp: '34644060360'
   };
 
   /* --- Plan contratado ----------------------------------------------

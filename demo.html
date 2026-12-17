@@ -1148,8 +1148,14 @@
         if (isBasicoFamily(activePlan)) {
           pendingBasicoTier = activePlan;
           mesaMode = true;
-        } else if (activePlan === 'gastro-premium') mesaMode = false;
-        else if (activePlan !== 'digitalizacion-total') mesaMode = false;
+        } else if (activePlan === 'gastro-premium') {
+          mesaMode = false;
+        } else if (activePlan === 'digitalizacion-total') {
+          /* Al entrar al plan desde otro, abrir siempre Inicio (Web), no heredar QR Mesa de Básico. */
+          if (changed) mesaMode = false;
+        } else {
+          mesaMode = false;
+        }
 
         setMode(mesaMode ? 'mesa' : 'web', syncUrl);
         if (changed) {
