@@ -98,7 +98,9 @@
       call: 'Llamar', whatsapp: 'WhatsApp', reserve: 'Reservar mesa',
       legalNotice: 'Aviso legal', privacy: 'Política de privacidad', cookies: 'Política de cookies',
       legalNav: 'Información legal', quickActions: 'Acciones rápidas',
-      openInMaps: 'Abrir en Google Maps ↗'
+      openInMaps: 'Abrir en Google Maps ↗',
+      shareUrl: 'Enviar URL',
+      linkCopied: 'Enlace copiado'
     },
     en: {
       excellent: 'Excellent', reviews: 'reviews', reviewsTitle: 'Reviews',
@@ -137,7 +139,9 @@
       call: 'Call', whatsapp: 'WhatsApp', reserve: 'Book a table',
       legalNotice: 'Legal notice', privacy: 'Privacy policy', cookies: 'Cookie policy',
       legalNav: 'Legal information', quickActions: 'Quick actions',
-      openInMaps: 'Open in Google Maps ↗'
+      openInMaps: 'Open in Google Maps ↗',
+      shareUrl: 'Send URL',
+      linkCopied: 'Link copied'
     },
     fr: {
       excellent: 'Excellent', reviews: 'avis', reviewsTitle: 'Avis',
@@ -176,7 +180,9 @@
       call: 'Appeler', whatsapp: 'WhatsApp', reserve: 'Réserver une table',
       legalNotice: 'Mentions légales', privacy: 'Politique de confidentialité', cookies: 'Politique de cookies',
       legalNav: 'Informations légales', quickActions: 'Actions rapides',
-      openInMaps: 'Ouvrir dans Google Maps ↗'
+      openInMaps: 'Ouvrir dans Google Maps ↗',
+      shareUrl: 'Envoyer l’URL',
+      linkCopied: 'Lien copié'
     }
   };
 
@@ -698,7 +704,9 @@
     const dock = $('dock');
     if (dock) dock.hidden = PLAN === 'basico';
     const quickBar = $('mesa-quick-bar');
-    if (quickBar) quickBar.hidden = PLAN !== 'basico';
+    if (quickBar) quickBar.hidden = !(PLAN === 'basico' || PLAN === 'basico-plus');
+    const shareBtn = $('mesa-share');
+    if (shareBtn) shareBtn.hidden = !(PLAN === 'basico-plus' || PLAN === 'digitalizacion-total');
     if (PLAN === 'basico' && !$('sel-root').hidden) hide('sel');
   }
 
@@ -751,6 +759,12 @@
     $('mesa-name').textContent = D.business.name;
     const heading = document.querySelector('.intro h1');
     if (heading) heading.textContent = D.business.name;
+    const shareBtn = $('mesa-share');
+    if (shareBtn) {
+      shareBtn.hidden = !(PLAN === 'basico-plus' || PLAN === 'digitalizacion-total');
+      shareBtn.setAttribute('aria-label', ui('shareUrl'));
+      shareBtn.setAttribute('title', ui('shareUrl'));
+    }
     if ($('hero') && D.images.hero) $('hero').src = img(D.images.hero);
     $('mesa-allergens-label').textContent = ui('allergensBtn');
     $('mesa-filter-title').textContent = ui('filterTitle');
@@ -1450,6 +1464,54 @@
     showDemoNote.timer = setTimeout(() => { note.hidden = true; }, 3800);
   }
 
+  function showShareNote(text) {
+    const note = ensureDemoActionNote();
+    if (!note) return;
+    note.textContent = text;
+    note.hidden = false;
+    clearTimeout(showDemoNote.timer);
+    showDemoNote.timer = setTimeout(() => { note.hidden = true; }, 2200);
+  }
+
+  function copyTextFallback(value) {
+    const area = document.createElement('textarea');
+    area.value = value;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.left = '-9999px';
+    document.body.appendChild(area);
+    area.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    area.remove();
+    return ok;
+  }
+
+  async function copyMesaUrl(url) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(url);
+        return true;
+      }
+    } catch (e) { /* fallback below */ }
+    return copyTextFallback(url);
+  }
+
+  async function shareMesaUrl() {
+    const title = D.business.name || document.title;
+    const url = window.location.href;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: title, text: title, url: url });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    const copied = await copyMesaUrl(url);
+    if (copied) showShareNote(ui('linkCopied'));
+  }
+
   function renderSocials() {
     const chev = '<span class="chev" aria-hidden="true">›</span>';
     const row = (key, label) =>
@@ -1573,8 +1635,9 @@
     }
     if (legalModalKey) openLegalModal(legalModalKey);
     if (legalNav) legalNav.setAttribute('aria-label', ui('legalNav'));
+    const useQuickBar = PLAN === 'basico' || PLAN === 'basico-plus';
     if (quickBar) {
-      quickBar.hidden = PLAN !== 'basico';
+      quickBar.hidden = !useQuickBar;
       quickBar.setAttribute('aria-label', ui('quickActions'));
     }
     if (barCall) {
@@ -1590,7 +1653,7 @@
       barReserve.textContent = ui('reserve');
     }
     const actions = $('mesa-reserve') || document.querySelector('.mesa-actions');
-    if (actions) actions.hidden = PLAN === 'basico';
+    if (actions) actions.hidden = useQuickBar || PLAN === 'digitalizacion-total';
   }
 
   const SAMPLE_REVIEWS = [
@@ -1898,6 +1961,8 @@
   $('dock-rate-mini').addEventListener('click', openRateNote);
   $('open-info').addEventListener('click', () => { renderInfo(); show('info'); });
   $('dock-mine').addEventListener('click', () => { renderSelection(); show('sel'); });
+  const mesaShare = $('mesa-share');
+  if (mesaShare) mesaShare.addEventListener('click', () => { shareMesaUrl(); });
 
   (function bindSelDrag() {
     const sheet = $('sel-root').querySelector('.sheet');

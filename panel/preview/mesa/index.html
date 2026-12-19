@@ -7,7 +7,7 @@
   <title>Taberna El Norte · Carta en mesa</title>
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231c1917'/%3E%3Cpath d='M11 7h10c0 5-3 8-5 8s-5-3-5-8z' fill='%23f59e0b'/%3E%3Cpath d='M16 15v8m-4 0h8' stroke='%23f59e0b' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./style.css?v=socials2">
+  <link rel="stylesheet" href="./style.css?v=mesa-share1">
 </head>
 <body>
   <div class="col">
@@ -29,7 +29,12 @@
     </header>
 
     <section class="intro" aria-label="Taberna El Norte">
-      <h1>Taberna El Norte</h1>
+      <div class="intro-title-row">
+        <h1>Taberna El Norte</h1>
+        <button type="button" id="mesa-share" class="mesa-share" aria-label="Enviar URL" title="Enviar URL" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="6.5" cy="12" r="2.1"/><circle cx="17.5" cy="6.5" r="2.1"/><circle cx="17.5" cy="17.5" r="2.1"/><path stroke-linecap="round" d="M8.4 11.1 15.4 7.4M8.5 12.9l6.9 3.6"/></svg>
+        </button>
+      </div>
       <button type="button" id="open-reviews" class="fact">
         <span class="fact-main">
           <span class="fact-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#e0a106"><path d="M12 3.2 14.7 8.7l6 .9-4.4 4.2 1 6L12 17.8 6.7 20.8l1-6L3.3 9.6l6-.9L12 3.2z"/></svg></span>
@@ -170,6 +175,6 @@
   </div>
 
   <script src="../data.js?v=socials2"></script>
-  <script src="./app.js?v=allergens-chip1"></script>
+  <script src="./app.js?v=mesa-share1"></script>
 </body>
 </html>

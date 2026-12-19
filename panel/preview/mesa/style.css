@@ -343,14 +343,48 @@ body.is-searching .mesa-quick-bar {
   padding: 1.25rem 1rem 1rem;
 }
 #menu { position: relative; z-index: 1; background: #fff; }
-.intro h1 {
+.intro-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin: 0 0 0.875rem;
+}
+.intro h1 {
+  margin: 0;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
   font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   font-size: 1.5rem;
   font-weight: 700;
   letter-spacing: -.01em;
   line-height: 1.15;
   color: #171717;
+}
+.mesa-share {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid #e7e5e4;
+  border-radius: 999px;
+  background: #fff;
+  color: #1c1917;
+}
+.mesa-share svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+.mesa-share[hidden] { display: none !important; }
+html[data-plan="basico"] .mesa-share,
+html.plan-basico .mesa-share {
+  display: none !important;
 }
 .fact {
   width: 100%;
@@ -1545,6 +1579,10 @@ html[data-plan="basico"] .col,
 html.plan-basico .col {
   padding-bottom: calc(6.25rem + env(safe-area-inset-bottom));
 }
+html[data-plan="basico-plus"] .col,
+html.plan-basico-plus .col {
+  padding-bottom: calc(11.5rem + env(safe-area-inset-bottom));
+}
 html[data-plan="basico"] #dock,
 html.plan-basico #dock,
 html[data-plan="basico"] #sel-root,
@@ -1552,17 +1590,34 @@ html.plan-basico #sel-root,
 html[data-plan="basico"] .mesa-actions,
 html.plan-basico .mesa-actions,
 html[data-plan="basico"] #mesa-reserve,
-html.plan-basico #mesa-reserve {
+html.plan-basico #mesa-reserve,
+html[data-plan="basico-plus"] .mesa-actions,
+html.plan-basico-plus .mesa-actions,
+html[data-plan="basico-plus"] #mesa-reserve,
+html.plan-basico-plus #mesa-reserve,
+html[data-plan="digitalizacion-total"] .mesa-actions,
+html.plan-digitalizacion-total .mesa-actions,
+html[data-plan="digitalizacion-total"] #mesa-reserve,
+html.plan-digitalizacion-total #mesa-reserve {
   display: none !important;
 }
 html[data-plan="basico"] .mesa-foot,
-html.plan-basico .mesa-foot {
+html.plan-basico .mesa-foot,
+html[data-plan="basico-plus"] .mesa-foot,
+html.plan-basico-plus .mesa-foot {
   padding-bottom: 0.5rem;
 }
 html[data-plan="basico"] .mesa-legal,
-html.plan-basico .mesa-legal {
+html.plan-basico .mesa-legal,
+html[data-plan="basico-plus"] .mesa-legal,
+html.plan-basico-plus .mesa-legal {
   margin-top: 0;
   padding-bottom: 0.25rem;
+}
+html[data-plan="basico-plus"] .dock,
+html.plan-basico-plus .dock {
+  bottom: calc(5.35rem + env(safe-area-inset-bottom));
+  z-index: 46;
 }
 .mesa-quick-bar {
   position: fixed;
