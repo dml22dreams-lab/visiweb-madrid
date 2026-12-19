@@ -79,9 +79,8 @@
         'Página de redes accesible también desde QR mesa',
         'Modo QR Mesa (/mesa) con lista de camarero y reseñas Google',
         'Optimización completa del perfil en Google Maps',
-        'Diseño de expositores QR de mesa listos para imprimir',
+        'Diseño de soportes QR de mesa listos para imprimir',
         'Módulo web de eventos privados y grupos',
-        'Pack físico: 15 expositores acrílicos con QR',
         'Microdatos Schema gastronómicos y SEO local prioritario',
         'Configuración de correo corporativo'
       ]
